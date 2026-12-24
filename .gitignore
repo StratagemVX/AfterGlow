@@ -1,0 +1,11 @@
+*.zip
+*.apk
+*.jks
+*.keystore
+.env*
+local.properties
+.gradle/
+**/build/
+node_modules/
+private-data/
+exports/
