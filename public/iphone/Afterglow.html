@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-zrtZSEL6E6XchVV0sXk11v1FYDFQ6APzztCvOC1+7B8='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-qQBSOEBQ3lyyiZ6DiAcScMdUeVKNBROvaB+wWQl1MzY='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -48,9 +48,19 @@ summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
 .sample svg{width:100%;height:auto;display:block;margin:8px 0;pointer-events:none}
 .sample strong{display:block;font-size:clamp(28px,3.2vw,38px);line-height:.98;letter-spacing:-.05em;margin-top:10px;position:relative;z-index:1}
 .sample small{position:relative;z-index:1;opacity:.85}
-.sample.cover{background:linear-gradient(155deg,#2a2146 0%,#14111f 58%,#3b1f39 100%);color:#fff6e5}
-.sample.pink{background:linear-gradient(160deg,#ffcae6 0%,#f6a6cf 58%,#df88b7 100%);color:#251a24}
-.sample.orange{background:linear-gradient(155deg,#ff8754 0%,#ff5930 58%,#d93916 100%);color:#fff8ee}
+.sample.c0{background:linear-gradient(155deg,#2d2152 0%,#130f21 100%);color:#fff6e5}
+.sample.c1{background:linear-gradient(155deg,#ff6d45 0%,#cf3417 100%);color:#fff8ef}
+.sample.c2{background:linear-gradient(155deg,#dbff80 0%,#a8e346 100%);color:#1f1c24}
+.sample.c3{background:linear-gradient(155deg,#1d2d50 0%,#0f162b 100%);color:#fff8ee}
+.sample.c4{background:linear-gradient(155deg,#ffe082 0%,#ffbc42 100%);color:#241c19}
+.sample.c5{background:linear-gradient(160deg,#ffcae6 0%,#d988ba 100%);color:#231724}
+.sample.c6{background:linear-gradient(155deg,#211c33 0%,#100d1c 100%);color:#fff8eb}
+.sample.c7{background:linear-gradient(155deg,#ff8052 0%,#e23e1a 100%);color:#fff8f0}
+.sample.c8{background:linear-gradient(155deg,#ffd4e7 0%,#f3a4c9 100%);color:#241922}
+.sample.c9{background:linear-gradient(155deg,#c6adff 0%,#8a69e8 100%);color:#171229}
+.sample.c10{background:linear-gradient(155deg,#d8fb84 0%,#9fe051 100%);color:#1f1c24}
+.sample.c11{background:linear-gradient(155deg,#fcf7ec 0%,#efe7d6 100%);color:#221c1a}
+.sample.hidden{opacity:0;pointer-events:none;transform:scale(.82) translateY(10px);z-index:0}
 .sample.left{transform:translate(-38%,6%) rotate(-13deg) scale(.86);z-index:1;opacity:.9;filter:saturate(.92)}
 .sample.right{transform:translate(38%,5%) rotate(13deg) scale(.86);z-index:1;opacity:.9;filter:saturate(.92)}
 .pager{display:flex;align-items:center;gap:12px;justify-content:center}
@@ -152,25 +162,70 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     </div>
     <div class=stage>
       <div id=deck aria-label="Sample card preview">
-        <div class="sample cover">
+        <div class="sample c0">
           <div><small>DEMO · 01</small><strong>Total Reels<br>Watched</strong></div>
           <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="64" r="52" fill="none" stroke="#ffac77" stroke-opacity=".35" stroke-width="2"/><circle cx="90" cy="64" r="36" fill="none" stroke="#ffd88d" stroke-opacity=".6" stroke-width="2.5"/><circle cx="90" cy="64" r="22" fill="#ff6a3d"/><path d="M84 53l18 11-18 11z" fill="#fff8ea"/></svg>
           <small>Recorded views only</small>
         </div>
-        <div class="sample pink">
+        <div class="sample c1">
+          <div><small>DEMO · 02</small><strong>Interactions</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="20" y="22" width="136" height="14" rx="7" fill="#fff8ef"/><rect x="20" y="46" width="98" height="14" rx="7" fill="#fff8ef" fill-opacity=".8"/><rect x="20" y="70" width="76" height="14" rx="7" fill="#ffd978"/><rect x="20" y="94" width="52" height="14" rx="7" fill="#fff8ef" fill-opacity=".55"/></svg>
+          <small>Likes · saves · comments</small>
+        </div>
+        <div class="sample c2">
+          <div><small>DEMO · 03</small><strong>Calendar<br>Heatmap</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><g fill="#1f1c24"><rect x="22" y="20" width="22" height="22" rx="5" fill-opacity=".2"/><rect x="52" y="20" width="22" height="22" rx="5" fill-opacity=".55"/><rect x="82" y="20" width="22" height="22" rx="5"/><rect x="112" y="20" width="22" height="22" rx="5" fill-opacity=".7"/><rect x="142" y="20" width="22" height="22" rx="5" fill-opacity=".3"/><rect x="22" y="50" width="22" height="22" rx="5" fill-opacity=".6"/><rect x="52" y="50" width="22" height="22" rx="5"/><rect x="82" y="50" width="22" height="22" rx="5" fill-opacity=".4"/><rect x="112" y="50" width="22" height="22" rx="5"/><rect x="142" y="50" width="22" height="22" rx="5" fill-opacity=".8"/><rect x="22" y="80" width="22" height="22" rx="5" fill-opacity=".3"/><rect x="52" y="80" width="22" height="22" rx="5" fill-opacity=".85"/><rect x="82" y="80" width="22" height="22" rx="5" fill-opacity=".65"/><rect x="112" y="80" width="22" height="22" rx="5" fill-opacity=".2"/><rect x="142" y="80" width="22" height="22" rx="5"/></g></svg>
+          <small>Streaks &amp; active days</small>
+        </div>
+        <div class="sample c3">
+          <div><small>DEMO · 04</small><strong>Inner<br>Circle</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="60" r="46" fill="none" stroke="#9ec5ff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 5"/><circle cx="90" cy="60" r="30" fill="none" stroke="#9ec5ff" stroke-opacity=".6" stroke-width="2"/><circle cx="90" cy="60" r="14" fill="#ff8a5b"/></svg>
+          <small>Masked aliases by default</small>
+        </div>
+        <div class="sample c4">
+          <div><small>DEMO · 05</small><strong>Saved<br>Era</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><path d="M58 18h64v86l-32-22-32 22z" fill="#241c19"/><circle cx="90" cy="50" r="12" fill="#ffe082"/></svg>
+          <small>Selected period only</small>
+        </div>
+        <div class="sample c5">
           <div><small>DEMO · 06</small><strong>The Night<br>Owl</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="102" cy="60" r="40" fill="#251a24"/><circle cx="118" cy="48" r="34" fill="#f39ec9"/><circle cx="48" cy="36" r="4" fill="#251a24"/><circle cx="66" cy="76" r="2.8" fill="#251a24"/><circle cx="144" cy="88" r="3.2" fill="#251a24"/></svg>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="102" cy="60" r="40" fill="#231724"/><circle cx="118" cy="48" r="34" fill="#e8a4cc"/><circle cx="48" cy="36" r="4" fill="#231724"/><circle cx="66" cy="76" r="2.8" fill="#231724"/><circle cx="144" cy="88" r="3.2" fill="#231724"/></svg>
           <small>Deterministic rule</small>
         </div>
-        <div class="sample orange">
+        <div class="sample c6">
+          <div><small>DEMO · 07</small><strong>Peak<br>Hour</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="60" r="46" fill="none" stroke="#ffffff33" stroke-width="2"/><circle cx="90" cy="60" r="28" fill="none" stroke="#c4a6ff" stroke-opacity=".55" stroke-width="2"/><circle cx="90" cy="14" r="7" fill="#d4fa77"/><circle cx="130" cy="60" r="5" fill="#c4a6ff"/><circle cx="90" cy="106" r="6" fill="#d4fa77"/><circle cx="50" cy="60" r="4" fill="#c4a6ff"/></svg>
+          <small>24-hour AM/PM dial</small>
+        </div>
+        <div class="sample c7">
           <div><small>DEMO · 08</small><strong>Reels<br>Report</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="24" y="72" width="22" height="36" rx="6" fill="#fff8ee" fill-opacity=".55"/><rect x="56" y="48" width="22" height="60" rx="6" fill="#fff8ee" fill-opacity=".75"/><rect x="88" y="24" width="22" height="84" rx="6" fill="#fff8ee"/><rect x="120" y="54" width="22" height="54" rx="6" fill="#fff8ee" fill-opacity=".7"/><rect x="152" y="66" width="10" height="42" rx="5" fill="#fff8ee" fill-opacity=".4"/></svg>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="24" y="72" width="22" height="36" rx="6" fill="#fff8f0" fill-opacity=".55"/><rect x="56" y="48" width="22" height="60" rx="6" fill="#fff8f0" fill-opacity=".75"/><rect x="88" y="24" width="22" height="84" rx="6" fill="#fff8f0"/><rect x="120" y="54" width="22" height="54" rx="6" fill="#fff8f0" fill-opacity=".7"/><rect x="152" y="66" width="10" height="42" rx="5" fill="#fff8f0" fill-opacity=".4"/></svg>
           <small>Confirmed vs video</small>
+        </div>
+        <div class="sample c8">
+          <div><small>DEMO · 09</small><strong>Scroll<br>Sessions</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="20" y="46" width="42" height="28" rx="14" fill="#241922"/><rect x="70" y="46" width="24" height="28" rx="14" fill="#241922" fill-opacity=".35"/><rect x="102" y="46" width="58" height="28" rx="14" fill="#241922"/></svg>
+          <small>Quiet-gap estimate</small>
+        </div>
+        <div class="sample c9">
+          <div><small>DEMO · 10</small><strong>Time on<br>App</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="60" r="44" fill="none" stroke="#171229" stroke-width="6"/><path d="M90 32v30l20 12" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+          <small>Session-based estimate</small>
+        </div>
+        <div class="sample c10">
+          <div><small>DEMO · 11</small><strong>Digital<br>Memories</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><path d="M30 92L90 22l60 70" fill="none" stroke="#1f1c24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="92" r="7" fill="#be3416"/><circle cx="90" cy="22" r="9" fill="#1f1c24"/><circle cx="150" cy="92" r="7" fill="#be3416"/></svg>
+          <small>First &amp; latest milestones</small>
+        </div>
+        <div class="sample c11">
+          <div><small>DEMO · 12</small><strong>Keepsake<br>Receipt</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="30" y="20" width="120" height="82" rx="10" fill="#fffdf7" stroke="#221c1a" stroke-width="3"/><g fill="#221c1a"><rect x="44" y="38" width="6" height="44"/><rect x="54" y="38" width="3" height="44"/><rect x="61" y="38" width="8" height="44"/><rect x="74" y="38" width="4" height="44"/><rect x="83" y="38" width="9" height="44"/><rect x="97" y="38" width="3" height="44"/><rect x="105" y="38" width="7" height="44"/><rect x="117" y="38" width="5" height="44"/><rect x="127" y="38" width="8" height="44"/></g></svg>
+          <small>Offline print summary</small>
         </div>
       </div>
       <div class=pager>
         <button id=prev aria-label="Previous sample">←</button>
-        <small id=count aria-live=polite>Sample 01 / 03</small>
+        <small id=count aria-live=polite>Sample 01 / 12</small>
         <button id=next aria-label="Next sample">→</button>
       </div>
     </div>
@@ -297,7 +352,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = true;
-const BUILD_ID = '428b00785d780008985b68e79eec47f3a57e5cbd1d2611f59174c8f0629c9383';
+const BUILD_ID = 'c26da2c03af9882471b4713ac52a2c00bb47f4f8b3854a382b1de7478e9809a3';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -1408,16 +1463,24 @@ const seq = n => Array.from({ length: n }, (_, i) => i);
 
 $('chapters').innerHTML = AG_TITLES.map(t => '<li>' + t + '</li>').join('');
 
-// Sample deck carousel
+// Sample deck carousel (all 12 cards)
 let sample = 0, dragStart = null;
 function rotateDeck(delta) {
-  sample = (sample + delta + 3) % 3;
-  document.querySelectorAll('.sample').forEach((card, i) => {
-    card.classList.toggle('left', i === (sample + 2) % 3);
-    card.classList.toggle('right', i === (sample + 1) % 3);
-    card.setAttribute('aria-hidden', String(i !== sample));
+  const cards = Array.from(document.querySelectorAll('.sample'));
+  const total = cards.length;
+  sample = (sample + delta + total) % total;
+  const prevIdx = (sample + total - 1) % total;
+  const nextIdx = (sample + 1) % total;
+  cards.forEach((card, i) => {
+    const isCenter = i === sample;
+    const isLeft = i === prevIdx;
+    const isRight = i === nextIdx;
+    card.classList.toggle('left', isLeft);
+    card.classList.toggle('right', isRight);
+    card.classList.toggle('hidden', !isCenter && !isLeft && !isRight);
+    card.setAttribute('aria-hidden', String(!isCenter));
   });
-  $('count').textContent = 'Sample ' + agPad(sample + 1) + ' / 03';
+  $('count').textContent = 'Sample ' + agPad(sample + 1) + ' / ' + agPad(total);
 }
 rotateDeck(0);
 $('next').onclick = () => rotateDeck(1);
