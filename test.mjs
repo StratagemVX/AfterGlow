@@ -210,4 +210,25 @@ for (const [rel, meta] of Object.entries(manifest.artifacts)) {
   assert.equal(createHash('sha256').update(data).digest('hex'), meta.sha256);
 }
 
-console.log('ALL UNIT & CONTRACT CHECKS PASSED (14 suites, 0 failed)');
+// 15. Owner handle extracted cleanly from personal_information.json without storing PII
+{
+  const enc = s => new TextEncoder().encode(s);
+  const pi = enc(JSON.stringify({
+    profile_user: [{
+      string_map_data: {
+        Email: { value: 'private@example.com' },
+        'Phone Number': { value: '+919999999999' },
+        Username: { value: 'RealOwner.99' }
+      }
+    }]
+  }));
+  const st = agCreateState(false);
+  await agIngestEntry(st, 'personal_information/personal_information/personal_information.json', pi.length, async () => pi);
+  assert.equal(st.accountIds.size, 1);
+  assert.equal([...st.ownerHandles][0], 'realowner.99');
+  assert.equal(st.publicEvents.length, 0);
+  assert.equal(st.publicStats.bad, 0);
+  assert.equal(JSON.stringify([...st.ownerHandles]).includes('private@example.com'), false);
+}
+
+console.log('ALL UNIT & CONTRACT CHECKS PASSED (15 suites, 0 failed)');

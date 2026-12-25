@@ -43,6 +43,7 @@ def run_app_flow(page, is_file=False):
     # P4/P5: Upload real multi-file Instagram-style ZIP directly while on #pack (switches from demo -> real!)
     buf = BytesIO()
     with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
+        z.writestr('personal_information/personal_information/personal_information.json', '{"profile_user":[{"string_map_data":{"Email":{"value":"secret@example.com"},"Username":{"value":"chethan_owner"}}}]}')
         z.writestr('ads_information/ads_and_topics/reels_watched.json', '[{"timestamp":1767225600},{"timestamp":1767225800}]')
         z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_a","string_list_data":[{"timestamp":1767226000}]}]}')
         z.writestr('messages/inbox/secret_1/message_1.json', '{invalid')
@@ -51,9 +52,18 @@ def run_app_flow(page, is_file=False):
     assert 'YOUR EXPORT · REAL DATA' in page.inner_text('#auditHero')
     assert page.inner_text('#auditHero .reelHero') == '2'
     assert 'Partial public' not in page.inner_text('#auditHero')
-    assert not page.is_checked('#dm') and page.is_checked('#mask')
+    assert page.input_value('#me') == '@chethan_owner'
+    assert not page.is_checked('#dm') and page.is_checked('#showHandles') and not page.is_checked('#mask')
+    page.click('#unwrap')
+    page.wait_for_selector('#viewer:not([hidden])')
+    page.keyboard.press('Escape')
+    page.wait_for_selector('#headline')
+    assert '@creator_a' in page.inner_text('#headline')
+    page.check('#mask')
+    assert 'Creator 1' in page.inner_text('#headline')
     page.click('[data-action="wipe()"]')
     assert page.is_visible('#home')
+    assert page.input_value('#me') == ''
 
 
 def main():

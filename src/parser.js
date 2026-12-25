@@ -94,6 +94,7 @@ function agCreateState(allowChats) {
     publicFound: new Set(),
     privateFound: new Set(),
     accountIds: new Set(),
+    ownerHandles: new Set(),
     accountConflict: false,
     hasVerifiedWatchCoverage: false,
     watchSourceSeen: false,
@@ -178,10 +179,11 @@ function agScanChatMetadata(raw, maxRows = AG_MAX_PRIVATE_ROWS) {
   return { rows, pair };
 }
 
-function agRecordAccountId(state, val) {
+function agRecordAccountId(state, val, isUsername = false) {
   const h = agHandle(val);
   if (!h) return;
   state.accountIds.add(h);
+  if (isUsername) state.ownerHandles.add(h);
   if (state.accountIds.size > 1) state.accountConflict = true;
 }
 
@@ -248,8 +250,31 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
     return;
   }
-  if (AG_EXCLUDED_DIR.test(path)) {
+  const isPersonalInfo = /(^|[/])personal_information\.json$/i.test(path);
+  if (AG_EXCLUDED_DIR.test(path) && !isPersonalInfo) {
     state.publicStats.skip++;
+    return;
+  }
+  if (isPersonalInfo) {
+    try {
+      if (len > maxJson || (state.publicStats.bytes + len) > maxTotal) {
+        state.publicStats.skip++;
+        return;
+      }
+      state.publicStats.bytes += len;
+      const data = await readFn();
+      if (isCancelled()) return;
+      const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
+      const j = JSON.parse(raw);
+      const users = Array.isArray(j?.profile_user) ? j.profile_user : [];
+      for (const u of users) {
+        const handle = u?.string_map_data?.Username?.value || u?.string_map_data?.username?.value || u?.username;
+        if (handle) agRecordAccountId(state, handle, true);
+      }
+      if (j?.account_username) agRecordAccountId(state, j.account_username, true);
+    } catch {
+      state.publicStats.skip++;
+    }
     return;
   }
 
@@ -351,9 +376,9 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
     const j = JSON.parse(raw);
     if (j && typeof j === 'object' && !Array.isArray(j)) {
-      if (j.account_username) agRecordAccountId(state, j.account_username);
-      if (j.account_id) agRecordAccountId(state, String(j.account_id));
-      if (j.owner) agRecordAccountId(state, j.owner);
+      if (j.account_username) agRecordAccountId(state, j.account_username, true);
+      if (j.account_id) agRecordAccountId(state, String(j.account_id), false);
+      if (j.owner) agRecordAccountId(state, j.owner, true);
       if (kind === 8 && j.complete_coverage === true) state.hasVerifiedWatchCoverage = true;
     }
     if (kind === 8) state.watchSourceSeen = true;
@@ -381,7 +406,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
           state.publicStats.bad++;
           continue;
         }
-        if (row.account_username) agRecordAccountId(state, row.account_username);
+        if (row.account_username) agRecordAccountId(state, row.account_username, true);
 
         const m = row.string_map_data || {};
         const listArr = Array.isArray(row.string_list_data) ? row.string_list_data : [];

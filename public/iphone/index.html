@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-Sm8DnWdlRg7JRlGt1HHirClLTieyN3oiJ2cw+oainwc='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-2CCQ2Uc+5w6m7Hqn1ZEWAnHvooj6VOzdlpQiRTLpWbU='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -442,8 +442,8 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       <label>Period <select id=period></select></label>
       <div id=dates hidden><label>From <input type=date id=since></label><label>To <input type=date id=until></label></div>
       <label>Time zone <select id=zone></select></label>
-      <label>Exclude your @username from rankings (optional) <input id=me placeholder="@username" autocomplete=off autocorrect=off autocapitalize=none spellcheck=false></label>
-      <p class=muted style="font-size:12px;margin:2px 0 10px">To show real @usernames of creators you interacted with, uncheck "Hide usernames" on the next screen.</p>
+      <label>Your @username (excluded from creator rankings) <input id=me placeholder="Type @handle if needed" autocomplete=off autocorrect=off autocapitalize=none spellcheck=false></label>
+      <label><input type=checkbox id=showHandles checked> Show real @usernames of creators in recap cards</label>
       <label>Auto-clear if idle <select id=idleLimit><option value="0">Off</option><option value="300000">5 min</option><option value="900000">15 min</option><option value="1800000">30 min</option></select></label>
       <br>
       <label><input id=dm type=checkbox> Include private chat counts in Explore</label>
@@ -537,7 +537,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '83314c762f6ac7ec28a92f6841bfe3cb2a43f674a10af83b5a4c03a17a4a6177';
+const BUILD_ID = '6a539897a1e328febb0d712774ec452b2f32ee683de62e04da7ffb564bf552af';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -634,6 +634,7 @@ function agCreateState(allowChats) {
     publicFound: new Set(),
     privateFound: new Set(),
     accountIds: new Set(),
+    ownerHandles: new Set(),
     accountConflict: false,
     hasVerifiedWatchCoverage: false,
     watchSourceSeen: false,
@@ -718,10 +719,11 @@ function agScanChatMetadata(raw, maxRows = AG_MAX_PRIVATE_ROWS) {
   return { rows, pair };
 }
 
-function agRecordAccountId(state, val) {
+function agRecordAccountId(state, val, isUsername = false) {
   const h = agHandle(val);
   if (!h) return;
   state.accountIds.add(h);
+  if (isUsername) state.ownerHandles.add(h);
   if (state.accountIds.size > 1) state.accountConflict = true;
 }
 
@@ -788,8 +790,31 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
     return;
   }
-  if (AG_EXCLUDED_DIR.test(path)) {
+  const isPersonalInfo = /(^|[/])personal_information\.json$/i.test(path);
+  if (AG_EXCLUDED_DIR.test(path) && !isPersonalInfo) {
     state.publicStats.skip++;
+    return;
+  }
+  if (isPersonalInfo) {
+    try {
+      if (len > maxJson || (state.publicStats.bytes + len) > maxTotal) {
+        state.publicStats.skip++;
+        return;
+      }
+      state.publicStats.bytes += len;
+      const data = await readFn();
+      if (isCancelled()) return;
+      const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
+      const j = JSON.parse(raw);
+      const users = Array.isArray(j?.profile_user) ? j.profile_user : [];
+      for (const u of users) {
+        const handle = u?.string_map_data?.Username?.value || u?.string_map_data?.username?.value || u?.username;
+        if (handle) agRecordAccountId(state, handle, true);
+      }
+      if (j?.account_username) agRecordAccountId(state, j.account_username, true);
+    } catch {
+      state.publicStats.skip++;
+    }
     return;
   }
 
@@ -891,9 +916,9 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
     const j = JSON.parse(raw);
     if (j && typeof j === 'object' && !Array.isArray(j)) {
-      if (j.account_username) agRecordAccountId(state, j.account_username);
-      if (j.account_id) agRecordAccountId(state, String(j.account_id));
-      if (j.owner) agRecordAccountId(state, j.owner);
+      if (j.account_username) agRecordAccountId(state, j.account_username, true);
+      if (j.account_id) agRecordAccountId(state, String(j.account_id), false);
+      if (j.owner) agRecordAccountId(state, j.owner, true);
       if (kind === 8 && j.complete_coverage === true) state.hasVerifiedWatchCoverage = true;
     }
     if (kind === 8) state.watchSourceSeen = true;
@@ -921,7 +946,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
           state.publicStats.bad++;
           continue;
         }
-        if (row.account_username) agRecordAccountId(state, row.account_username);
+        if (row.account_username) agRecordAccountId(state, row.account_username, true);
 
         const m = row.string_map_data || {};
         const listArr = Array.isArray(row.string_list_data) ? row.string_list_data : [];
@@ -2160,7 +2185,8 @@ function wipe() {
   $('chats').checked = false;
   $('chats').disabled = false;
   $('dm').checked = false;
-  $('mask').checked = true;
+  $('mask').checked = false;
+  $('showHandles').checked = true;
   $('maskWarn').hidden = true;
   $('cancel').hidden = true;
   $('exportBar').hidden = true;
@@ -2192,11 +2218,12 @@ function acceptParsedResult(result, demoFlag) {
     parsed = null;
     return;
   }
-  // B9: Never auto-fill inferred handle from filename
-  $('me').value = '';
-  $('ownershipNote').textContent = parsed.accountVerified
-    ? 'Single account identifier verified inside export.'
-    : 'Ownership unverified across files. Confirm all selected parts belong to the same export.';
+  $('me').value = !demoFlag && parsed.detectedOwnerHandle ? '@' + parsed.detectedOwnerHandle : '';
+  $('ownershipNote').textContent = !demoFlag && parsed.detectedOwnerHandle
+    ? `Verified account in export: @${parsed.detectedOwnerHandle} (session memory only).`
+    : parsed.accountVerified
+      ? 'Single account identifier verified inside export.'
+      : 'Ownership unverified across files. Confirm all selected parts belong to the same export.';
   $('forget').hidden = !parsed.privateEvents.length;
   $('dm').checked = parsed.privateEvents.length > 0;
   $('dm').disabled = !parsed.privateEvents.length;
@@ -2206,7 +2233,9 @@ function acceptParsedResult(result, demoFlag) {
   $('sender').replaceChildren(new Option('Choose your name', ''));
   for (const n of parsed.chatNames) $('sender').add(new Option(n, n));
   $('still').checked = $('reduce').checked;
-  $('mask').checked = true;
+  $('showHandles').checked = true;
+  $('mask').checked = false;
+  $('maskWarn').hidden = false;
   populatePeriods();
   configure();
 }
@@ -2312,6 +2341,7 @@ async function runMainThreadImport(files, allowChats, currentSession) {
     chatNames: [...state.chatNames],
     accountConflict: state.accountConflict,
     accountVerified: state.accountIds.size === 1,
+    detectedOwnerHandle: !state.accountConflict && state.ownerHandles.size === 1 ? [...state.ownerHandles][0] : '',
     hasVerifiedWatchCoverage: state.hasVerifiedWatchCoverage,
     watchSourceSeen: state.watchSourceSeen
   }, false);
@@ -2837,9 +2867,15 @@ function renderGallery() {
 }
 
 $('mask').onchange = () => {
+  $('showHandles').checked = !$('mask').checked;
   $('maskWarn').hidden = $('mask').checked;
   preparedShare = null;
   build(false);
+};
+$('showHandles').onchange = () => {
+  $('mask').checked = !$('showHandles').checked;
+  $('maskWarn').hidden = $('mask').checked;
+  preparedShare = null;
 };
 $('reduce').onchange = () => {
   clock.setReducedMotion($('reduce').checked);
