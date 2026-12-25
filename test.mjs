@@ -79,6 +79,19 @@ assert.equal(zeroRes.numericTarget, 0);
   assert.equal(reads, 0, 'Forbidden entries must never trigger readFn');
   assert.equal(s2.publicStats.bad, 1);
 
+  // Multi-item string_list_data expansion (real Instagram story_likes / liked_posts exports)
+  const multiRow = enc(JSON.stringify([{
+    title: 'story_creator',
+    string_list_data: [
+      { timestamp: 1767225600, href: 'https://www.instagram.com/story_creator/' },
+      { timestamp: 1767225700, href: 'https://www.instagram.com/story_creator/' },
+      { timestamp: 1767225800, href: 'https://www.instagram.com/story_creator/' }
+    ]
+  }]));
+  const s3 = agCreateState(false);
+  await agIngestEntry(s3, 'story_likes.json', multiRow.length, async () => multiRow);
+  assert.equal(s3.publicEvents.length, 3, 'All string_list_data entries must be counted');
+
   // Reel URL validation (never follows links, strict instagram.com host)
   assert.equal(agIsReelUrl('https://www.instagram.com/reel/XYZ123/'), true);
   assert.equal(agIsReelUrl('https://evil.example/reel/XYZ123/'), false);

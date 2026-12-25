@@ -14,7 +14,7 @@ const AG_PATTERNS = [
   /^saved_(posts|collections_posts)$/,
   /^following$/,
   /^followers$/,
-  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
+  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
   /^(recent_searches|.*_searches|search_history|searches)$/,
   /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
   /^(posts_viewed|posts_you.ve_seen|posts_seen)$/,
@@ -381,67 +381,90 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
         if (row.account_username) agRecordAccountId(state, row.account_username);
 
         const m = row.string_map_data || {};
-        const l = (Array.isArray(row.string_list_data) && row.string_list_data[0]) || {};
+        const listArr = Array.isArray(row.string_list_data) ? row.string_list_data : [];
         const values = Object.values(m);
         if (values.length > 512) {
           state.publicStats.bad++;
           continue;
         }
-        const time = m.Time?.timestamp ?? m.time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
+        const mapTime = m.Time?.timestamp ?? m.time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
           m.Date?.timestamp ?? m.Timestamp?.timestamp ??
           row.timestamp ?? row.creation_timestamp ?? row.media?.[0]?.creation_timestamp ??
-          l.timestamp ?? values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
-        if (time == null || time === '') {
-          // Header-only or undated metadata rows (e.g. collection headers) are skipped, not counted as corrupt
-          state.publicStats.skip++;
-          continue;
-        }
-        const t = agNormalizeTimestamp(time);
-        if (!Number.isFinite(t)) {
-          state.publicStats.bad++;
-          continue;
-        }
-        const a = [
-          m.Author?.value, m['Account Name']?.value, m['Media Owner']?.value,
-          m['Media owner']?.value, m['Owner']?.value, m.Username?.value,
-          row.author, row.username, kind === 5 ? l.value : null,
-          [0, 1, 3, 4, 6, 8].includes(kind) ? row.title : null
-        ].map(agHandle).find(Boolean) || '';
+          values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
 
-        if (kind === 8) {
-          const watchClass = agClassifyWatch(row, base, group, m, l, values);
-          const isReel = watchClass === 'reel';
-          const eventId = typeof row.view_event_id === 'string' && row.view_event_id.length <= 128
-            ? row.view_event_id
-            : (typeof row.event_id === 'string' && row.event_id.length <= 128 ? row.event_id : null);
+        // Expand multi-item string_list_data entries when timestamps live inside string_list_data
+        const entries = (mapTime == null && listArr.length > 0)
+          ? listArr.map(item => ({ item, time: item?.timestamp }))
+          : [{ item: listArr[0] || {}, time: mapTime }];
 
-          if (eventId) {
-            const existing = state.reelEventsById.get(eventId);
-            if (existing) {
-              // Dedicated/explicit Reel marker upgrades a matching copy once
-              if (watchClass === 'reel' && existing.watchClass !== 'reel') {
-                existing.watchClass = 'reel';
-                existing.r = true;
-              } else if (watchClass === 'video' && existing.watchClass === 'reel') {
-                existing.watchClass = 'ambiguous';
-                existing.r = false;
+        for (const { item: l, time } of entries) {
+          if (time == null || time === '') {
+            state.publicStats.skip++;
+            continue;
+          }
+          const t = agNormalizeTimestamp(time);
+          if (!Number.isFinite(t)) {
+            state.publicStats.bad++;
+            continue;
+          }
+          const hrefHandle = typeof l?.href === 'string'
+            ? (l.href.match(/instagram\.com\/(?:_u\/)?([A-Za-z0-9._]{1,30})\/?(?:[?#]|$)/i)?.[1] || '')
+            : '';
+          const a = [
+            m.Author?.value, m['Account Name']?.value, m['Media Owner']?.value,
+            m['Media owner']?.value, m['Owner']?.value, m.Username?.value,
+            row.author, row.username, (kind === 4 || kind === 5) ? l?.value : null,
+            [0, 1, 3, 4, 6, 8].includes(kind) ? row.title : null,
+            [0, 1, 3, 4, 5, 6].includes(kind) ? hrefHandle : null
+          ].map(agHandle).find(Boolean) || '';
+
+          if (kind === 8) {
+            const watchClass = agClassifyWatch(row, base, group, m, l, values);
+            const isReel = watchClass === 'reel';
+            const eventId = typeof row.view_event_id === 'string' && row.view_event_id.length <= 128
+              ? row.view_event_id
+              : (typeof row.event_id === 'string' && row.event_id.length <= 128 ? row.event_id : null);
+
+            if (eventId) {
+              const existing = state.reelEventsById.get(eventId);
+              if (existing) {
+                if (watchClass === 'reel' && existing.watchClass !== 'reel') {
+                  existing.watchClass = 'reel';
+                  existing.r = true;
+                } else if (watchClass === 'video' && existing.watchClass === 'reel') {
+                  existing.watchClass = 'ambiguous';
+                  existing.r = false;
+                }
+                state.duplicates[8]++;
+                continue;
               }
+              if (state.publicEvents.length >= maxRows) {
+                state.publicStats.budgetExceeded = true;
+                throw new Error('Public row limit');
+              }
+              const ev = { t, k: 8, a, r: isReel, watchClass, eventId };
+              state.reelEventsById.set(eventId, ev);
+              state.publicEvents.push(ev);
+              continue;
+            }
+
+            const sig = agStableStringify([8, watchClass, row, l]);
+            if (state.publicSignatures.has(sig)) {
               state.duplicates[8]++;
               continue;
             }
+            state.publicSignatures.add(sig);
             if (state.publicEvents.length >= maxRows) {
               state.publicStats.budgetExceeded = true;
               throw new Error('Public row limit');
             }
-            const ev = { t, k: 8, a, r: isReel, watchClass, eventId };
-            state.reelEventsById.set(eventId, ev);
-            state.publicEvents.push(ev);
+            state.publicEvents.push({ t, k: 8, a, r: isReel, watchClass, eventId: `anon_${++state.anonWatchSeq}` });
             continue;
           }
 
-          const sig = agStableStringify([8, watchClass, row]);
+          const sig = agStableStringify([kind, row, l]);
           if (state.publicSignatures.has(sig)) {
-            state.duplicates[8]++;
+            state.duplicates[kind]++;
             continue;
           }
           state.publicSignatures.add(sig);
@@ -449,21 +472,8 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
             state.publicStats.budgetExceeded = true;
             throw new Error('Public row limit');
           }
-          state.publicEvents.push({ t, k: 8, a, r: isReel, watchClass, eventId: `anon_${++state.anonWatchSeq}` });
-          continue;
+          state.publicEvents.push({ t, k: kind, a, r: false });
         }
-
-        const sig = agStableStringify([kind, row]);
-        if (state.publicSignatures.has(sig)) {
-          state.duplicates[kind]++;
-          continue;
-        }
-        state.publicSignatures.add(sig);
-        if (state.publicEvents.length >= maxRows) {
-          state.publicStats.budgetExceeded = true;
-          throw new Error('Public row limit');
-        }
-        state.publicEvents.push({ t, k: kind, a, r: false });
       }
     }
     if (state.publicEvents.length > before) state.publicFound.add(kind);

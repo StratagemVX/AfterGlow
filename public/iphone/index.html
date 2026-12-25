@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-GMyoDzdOGUBzynIhhTGS0rbrjuYGdkjIf9lmPeSeYHw='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-uFxKAt0J71cp5ebIH4Eh6S8tBzF/K+cc0l7o1QCztdY='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -64,7 +64,16 @@ summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
 .pill.warn{background:#fff0df;color:#7a3e00;border-color:#7a3e0033}
 .stage{text-align:center;min-width:0;padding:16px 0;position:relative}
 #heroAurora{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:1}
-:root[data-theme="light"] #heroAurora{opacity:.24}
+body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:28px 28px;opacity:.55}
+:root[data-theme="light"] body:after{background-image:radial-gradient(#251d1b14 1px,transparent 1px);opacity:.45}
+:root[data-theme="light"] #heroAurora{opacity:.22}
+.catGrid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,210px),1fr));gap:12px;margin:16px 0}
+.catTile{background:var(--surface);border:1px solid var(--line);border-radius:16px;padding:14px 16px;display:flex;flex-direction:column;gap:4px}
+.catTile .catTop{display:flex;justify-content:space-between;align-items:center;font-size:13px;font-weight:700}
+.catTile .catNum{font:900 28px/1.1 Arial;font-variant-numeric:tabular-nums;margin:4px 0}
+.catTile .catSpan{font-size:12px;color:var(--muted)}
+.catTile.miss{opacity:.55}
+.maskNote{font-size:13px;color:var(--lime);margin:4px 0 8px}
 #viewerAurora{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;border-radius:0!important;z-index:0;pointer-events:none;opacity:.92}
 .viewerShell{position:relative;z-index:1;display:grid;justify-items:center;align-content:center;gap:12px;width:100%;max-width:1100px;margin:auto}
 .viewerTop{display:flex;align-items:center;justify-content:space-between;width:min(92vw,420px);gap:10px}
@@ -456,8 +465,9 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <button data-action="detail()">Explore details</button>
     <button data-action="pick.click()">Upload real export</button>
   </nav>
-  <label><input type=checkbox checked id=mask> Replace usernames with numbered aliases</label>
+  <label><input type=checkbox checked id=mask> Hide usernames in cards &amp; exports (aliases)</label>
   <label><input type=checkbox id=reduce> Reduce motion</label>
+  <div id=maskWarn class=maskNote hidden>Real @usernames are visible in cards and downloads — turn this back on before sharing publicly.</div>
   <details><summary>How we counted &amp; calculated this</summary><div id=methods></div></details>
   <p class=muted>PNGs are 1080 × 1920. Private chats are excluded from all cards and exports. Review every image before sharing.</p>
   <div id=gallery class=grid></div>
@@ -512,7 +522,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = 'b2bb53def0de178a4745ac8a2fcd0eb958b19a076e7306cdf5d569cee4b838af';
+const BUILD_ID = '3ef6164f8f281f9be1431e3d4574974e253a9cfd7988b296d898cf0e4e7a7b45';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -529,7 +539,7 @@ const AG_PATTERNS = [
   /^saved_(posts|collections_posts)$/,
   /^following$/,
   /^followers$/,
-  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
+  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
   /^(recent_searches|.*_searches|search_history|searches)$/,
   /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
   /^(posts_viewed|posts_you.ve_seen|posts_seen)$/,
@@ -896,67 +906,90 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
         if (row.account_username) agRecordAccountId(state, row.account_username);
 
         const m = row.string_map_data || {};
-        const l = (Array.isArray(row.string_list_data) && row.string_list_data[0]) || {};
+        const listArr = Array.isArray(row.string_list_data) ? row.string_list_data : [];
         const values = Object.values(m);
         if (values.length > 512) {
           state.publicStats.bad++;
           continue;
         }
-        const time = m.Time?.timestamp ?? m.time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
+        const mapTime = m.Time?.timestamp ?? m.time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
           m.Date?.timestamp ?? m.Timestamp?.timestamp ??
           row.timestamp ?? row.creation_timestamp ?? row.media?.[0]?.creation_timestamp ??
-          l.timestamp ?? values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
-        if (time == null || time === '') {
-          // Header-only or undated metadata rows (e.g. collection headers) are skipped, not counted as corrupt
-          state.publicStats.skip++;
-          continue;
-        }
-        const t = agNormalizeTimestamp(time);
-        if (!Number.isFinite(t)) {
-          state.publicStats.bad++;
-          continue;
-        }
-        const a = [
-          m.Author?.value, m['Account Name']?.value, m['Media Owner']?.value,
-          m['Media owner']?.value, m['Owner']?.value, m.Username?.value,
-          row.author, row.username, kind === 5 ? l.value : null,
-          [0, 1, 3, 4, 6, 8].includes(kind) ? row.title : null
-        ].map(agHandle).find(Boolean) || '';
+          values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
 
-        if (kind === 8) {
-          const watchClass = agClassifyWatch(row, base, group, m, l, values);
-          const isReel = watchClass === 'reel';
-          const eventId = typeof row.view_event_id === 'string' && row.view_event_id.length <= 128
-            ? row.view_event_id
-            : (typeof row.event_id === 'string' && row.event_id.length <= 128 ? row.event_id : null);
+        // Expand multi-item string_list_data entries when timestamps live inside string_list_data
+        const entries = (mapTime == null && listArr.length > 0)
+          ? listArr.map(item => ({ item, time: item?.timestamp }))
+          : [{ item: listArr[0] || {}, time: mapTime }];
 
-          if (eventId) {
-            const existing = state.reelEventsById.get(eventId);
-            if (existing) {
-              // Dedicated/explicit Reel marker upgrades a matching copy once
-              if (watchClass === 'reel' && existing.watchClass !== 'reel') {
-                existing.watchClass = 'reel';
-                existing.r = true;
-              } else if (watchClass === 'video' && existing.watchClass === 'reel') {
-                existing.watchClass = 'ambiguous';
-                existing.r = false;
+        for (const { item: l, time } of entries) {
+          if (time == null || time === '') {
+            state.publicStats.skip++;
+            continue;
+          }
+          const t = agNormalizeTimestamp(time);
+          if (!Number.isFinite(t)) {
+            state.publicStats.bad++;
+            continue;
+          }
+          const hrefHandle = typeof l?.href === 'string'
+            ? (l.href.match(/instagram\.com\/(?:_u\/)?([A-Za-z0-9._]{1,30})\/?(?:[?#]|$)/i)?.[1] || '')
+            : '';
+          const a = [
+            m.Author?.value, m['Account Name']?.value, m['Media Owner']?.value,
+            m['Media owner']?.value, m['Owner']?.value, m.Username?.value,
+            row.author, row.username, (kind === 4 || kind === 5) ? l?.value : null,
+            [0, 1, 3, 4, 6, 8].includes(kind) ? row.title : null,
+            [0, 1, 3, 4, 5, 6].includes(kind) ? hrefHandle : null
+          ].map(agHandle).find(Boolean) || '';
+
+          if (kind === 8) {
+            const watchClass = agClassifyWatch(row, base, group, m, l, values);
+            const isReel = watchClass === 'reel';
+            const eventId = typeof row.view_event_id === 'string' && row.view_event_id.length <= 128
+              ? row.view_event_id
+              : (typeof row.event_id === 'string' && row.event_id.length <= 128 ? row.event_id : null);
+
+            if (eventId) {
+              const existing = state.reelEventsById.get(eventId);
+              if (existing) {
+                if (watchClass === 'reel' && existing.watchClass !== 'reel') {
+                  existing.watchClass = 'reel';
+                  existing.r = true;
+                } else if (watchClass === 'video' && existing.watchClass === 'reel') {
+                  existing.watchClass = 'ambiguous';
+                  existing.r = false;
+                }
+                state.duplicates[8]++;
+                continue;
               }
+              if (state.publicEvents.length >= maxRows) {
+                state.publicStats.budgetExceeded = true;
+                throw new Error('Public row limit');
+              }
+              const ev = { t, k: 8, a, r: isReel, watchClass, eventId };
+              state.reelEventsById.set(eventId, ev);
+              state.publicEvents.push(ev);
+              continue;
+            }
+
+            const sig = agStableStringify([8, watchClass, row, l]);
+            if (state.publicSignatures.has(sig)) {
               state.duplicates[8]++;
               continue;
             }
+            state.publicSignatures.add(sig);
             if (state.publicEvents.length >= maxRows) {
               state.publicStats.budgetExceeded = true;
               throw new Error('Public row limit');
             }
-            const ev = { t, k: 8, a, r: isReel, watchClass, eventId };
-            state.reelEventsById.set(eventId, ev);
-            state.publicEvents.push(ev);
+            state.publicEvents.push({ t, k: 8, a, r: isReel, watchClass, eventId: `anon_${++state.anonWatchSeq}` });
             continue;
           }
 
-          const sig = agStableStringify([8, watchClass, row]);
+          const sig = agStableStringify([kind, row, l]);
           if (state.publicSignatures.has(sig)) {
-            state.duplicates[8]++;
+            state.duplicates[kind]++;
             continue;
           }
           state.publicSignatures.add(sig);
@@ -964,21 +997,8 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
             state.publicStats.budgetExceeded = true;
             throw new Error('Public row limit');
           }
-          state.publicEvents.push({ t, k: 8, a, r: isReel, watchClass, eventId: `anon_${++state.anonWatchSeq}` });
-          continue;
+          state.publicEvents.push({ t, k: kind, a, r: false });
         }
-
-        const sig = agStableStringify([kind, row]);
-        if (state.publicSignatures.has(sig)) {
-          state.duplicates[kind]++;
-          continue;
-        }
-        state.publicSignatures.add(sig);
-        if (state.publicEvents.length >= maxRows) {
-          state.publicStats.budgetExceeded = true;
-          throw new Error('Public row limit');
-        }
-        state.publicEvents.push({ t, k: kind, a, r: false });
       }
     }
     if (state.publicEvents.length > before) state.publicFound.add(kind);
@@ -1374,6 +1394,7 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       big: top.length ? alias(top[0][0]) : 'Unknown',
       sub: 'your inner circle',
       lines: list(top, 10),
+      creatorsList: top.slice(0, 10).map(([x, y], idx) => ({ rank: idx + 1, name: alias(x), pts: y })),
       note: 'Score: like/reaction +1, save +2, comment +3. Private chats excluded.',
     },
     {
@@ -1720,7 +1741,7 @@ void main(){
   return () => { if (raf) { cancelAnimationFrame(raf); raf = null; } start(); };
 }
 const HERO_AURORA_LIGHT = ['#faf6eb', '#ffd0ad', '#d7c8ff'];
-const HERO_AURORA_DARK = ['#0d0808', '#521711', '#8a2d1b'];
+const HERO_AURORA_DARK = ['#080711', '#1e2458', '#6b2246'];
 createAurora($('heroAurora'), () => document.documentElement.dataset.theme === 'light' ? HERO_AURORA_LIGHT : HERO_AURORA_DARK);
 const updateViewerAurora = createAurora($('viewerAurora'), () => {
   const i = typeof index === 'number' ? index : 0;
@@ -1880,7 +1901,7 @@ if (IS_PORTABLE || location.protocol === 'file:') {
     };
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       setStatusPill('statusOffline', 'Controller changed · rechecking', 'warn');
-      if (userRequestedUpdate && !working && !parsed) {
+      if (userRequestedUpdate && !working && !parsed && !$('home').hidden) {
         location.reload();
         return;
       }
@@ -2129,11 +2150,11 @@ function acceptParsedResult(result, demoFlag) {
     ? 'Single account identifier verified inside export.'
     : 'Ownership unverified across files. Confirm all selected parts belong to the same export.';
   $('forget').hidden = !parsed.privateEvents.length;
-  $('dm').checked = false;
+  $('dm').checked = parsed.privateEvents.length > 0;
   $('dm').disabled = !parsed.privateEvents.length;
   $('dmHelp').textContent = parsed.privateEvents.length
-    ? 'Private counts are available only inside Explore → Private chats. Never included in cards.'
-    : 'No private chats imported.';
+    ? `${N(parsed.privateEvents.length)} private messages counted (${parsed.chatNames.length} participants). Visible only inside Explore → Private chats.`
+    : 'No private chats imported (to count 1:1 chats, check "Count one-to-one chats" before dropping your ZIP).';
   $('sender').replaceChildren(new Option('Choose your name', ''));
   for (const n of parsed.chatNames) $('sender').add(new Option(n, n));
   $('still').checked = $('reduce').checked;
@@ -2337,6 +2358,16 @@ function configure() {
     watchDuplicates: parsed.duplicates[8] || 0
   });
   const totActs = loc.filter(e => e.k === 0 || e.k === 1 || e.k === 2 || e.k === 3 || e.k === 6).length;
+  const pubFoundSet = new Set(parsed.publicFound);
+  const catTiles = AG_NAMES.slice(0, 13).map((nm, k) => {
+    const arr = loc.filter(e => e.k === k);
+    const has = arr.length > 0;
+    return '<div class="catTile' + (has ? '' : ' miss') + '">' +
+      '<div class=catTop><span>' + nm + '</span><span>' + (has ? '✓ Found' : '—') + '</span></div>' +
+      '<div class=catNum>' + (has ? N(arr.length) : '0') + '</div>' +
+      '<div class=catSpan>' + (has ? agSpan(arr) : 'Not in this export') + '</div>' +
+      '</div>';
+  }).join('');
   $('audit').innerHTML =
     '<section class=stat>' +
     (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#1e5638">YOUR EXPORT · REAL DATA</div>') + '<br>' +
@@ -2344,10 +2375,11 @@ function configure() {
     '<div class=reelHero>' + rs.displayValue + '</div>' +
     '<strong>' + rs.qualifier + '</strong><br>' +
     '<div style="margin-top:8px;font-weight:700">' + N(totActs) + ' likes, comments, saves &amp; reactions · ' + N(rs.combined) + ' combined video views</div>' +
-    '<span class=muted style="color:#2b2725">' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : 'Watch history span: ' + agSpan(loc)) + '</span>' +
+    '<span class=muted style="color:#2b2725">' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : 'Watch history span: ' + agSpan(loc)) + ' · ' + pubFoundSet.size + ' / 13 categories · ' + N(parsed.publicStats.files) + ' files read</span>' +
     (parsed.publicStats.bad ? '<div style="margin-top:8px"><strong>Partial public import: ' + N(parsed.publicStats.bad) + ' unreadable public items.</strong></div>' : '') +
     (parsed.privateStats.bad ? '<div class=muted style="color:#2b2725">Private chat diagnostics: ' + N(parsed.privateStats.bad) + ' skipped/unreadable optional chat items.</div>' : '') +
-    '</section>';
+    '</section>' +
+    '<div class=catGrid aria-label="Detected export categories">' + catTiles + '</div>';
   updateFilter();
 }
 
@@ -2448,39 +2480,37 @@ function startHeadlineCounter(target) {
   counterRaf = requestAnimationFrame(stepFrame);
 }
 
-// 1080×1920 Canvas Renderer — Spotify-Wrapped-inspired original editorial art direction
 const PALETTES = [
-  { bg1: '#2d2152', bg2: '#130f21', ink: '#fff6e5', sub: '#e2d8f8', accent: '#ff7849', bar: '#ffd875' },
-  { bg1: '#ff6d45', bg2: '#cf3417', ink: '#fff8ef', sub: '#ffe3d5', accent: '#ffd978', bar: '#fff8ef' },
-  { bg1: '#dbff80', bg2: '#a8e346', ink: '#1f1c24', sub: '#3d4034', accent: '#ff5930', bar: '#1f1c24' },
-  { bg1: '#1d2d50', bg2: '#0f162b', ink: '#fff8ee', sub: '#c5d4f5', accent: '#ff8a5b', bar: '#9ec5ff' },
-  { bg1: '#ffe082', bg2: '#ffbc42', ink: '#241c19', sub: '#4d3b2c', accent: '#c93418', bar: '#241c19' },
-  { bg1: '#f9bedc', bg2: '#d988ba', ink: '#231724', sub: '#4c324a', accent: '#fff4fa', bar: '#231724' },
-  { bg1: '#211c33', bg2: '#100d1c', ink: '#fff8eb', sub: '#ccc3e3', accent: '#c4a6ff', bar: '#d4fa77' },
-  { bg1: '#ff8052', bg2: '#e23e1a', ink: '#fff8f0', sub: '#ffe2d6', accent: '#ffe494', bar: '#fff8f0' },
-  { bg1: '#ffd4e7', bg2: '#f3a4c9', ink: '#241922', sub: '#523447', accent: '#241922', bar: '#241922' },
-  { bg1: '#c6adff', bg2: '#8a69e8', ink: '#171229', sub: '#2f264f', accent: '#fff3c4', bar: '#171229' },
-  { bg1: '#d8fb84', bg2: '#9fe051', ink: '#1f1c24', sub: '#37422d', accent: '#be3416', bar: '#1f1c24' },
-  { bg1: '#fcf7ec', bg2: '#efe7d6', ink: '#221c1a', sub: '#59504a', accent: '#c23618', bar: '#221c1a' }
+  { bg1: '#2b2059', bg2: '#110d20', ink: '#fff6e5', sub: '#dcd1f5', accent: '#ff7849', bar: '#ffd875' },
+  { bg1: '#ff6036', bg2: '#cc2b10', ink: '#fff8ef', sub: '#ffe3d5', accent: '#ffd978', bar: '#fff8ef' },
+  { bg1: '#f5efe6', bg2: '#e7ded1', ink: '#1d1921', sub: '#544b57', accent: '#1a2bff', bar: '#1a2bff' },
+  { bg1: '#1d32ff', bg2: '#0c158a', ink: '#fff8ee', sub: '#c5d6ff', accent: '#ffd447', bar: '#ffd447' },
+  { bg1: '#ffe07a', bg2: '#ffbc38', ink: '#221a16', sub: '#543f26', accent: '#c23214', bar: '#221a16' },
+  { bg1: '#fcc2e2', bg2: '#de87ba', ink: '#221622', sub: '#4d2f48', accent: '#1f1622', bar: '#221622' },
+  { bg1: '#161b38', bg2: '#0b0d1f', ink: '#fff8eb', sub: '#bfc7e8', accent: '#ffbe4d', bar: '#8ea8ff' },
+  { bg1: '#f42c72', bg2: '#b3124c', ink: '#fff8f2', sub: '#ffd6e6', accent: '#ffe494', bar: '#fff8f2' },
+  { bg1: '#1b181e', bg2: '#0e0c11', ink: '#ffd670', sub: '#b9b0c2', accent: '#ffd670', bar: '#ffd670' },
+  { bg1: '#f9ba9a', bg2: '#e08962', ink: '#221614', sub: '#52342c', accent: '#221614', bar: '#221614' },
+  { bg1: '#f3e7d7', bg2: '#e3d0ba', ink: '#1f1814', sub: '#5c4b3f', accent: '#c23618', bar: '#1f1814' },
+  { bg1: '#231942', bg2: '#100c1e', ink: '#1c1821', sub: '#5a5063', accent: '#ff6c42', bar: '#1c1821' }
 ];
-function drawCard(canvas, i, overrideBig = null) {
+function drawCard(canvas, i, overrideBig = null, animProg = 1) {
   if (!publicModel) return;
   const g = canvas.getContext('2d');
   const c = overrideBig !== null ? { ...publicModel.cards[i], big: overrideBig } : publicModel.cards[i];
   const p = PALETTES[i] || PALETTES[0];
+  const prog = Math.min(1, Math.max(0, animProg));
   g.save();
   g.scale(canvas.width / 1080, canvas.width / 1080);
 
-  // Layered gradient backdrop
   const grad = g.createLinearGradient(0, 0, 1080, 1920);
   grad.addColorStop(0, p.bg1);
   grad.addColorStop(1, p.bg2);
   g.fillStyle = grad;
   g.fillRect(0, 0, 1080, 1920);
 
-  // Ambient soft radial glow
-  const glow = g.createRadialGradient(840, 420, 40, 840, 420, 680);
-  glow.addColorStop(0, 'rgba(255,255,255,0.16)');
+  const glow = g.createRadialGradient(840, 380, 40, 840, 380, 680);
+  glow.addColorStop(0, 'rgba(255,255,255,0.14)');
   glow.addColorStop(1, 'rgba(255,255,255,0)');
   g.fillStyle = glow;
   g.fillRect(0, 0, 1080, 1920);
@@ -2493,129 +2523,174 @@ function drawCard(canvas, i, overrideBig = null) {
     else g.rect(x, y, w, h);
     g.fill();
   };
-  const txt = (str, x, y, size, max = 936, col = p.ink, bold = true, font = 'Arial') => {
+  const txt = (str, x, y, size, max = 936, col = p.ink, bold = true, font = 'Arial', align = 'left') => {
     g.fillStyle = col;
+    g.textAlign = align;
     g.font = (bold ? '900 ' : '500 ') + size + 'px ' + font;
     g.fillText(String(str), x, y, max);
+    g.textAlign = 'left';
   };
   const burst = (cx, cy, r, col, rays = 24) => {
     g.save();
     g.translate(cx, cy);
     for (let j = 0; j < rays; j++) {
       g.rotate((Math.PI * 2) / rays);
-      rect(-r * 0.065, 0, r * 0.13, r, col);
+      rect(-r * 0.06, 0, r * 0.12, r, col);
     }
     g.restore();
   };
 
-  // Decorative background artwork per card type
+  // Decorative geometric motifs
   if (i === 0 || i === 7) {
     g.strokeStyle = p.accent;
     g.globalAlpha = 0.28;
-    for (let r = 180; r <= 540; r += 90) {
-      g.lineWidth = r === 270 ? 6 : 3;
-      g.beginPath(); g.arc(540, 1340, r, 0, Math.PI * 2); g.stroke();
+    for (let r = 180; r <= 520; r += 90) {
+      g.lineWidth = r === 270 ? 5 : 2.5;
+      g.beginPath(); g.arc(820, 380, r, 0, Math.PI * 2); g.stroke();
     }
-    g.globalAlpha = 0.9;
-    burst(540, 1340, 210, p.accent, 20);
-    g.beginPath(); g.arc(540, 1340, 118, 0, Math.PI * 2); g.fillStyle = p.ink; g.fill();
-    g.fillStyle = p.bg1;
-    g.beginPath(); g.moveTo(508, 1288); g.lineTo(596, 1340); g.lineTo(508, 1392); g.closePath(); g.fill();
+    g.globalAlpha = 0.92;
+    if (i === 0) {
+      burst(540, 1400, 185, p.accent, 20);
+      g.beginPath(); g.arc(540, 1400, 102, 0, Math.PI * 2); g.fillStyle = p.ink; g.fill();
+      g.fillStyle = p.bg1;
+      g.beginPath(); g.moveTo(512, 1356); g.lineTo(590, 1400); g.lineTo(512, 1444); g.closePath(); g.fill();
+    }
     g.globalAlpha = 1;
   } else if (i === 5) {
     g.globalAlpha = 0.22;
-    burst(540, 1360, 320, p.accent, 28);
+    burst(860, 360, 260, p.ink, 24);
+    g.globalAlpha = 0.92;
+    burst(860, 360, 118, p.ink, 20);
     g.globalAlpha = 1;
-    g.beginPath(); g.arc(540, 1360, 145, 0, Math.PI * 2); g.fillStyle = p.ink; g.fill();
-    txt('★', 494, 1412, 135, 160, p.bg1, true);
   } else if (i === 3) {
     g.strokeStyle = p.accent;
-    g.globalAlpha = 0.2;
-    g.lineWidth = 4;
-    for (let r = 200; r <= 440; r += 120) {
-      g.setLineDash([16, 14]);
-      g.beginPath(); g.arc(820, 420, r, 0, Math.PI * 2); g.stroke();
+    g.globalAlpha = 0.22;
+    g.lineWidth = 3;
+    for (let r = 160; r <= 400; r += 120) {
+      g.setLineDash([14, 14]);
+      g.beginPath(); g.arc(820, 380, r, 0, Math.PI * 2); g.stroke();
     }
     g.setLineDash([]);
     g.globalAlpha = 1;
   }
 
-  // Top chrome bar
-  txt('✳︎ afterglow', 70, 112, 46, 460, p.ink, true);
-  rrect(760, 68, 250, 58, 29, 'rgba(255,255,255,0.16)');
-  txt((publicModel.isDemo ? 'DEMO · ' : '') + agPad(i + 1) + ' / 12', 786, 108, 30, 200, p.ink, true, 'monospace');
-  g.globalAlpha = 0.3;
-  rect(70, 152, 940, 3, p.ink);
-  g.globalAlpha = 1;
-
-  txt(c.title.toUpperCase(), 70, 228, 32, 560, p.sub, true, 'monospace');
-  txt(publicModel.periodLabel, 680, 228, 30, 330, p.sub, true, 'monospace');
-
-  // Hero stat number
-  const bigStr = String(c.big);
-  const bigSize = bigStr.length > 12 ? 96 : bigStr.length > 8 ? 132 : 204;
-  txt(bigStr, 62, 520, bigSize, 956, p.ink, true);
-  txt(c.sub, 70, 610, 58, 936, p.sub, true);
-
-  // Qualifier pill when present
-  let yStart = 720;
-  if (c.qualifier) {
-    rrect(70, 650, 940, 68, 34, 'rgba(0,0,0,0.18)');
-    txt(c.qualifier, 102, 695, 31, 876, p.ink, true);
-    yStart = 786;
+  // Card 12 Keepsake: crisp white paper receipt floating over dark cosmic background
+  if (i === 11) {
+    rrect(68, 175, 944, 1545, 28, '#fcf9f2');
+    txt('✳︎ afterglow', 70, 112, 44, 460, '#fff8eb', true);
+    rrect(760, 68, 250, 56, 28, 'rgba(255,255,255,0.16)');
+    txt((publicModel.isDemo ? 'DEMO · ' : '') + '12 / 12', 792, 107, 30, 200, '#fff8eb', true, 'monospace');
+    txt('KEEPSAKE RECEIPT', 120, 256, 30, 500, p.sub, true, 'monospace');
+    txt(publicModel.periodLabel, 960, 256, 30, 300, p.sub, true, 'monospace', 'right');
+    txt(c.big, 120, 412, String(c.big).length > 10 ? 96 : 138, 840, p.ink, true);
+    txt('Total Reels Watched · ' + (c.qualifier || ''), 120, 472, 30, 840, p.sub, true);
+    rect(120, 514, 840, 3, 'rgba(28,24,33,0.16)');
+    c.lines.forEach((line, j) => {
+      const y = 595 + j * 106;
+      txt(line, 120, y, 36, 840, p.ink, false);
+      rect(120, y + 34, 840, 2, 'rgba(28,24,33,0.09)');
+    });
+    const pattern = [4, 2, 6, 3, 2, 5, 4, 2, 3, 7, 2, 4, 5, 2, 3, 6, 2, 4, 3, 5, 2, 6, 4, 3, 2, 5, 4, 2, 3, 6, 4, 2];
+    let bx = 180;
+    for (let k = 0; k < pattern.length && bx < 900; k++) {
+      const w = pattern[k] * 3.4;
+      if (k % 2 === 0) rect(bx, 1405, w, 120, p.ink);
+      bx += w + 6;
+    }
+    txt('THANK YOU FOR SCROLLING  ·  KEEP THIS RECEIPT', 540, 1575, 24, 840, p.sub, true, 'monospace', 'center');
+    txt(c.note, 540, 1650, 26, 840, p.sub, false, 'Arial', 'center');
+    txt((publicModel.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY  •  @the.suryaputraa', 74, 1880, 25, 932, '#dcd1f5', true, 'monospace');
+    g.restore();
+    canvas.setAttribute('aria-label', [c.title, c.big, c.sub, c.qualifier || '', ...c.lines, c.note].filter(Boolean).join('. '));
+    return;
   }
 
-  // Body lines inside clean translucent panel on list cards
-  if (c.lines.length) {
-    const gap = c.chart ? 70 : (c.lines.length > 7 ? 74 : 98);
+  // Standard card top chrome
+  txt('✳︎ afterglow', 70, 112, 46, 460, p.ink, true);
+  rrect(760, 68, 250, 58, 29, 'rgba(128,128,128,0.22)');
+  txt((publicModel.isDemo ? 'DEMO · ' : '') + agPad(i + 1) + ' / 12', 786, 108, 30, 200, p.ink, true, 'monospace');
+  g.globalAlpha = 0.25;
+  rect(70, 152, 940, 3, p.ink);
+  g.globalAlpha = 1;
+  txt(c.title.toUpperCase(), 70, 224, 32, 560, p.sub, true, 'monospace');
+  txt(publicModel.periodLabel, 1010, 224, 30, 330, p.sub, true, 'monospace', 'right');
+
+  // Hero headline value
+  const bigStr = String(c.big);
+  const bigSize = bigStr.length > 13 ? 88 : bigStr.length > 8 ? 124 : 186;
+  txt(bigStr, 66, 480, bigSize, 948, p.ink, true);
+  txt(c.sub, 70, 562, 52, 936, p.sub, true);
+
+  let yStart = 670;
+  if (c.qualifier) {
+    rrect(70, 600, 940, 64, 32, 'rgba(0,0,0,0.22)');
+    txt(c.qualifier, 102, 643, 30, 876, p.ink, true);
+    yStart = 735;
+  }
+
+  // Card 04 (Creators): crisp 2-column 1-10 grid
+  if (i === 3 && c.creatorsList?.length) {
+    c.creatorsList.forEach((cr, idx) => {
+      const col = idx < 5 ? 0 : 1;
+      const row = idx % 5;
+      const x = 74 + col * 476;
+      const y = yStart + 36 + row * 165;
+      rrect(x, y - 48, 448, 140, 18, 'rgba(255,255,255,0.12)');
+      txt(String(cr.rank), x + 22, y + 18, 44, 60, p.accent, true);
+      txt(cr.name, x + 84, y + 4, 34, 340, p.ink, true);
+      txt(`${N(cr.pts)} points`, x + 84, y + 54, 26, 340, p.sub, false, 'monospace');
+    });
+  } else if (c.lines.length) {
+    const gap = c.chart ? 68 : (i === 1 ? 148 : (c.lines.length > 6 ? 88 : 112));
     c.lines.forEach((line, j) => {
       const y = yStart + j * gap;
-      if (i === 11) {
-        rrect(70, y - 42, 940, 64, 14, 'rgba(0,0,0,0.05)');
-      } else if (i === 10) {
-        // Vertical timeline connector for Memories card
-        if (j < c.lines.length - 1) rect(94, y - 10, 4, gap, 'rgba(31,28,36,0.22)');
-        g.beginPath(); g.arc(96, y - 12, 11, 0, Math.PI * 2); g.fillStyle = p.accent; g.fill();
-        txt(line, 128, y, 39, 870, p.ink, false);
+      if (i === 10) {
+        if (j < c.lines.length - 1) rect(94, y - 10, 4, gap, 'rgba(31,24,20,0.22)');
+        g.beginPath(); g.arc(96, y - 12, 12, 0, Math.PI * 2); g.fillStyle = p.accent; g.fill();
+        txt(line, 130, y, 38, 865, p.ink, false);
         return;
       } else if (i === 1) {
-        // Proportional horizontal breakdown bar for Interactions card
-        const numMatch = String(line).match(/([\d,]+)\s*$/);
-        const val = numMatch ? Number(numMatch[1].replace(/,/g, '')) : 0;
+        const numMatch = String(line).match(/^(.*?)\s+([\d,—-]+)\s*$/);
+        const label = numMatch ? numMatch[1] : line;
+        const valStr = numMatch ? numMatch[2] : '';
+        const val = valStr && valStr !== '—' ? Number(valStr.replace(/,/g, '')) : 0;
         const maxVal = Math.max(1, ...c.lines.map(l => {
           const m = String(l).match(/([\d,]+)\s*$/);
           return m ? Number(m[1].replace(/,/g, '')) : 0;
         }));
-        txt(line, 82, y, 38, 916, p.ink, true);
-        rrect(82, y + 18, 916, 20, 10, 'rgba(255,255,255,0.24)');
-        rrect(82, y + 18, Math.max(18, (916 * val) / maxVal), 20, 10, p.bar);
+        txt(label, 76, y, 38, 680, p.ink, true);
+        txt(valStr, 1004, y, 40, 220, p.ink, true, 'monospace', 'right');
+        rrect(76, y + 22, 928, 22, 11, 'rgba(255,255,255,0.22)');
+        const fillW = val > 0 ? Math.max(20, (928 * (val / maxVal)) * prog) : 0;
+        if (fillW > 0) rrect(76, y + 22, fillW, 22, 11, p.bar);
         return;
       }
-      txt(line, 82, y, c.chart ? 37 : (c.lines.length > 7 ? 38 : 42), 916, p.ink, false);
+      txt(line, 76, y, c.chart ? 36 : 42, 924, p.ink, false);
     });
   }
 
-  // Charts (rounded bars + glowing dual-ring clock)
+  // Charts with animated height progress (`prog`)
   if (c.chart?.monthly) {
     const rows = c.chart.monthly.slice().sort((a, b) => a[0].localeCompare(b[0]));
     if (rows.length) {
       const max = Math.max(...rows.map(r => r[1]), 1);
       const bw = 900 / rows.length;
       rows.forEach(([d, n], j) => {
-        const h = Math.max(12, (200 * n) / max);
-        rrect(90 + j * bw, 1430 - h, Math.max(6, bw * 0.72), h, 8, p.bar);
+        const h = Math.max(12, ((210 * n) / max) * prog);
+        rrect(90 + j * bw, 1390 - h, Math.max(8, bw * 0.68), h, 8, p.bar);
+        txt(AG_MONTHS[+d.slice(5, 7) - 1][0], 90 + j * bw + bw * 0.34, 1430, 24, 40, p.sub, true, 'monospace', 'center');
       });
     }
     if (c.chart.daily?.length) {
       const dMap = new Map(c.chart.daily);
       const last = agDayNum(c.chart.daily[c.chart.daily.length - 1][0]);
       const max = Math.max(1, ...dMap.values());
-      txt('DAILY ACTIVITY GRID', 76, 1488, 24, 500, p.sub, true, 'monospace');
+      txt('LAST 364 DAYS ACTIVITY', 76, 1492, 24, 500, p.sub, true, 'monospace');
       for (let n = 0; n < 364; n++) {
         const key = new Date((last - 363 + n) * 86400000).toISOString().slice(0, 10);
         const v = dMap.get(key) || 0;
         g.globalAlpha = v ? (0.28 + 0.72 * (v / max)) : 0.1;
-        rrect(76 + Math.floor(n / 7) * 17.8, 1510 + (n % 7) * 18, 13, 13, 3, p.ink);
+        rrect(76 + Math.floor(n / 7) * 17.8, 1516 + (n % 7) * 18, 13, 13, 3, p.ink);
       }
       g.globalAlpha = 1;
     }
@@ -2625,8 +2700,9 @@ function drawCard(canvas, i, overrideBig = null) {
       const max = Math.max(...rows.map(r => r[1]), 1);
       const bw = 900 / rows.length;
       rows.forEach(([d, n], j) => {
-        const h = Math.max(14, (220 * n) / max);
-        rrect(90 + j * bw, 1590 - h, Math.max(8, bw * 0.7), h, 10, p.bar);
+        const h = Math.max(14, ((220 * n) / max) * prog);
+        rrect(90 + j * bw, 1560 - h, Math.max(8, bw * 0.68), h, 10, p.bar);
+        txt(AG_MONTHS[+d.slice(5, 7) - 1][0], 90 + j * bw + bw * 0.34, 1602, 24, 40, p.sub, true, 'monospace', 'center');
       });
     }
   } else if (c.chart?.hrs) {
@@ -2634,34 +2710,23 @@ function drawCard(canvas, i, overrideBig = null) {
     const max = Math.max(...map.values(), 1);
     g.strokeStyle = 'rgba(255,255,255,0.16)';
     g.lineWidth = 3;
-    g.beginPath(); g.arc(540, 1340, 150, 0, Math.PI * 2); g.stroke();
-    g.beginPath(); g.arc(540, 1340, 245, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(540, 1280, 150, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(540, 1280, 245, 0, Math.PI * 2); g.stroke();
     for (let j = 0; j < 24; j++) {
       const ang = (j * Math.PI) / 6;
       const r = j < 12 ? 150 : 245;
       const x = 540 + Math.sin(ang) * r;
-      const y = 1340 - Math.cos(ang) * r;
-      const dotR = 11 + 26 * ((map.get(j) || 0) / max);
+      const y = 1280 - Math.cos(ang) * r;
+      const dotR = (10 + 26 * ((map.get(j) || 0) / max)) * prog;
       g.beginPath();
-      g.arc(x, y, dotR, 0, Math.PI * 2);
+      g.arc(x, y, Math.max(3, dotR), 0, Math.PI * 2);
       g.fillStyle = j < 12 ? p.accent : p.bar;
       g.fill();
       if (!(j % 3) && j >= 12) {
-        txt(String(j % 12 || 12), 522 + Math.sin(ang) * 316, 1352 - Math.cos(ang) * 316, 32, 80, p.ink, true);
+        txt(String(j % 12 || 12), 540 + Math.sin(ang) * 320, 1292 - Math.cos(ang) * 320, 32, 80, p.ink, true, 'Arial', 'center');
       }
     }
-  }
-
-  // Decorative static barcode on Keepsake card (independent of user data)
-  if (i === 11) {
-    const pattern = [4, 2, 6, 3, 2, 5, 4, 2, 3, 7, 2, 4, 5, 2, 3, 6, 2, 4, 3, 5, 2, 6, 4, 3, 2, 5, 4, 2, 3, 6, 4, 2];
-    let bx = 180;
-    for (let k = 0; k < pattern.length && bx < 900; k++) {
-      const w = pattern[k] * 3.4;
-      if (k % 2 === 0) rect(bx, 1525, w, 108, p.ink);
-      bx += w + 6;
-    }
-    txt('THANK YOU FOR SCROLLING  ·  KEEPSAKE RECEIPT', 180, 1672, 24, 720, p.sub, true, 'monospace');
+    txt('● AM INNER RING    ● PM OUTER RING', 540, 1620, 24, 700, p.sub, true, 'monospace', 'center');
   }
 
   // Wrapped footnote
@@ -2716,10 +2781,7 @@ function renderGallery() {
 }
 
 $('mask').onchange = () => {
-  if (!$('mask').checked && !confirm('Show public usernames in the gallery and exported PNGs?')) {
-    $('mask').checked = true;
-    return;
-  }
+  $('maskWarn').hidden = $('mask').checked;
   preparedShare = null;
   build(false);
 };
@@ -2802,20 +2864,22 @@ function showCard(i) {
   document.querySelector('[data-action="move(-1)"]').disabled = i === 0;
   const cv = $('screenCard');
   if (typeof updateViewerAurora === 'function') updateViewerAurora();
-  drawCard(cv, i);
-  // Live on-card number count-up animation inside viewer (PNG exports always use settled final value)
   const rawBig = String(publicModel.cards[i].big || '');
   const numericBig = /^[\d,]+$/.test(rawBig) ? Number(rawBig.replace(/,/g, '')) : null;
-  if (numericBig && numericBig > 0 && !$('reduce').checked) {
+  if ($('reduce').checked) {
+    drawCard(cv, i, null, 1);
+  } else {
+    drawCard(cv, i, numericBig !== null ? '0' : null, 0.05);
     const t0 = performance.now();
-    const animCardNum = () => {
+    const animCard = () => {
       if ($('viewer').hidden || index !== i) return;
-      const k = Math.min(1, (performance.now() - t0) / 950);
-      const val = k >= 1 ? numericBig : Math.floor(numericBig * (1 - Math.pow(1 - k, 3)));
-      drawCard(cv, i, N(val));
-      if (k < 1) requestAnimationFrame(animCardNum);
+      const k = Math.min(1, (performance.now() - t0) / 900);
+      const eased = 1 - Math.pow(1 - k, 3);
+      const valStr = numericBig !== null ? N(k >= 1 ? numericBig : Math.floor(numericBig * eased)) : null;
+      drawCard(cv, i, valStr, eased);
+      if (k < 1) requestAnimationFrame(animCard);
     };
-    requestAnimationFrame(animCardNum);
+    requestAnimationFrame(animCard);
   }
   const mapTabs = { 2: ['Months', 'Inspect months ↗'], 3: ['Creators', 'Inspect creators ↗'], 6: ['Hours', 'Inspect 24h clock ↗'], 7: ['Watch history', 'Inspect watch split ↗'] };
   const quick = $('viewerQuick'), ibtn = $('viewerInspectBtn'), vcnt = $('viewerCount');
@@ -2909,7 +2973,10 @@ $('screenCard').onpointerup = e => {
 $('screenCard').onpointercancel = () => { $('screenCard').classList.remove('holding'); clock.resume('holding'); startRaf(); };
 
 document.addEventListener('visibilitychange', () => {
-  if (document.hidden && parsed) conceal();
+  if (document.hidden && parsed) {
+    clock.pause('hidden');
+    stopRaf();
+  }
 });
 
 // Pre-rendered PNG & explicit share without silent download fallback (B3)

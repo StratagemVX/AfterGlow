@@ -287,6 +287,7 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       big: top.length ? alias(top[0][0]) : 'Unknown',
       sub: 'your inner circle',
       lines: list(top, 10),
+      creatorsList: top.slice(0, 10).map(([x, y], idx) => ({ rank: idx + 1, name: alias(x), pts: y })),
       note: 'Score: like/reaction +1, save +2, comment +3. Private chats excluded.',
     },
     {
