@@ -1,0 +1,4 @@
+*.mp4
+.git
+.env*
+node_modules
