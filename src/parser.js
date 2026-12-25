@@ -99,7 +99,7 @@ function agCreateState(allowChats) {
     accountConflict: false,
     hasVerifiedWatchCoverage: false,
     watchSourceSeen: false,
-    publicStats: { files: 0, skip: 0, media: 0, bad: 0, dup: 0, bytes: 0, entries: 0, inflateError: false, budgetExceeded: false },
+    publicStats: { files: 0, skip: 0, media: 0, bad: 0, dup: 0, bytes: 0, entries: 0, inflateError: false, budgetExceeded: false, skippedReasons: { excluded: 0, chatsOff: 0, unrecognized: 0 } },
     privateStats: { files: 0, skip: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
     reelEventsById: new Map(),
     anonWatchSeq: 0
@@ -295,6 +295,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
   const isProfileChanges = /(^|[/])profile_changes(_\d+)?\.json$/i.test(normPath);
   if (AG_EXCLUDED_DIR.test(normPath) && !isProfileMeta && !isProfileChanges) {
     state.publicStats.skip++;
+    state.publicStats.skippedReasons.excluded++;
     return;
   }
   if (isProfileMeta || isProfileChanges) {
@@ -340,13 +341,17 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     if (!state.allow || !/\/(inbox|message_requests|e2ee_cutover)\/[^/]+\/message(?:_\d+)?\.json$/i.test('/' + normPath)) {
       // Rejected BEFORE decompression when chats are off or not a chat thread file
       if (state.allow) state.privateStats.skip++;
-      else state.publicStats.skip++;
+      else {
+        state.publicStats.skip++;
+        state.publicStats.skippedReasons.chatsOff++;
+      }
       return;
     }
     kind = 13;
   }
   if (kind < 0) {
     state.publicStats.skip++;
+    state.publicStats.skippedReasons.unrecognized++;
     return;
   }
 

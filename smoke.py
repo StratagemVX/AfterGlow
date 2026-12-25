@@ -15,6 +15,16 @@ BASE = f'http://127.0.0.1:{PORT}'
 
 def run_app_flow(page, is_file=False):
     assert 'Total Reels Watched' in page.inner_text('h1')
+    # P0: chats OFF by default & zero overflow at 320px/360px/768px
+    assert not page.is_checked('#chats')
+    for vw in (320, 360, 768):
+        page.set_viewport_size({'width': vw, 'height': 844})
+        assert page.evaluate('document.documentElement.scrollWidth <= document.documentElement.clientWidth'), f'Horizontal overflow at {vw}px'
+    page.set_viewport_size({'width': 390, 'height': 844})
+    # Homepage 12-card real canvas deck jump
+    assert page.locator('#deck .sample canvas').count() == 12
+    page.select_option('#deckJump', '3')
+    assert '04 / 12' in page.inner_text('#count')
     # Expand self-test & run
     page.click('#diagnostics summary')
     page.click('#checkDevice')
@@ -22,6 +32,15 @@ def run_app_flow(page, is_file=False):
     # Demo flow
     page.locator('[data-action="demo()"]').first.click()
     assert 'DEMO' in page.inner_text('#auditHero')
+    assert 'Messages' not in page.inner_text('#auditHero')
+    # Zone change preserves Custom dates
+    page.select_option('#period', 'Custom')
+    page.fill('#since', '2026-01-05')
+    page.fill('#until', '2026-12-20')
+    page.select_option('#zone', 'UTC')
+    assert page.input_value('#period') == 'Custom'
+    assert page.input_value('#since') == '2026-01-05' and page.input_value('#until') == '2026-12-20'
+    page.select_option('#period', '2026')
     page.click('#unwrap')
     page.wait_for_selector('#viewer:not([hidden])')
     for _ in range(11):
@@ -30,7 +49,14 @@ def run_app_flow(page, is_file=False):
     page.keyboard.press('Escape')
     page.wait_for_selector('#headline')
     assert 'DEMO' in page.inner_text('#headline')
+    assert 'Messages' not in page.inner_text('#headline')
     assert page.locator('.poster').count() == 12
+    # 1-card ZIP grammar check
+    page.click('#clearSelBtn')
+    page.locator('[data-include="0"]').check()
+    assert page.inner_text('#bulk') == 'Download 1 image · ZIP'
+    page.click('#selectAllBtn')
+    assert page.inner_text('#bulk') == 'Download 12 images · ZIP'
     # ZIP download of 12 PNGs
     with page.expect_download() as dl:
         page.click('#bulk')
@@ -39,43 +65,55 @@ def run_app_flow(page, is_file=False):
     # Delete my data clears without reload
     page.click('[data-action="wipe()"]')
     assert page.is_visible('#home')
+    assert not page.is_checked('#chats')
     assert not page.inner_text('#audit') and not page.inner_text('#auditHero')
-    # P4/P5: Upload real multi-file Instagram-style ZIP (includes chats by default + personal_information)
-    buf = BytesIO()
-    with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
+    # P0: Default upload (chats OFF) ignores private message entries before decompression
+    buf_default = BytesIO()
+    with ZipFile(buf_default, 'w', ZIP_DEFLATED) as z:
         z.writestr('personal_information/personal_information/personal_information.json', '{"profile_user":[{"string_map_data":{"Email":{"value":"secret@example.com"},"Username":{"value":"chethan_owner"}}}]}')
-        z.writestr('security_and_login_information/login_and_profile_creation/signup_details.json', '{"account_history_registration_info":[{"string_map_data":{"Username":{"value":"older_handle"}}}]}')
-        z.writestr('ads_information\\ads_and_topics\\videos_watched.json', '[{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225600}}},{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225800}}}]')
         z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_a","string_list_data":[{"timestamp":1767226000}]}]}')
-        z.writestr('your_instagram_activity/messages/inbox/friend_1/message_1.json', '{"participants":[{"name":"chethan_owner"},{"name":"friend_one"}],"messages":[{"sender_name":"friend_one","timestamp_ms":1767226200000,"content":"secret_dm_body"}]}')
-    page.set_input_files('#pick', {'name': 'instagram-real-export.zip', 'mimeType': 'application/zip', 'buffer': buf.getvalue()})
+        z.writestr('messages/inbox/secret_1/message_1.json', '{invalid')
+    page.set_input_files('#pick', {'name': 'default-off.zip', 'mimeType': 'application/zip', 'buffer': buf_default.getvalue()})
     page.wait_for_selector('#auditHero .reelHero')
-    assert 'YOUR EXPORT · REAL DATA' in page.inner_text('#auditHero')
-    assert page.inner_text('#auditHero .reelHero') == '2'
-    assert 'Private chats' in page.inner_text('#audit')
+    assert not page.is_checked('#dm') and 'Partial' not in page.inner_text('#auditHero')
     assert page.input_value('#me') == '@chethan_owner'
-    assert page.is_checked('#dm') and page.is_checked('#showHandles') and not page.is_checked('#mask')
+    assert page.is_checked('#mask') and not page.is_checked('#showHandles')
     page.click('#unwrap')
     page.wait_for_selector('#viewer:not([hidden])')
     page.keyboard.press('Escape')
     page.wait_for_selector('#headline')
+    assert 'Creator 1' in page.inner_text('#headline')
+    page.uncheck('#mask')
     assert '@creator_a' in page.inner_text('#headline')
     page.check('#mask')
     assert 'Creator 1' in page.inner_text('#headline')
     page.click('[data-action="wipe()"]')
     assert page.is_visible('#home')
     assert page.input_value('#me') == ''
-    # Opting out of chats ignores private message entries completely
-    page.uncheck('#chats')
-    buf2 = BytesIO()
-    with ZipFile(buf2, 'w', ZIP_DEFLATED) as z:
-        z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_b","string_list_data":[{"timestamp":1767226000}]}]}')
-        z.writestr('messages/inbox/secret_1/message_1.json', '{invalid')
-    page.set_input_files('#pick', {'name': 'no-chats.zip', 'mimeType': 'application/zip', 'buffer': buf2.getvalue()})
+    # Opt-in chats flow: reads messages when checked, filters Private chats by year (2025=0, 2026=1)
+    page.check('#chats')
+    buf = BytesIO()
+    with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
+        z.writestr('personal_information/personal_information/personal_information.json', '{"profile_user":[{"string_map_data":{"Username":{"value":"chethan_owner"}}}]}')
+        z.writestr('ads_information\\ads_and_topics\\reels_watched.json', '[{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225600}}},{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225800}}}]')
+        z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_b","string_list_data":[{"timestamp":1767226000},{"timestamp":1735689600}]}]}')
+        z.writestr('your_instagram_activity/messages/inbox/friend_1/message_1.json', '{"participants":[{"name":"chethan_owner"},{"name":"friend_one"}],"messages":[{"sender_name":"friend_one","timestamp_ms":1767226200000,"content":"secret_dm_body"}]}')
+    page.set_input_files('#pick', {'name': 'chats-optin.zip', 'mimeType': 'application/zip', 'buffer': buf.getvalue()})
     page.wait_for_selector('#auditHero .reelHero')
-    assert not page.is_checked('#dm') and 'Partial' not in page.inner_text('#auditHero')
+    assert 'YOUR EXPORT · REAL DATA' in page.inner_text('#auditHero')
+    assert page.inner_text('#auditHero .reelHero') == '2'
+    assert 'Private chats' in page.inner_text('#audit')
+    assert page.is_checked('#dm') and page.is_checked('#mask')
+    page.select_option('#period', '2025')
+    page.click('#unwrap')
+    page.wait_for_selector('#viewer:not([hidden])')
+    page.keyboard.press('Escape')
+    page.click('[data-action="detail()"]')
+    page.get_by_role('button', name='Private chats').click()
+    assert '0 messages recorded' in page.inner_text('#insights')
+    page.click('#done')
     page.click('[data-action="wipe()"]')
-    assert page.is_visible('#home')
+    assert page.is_visible('#home') and not page.is_checked('#chats')
 
 
 def main():

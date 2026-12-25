@@ -69,7 +69,7 @@ summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
 .pill.ok{background:#e3f6e9;color:#1e5638;border-color:#1e563833}
 .pill.ok:before{content:'';width:7px;height:7px;border-radius:50%;background:#1f7a49}
 .pill.warn{background:#fff0df;color:#7a3e00;border-color:#7a3e0033}
-.stage{text-align:center;min-width:0;padding:16px 0;position:relative}
+.stage{text-align:center;min-width:0;padding:16px 0;position:relative;overflow:hidden}
 #heroAurora{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:1}
 body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;background-image:radial-gradient(#ffffff12 1px,transparent 1px);background-size:28px 28px;opacity:.55}
 :root[data-theme="light"] body:after{background-image:radial-gradient(#251d1b14 1px,transparent 1px);opacity:.45}
@@ -133,15 +133,19 @@ body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .tagBadge.counted{background:#e3f6e9;color:#1e5638}
 .tagBadge.estimated{background:#fff0df;color:#7a3e00}
 .tagBadge.playful{background:#ece5ff;color:#4a2fa6}
-.miniBarRow{display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #ece5dc;font-size:14px}
-.miniBarTrack{height:10px;border-radius:6px;background:#ece5dc;overflow:hidden}
+.miniBarRow{display:grid;grid-template-columns:minmax(72px,96px) 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #ece5dc;font-size:14px;min-width:0}
+.miniBarTrack{height:10px;border-radius:6px;background:#ece5dc;overflow:hidden;min-width:0}
 .miniBarFill{height:100%;border-radius:6px;background:var(--accent)}
 .deckRing{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed #251d1b18;pointer-events:none;z-index:0}
-.deckRing.r1{width:320px;height:320px;animation:slowSpin 38s linear infinite}
-.deckRing.r2{width:410px;height:410px;animation:slowSpin 52s linear infinite reverse}
+.deckRing.r1{width:300px;height:300px;animation:slowSpin 38s linear infinite}
+.deckRing.r2{width:390px;height:390px;animation:slowSpin 52s linear infinite reverse}
 @keyframes slowSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
-@media(max-width:760px){.howGrid,.honestGrid{grid-template-columns:1fr}.demoFilm{padding:16px}.filmStage{min-height:190px}.deckRing.r2{display:none}}
+@media(max-width:900px){.deckRing.r2{display:none}}
+@media(max-width:760px){.honestGrid{grid-template-columns:1fr}.demoFilm{padding:16px}.filmStage{min-height:190px}.deckRing.r1{width:240px;height:240px}}
+@media(max-width:480px){body{padding:0 16px max(6vh,env(safe-area-inset-bottom)) 16px}header{padding:14px 0;gap:8px}.author{font-size:12px;padding:4px 9px}#themeBtn{padding:4px 9px!important;font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){.tickerTrack,.deckRing,.deckOrb,.filmIcon{animation:none!important}}
+.sample{position:absolute;inset:0;border-radius:24px;padding:0;overflow:hidden;text-align:left;box-shadow:0 24px 48px #040d1070,inset 0 0 0 1px #ffffff38;transition:transform .58s var(--ease),opacity .45s var(--ease),box-shadow .35s ease;z-index:5;will-change:transform;backface-visibility:hidden}
+.sample canvas{width:100%;height:100%;display:block;border-radius:24px}
 .sample:before{content:'';position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 80% 78%,#ffffff22,transparent 48%)}
 .sample svg{width:100%;height:auto;max-height:110px;display:block;margin:6px 0;pointer-events:none}
 .sample strong{display:block;font-size:clamp(20px,2.3vw,27px);line-height:1.02;letter-spacing:-.04em;margin-top:8px;position:relative;z-index:1}
@@ -219,7 +223,8 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
   #gallery .item:nth-child(6){animation-delay:.2s}
   main:not(#home){animation:heroIn .35s var(--ease) both}
 }
-@media(max-width:760px){.hero{grid-template-columns:1fr}.hero nav button{padding:12px 16px}#deck{max-width:225px}header{grid-template-columns:auto auto}.author{grid-row:1;grid-column:2}#actions{grid-row:2;grid-column:1/-1;justify-self:start}}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero nav button{padding:12px 16px}#deck{max-width:225px}header{grid-template-columns:auto 1fr}.headerRight{grid-row:1;grid-column:2}#actions{grid-row:2;grid-column:1/-1;justify-self:start}}
+@media(max-width:480px){body{padding-left:16px;padding-right:16px}.logo{font-size:18px}.author{font-size:12px;padding:4px 9px}#themeBtn{min-height:32px!important;padding:4px 9px!important;font-size:12px!important}}
 @media(prefers-reduced-motion:reduce){.sample,.item,button,a.btn,#viewer canvas{transition:none;animation:none!important}}
 @media print{header,main,footer,#viewer,dialog,#concealed{display:none!important}#printNote{display:block!important;padding:40px;font:16px Arial,sans-serif}}
 </style>
@@ -228,7 +233,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <header>
   <div class=logo>afterglow</div>
   <div id=actions></div>
-  <div style="display:flex;align-items:center;gap:8px;justify-self:end">
+  <div class=headerRight style="display:flex;align-items:center;gap:6px;justify-self:end;flex-wrap:wrap;justify-content:flex-end">
     <button id=themeBtn aria-label="Toggle dark mode" style="min-height:36px;padding:6px 12px;font-size:13px">☾ Dark</button>
     <span class=author>@the.suryaputraa</span>
   </div>
@@ -263,73 +268,13 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       <div class="deckOrb o2" aria-hidden="true"></div>
       <div class="deckRing r1" aria-hidden="true"></div>
       <div class="deckRing r2" aria-hidden="true"></div>
-      <div id=deck aria-label="Sample card preview">
-        <div class="sample c0">
-          <div><small>DEMO · 01</small><strong>Total Reels<br>Watched</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="64" r="52" fill="none" stroke="#ffac77" stroke-opacity=".35" stroke-width="2"/><circle cx="90" cy="64" r="36" fill="none" stroke="#ffd88d" stroke-opacity=".6" stroke-width="2.5"/><circle cx="90" cy="64" r="22" fill="#ff6a3d"/><path d="M84 53l18 11-18 11z" fill="#fff8ea"/></svg>
-          <small>Recorded views only</small>
-        </div>
-        <div class="sample c1">
-          <div><small>DEMO · 02</small><strong>Interactions</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="20" y="22" width="136" height="14" rx="7" fill="#fff8ef"/><rect x="20" y="46" width="98" height="14" rx="7" fill="#fff8ef" fill-opacity=".8"/><rect x="20" y="70" width="76" height="14" rx="7" fill="#ffd978"/><rect x="20" y="94" width="52" height="14" rx="7" fill="#fff8ef" fill-opacity=".55"/></svg>
-          <small>Likes · saves · comments</small>
-        </div>
-        <div class="sample c2">
-          <div><small>DEMO · 03</small><strong>Calendar<br>Heatmap</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><g fill="#1f1c24"><rect x="22" y="20" width="22" height="22" rx="5" fill-opacity=".2"/><rect x="52" y="20" width="22" height="22" rx="5" fill-opacity=".55"/><rect x="82" y="20" width="22" height="22" rx="5"/><rect x="112" y="20" width="22" height="22" rx="5" fill-opacity=".7"/><rect x="142" y="20" width="22" height="22" rx="5" fill-opacity=".3"/><rect x="22" y="50" width="22" height="22" rx="5" fill-opacity=".6"/><rect x="52" y="50" width="22" height="22" rx="5"/><rect x="82" y="50" width="22" height="22" rx="5" fill-opacity=".4"/><rect x="112" y="50" width="22" height="22" rx="5"/><rect x="142" y="50" width="22" height="22" rx="5" fill-opacity=".8"/><rect x="22" y="80" width="22" height="22" rx="5" fill-opacity=".3"/><rect x="52" y="80" width="22" height="22" rx="5" fill-opacity=".85"/><rect x="82" y="80" width="22" height="22" rx="5" fill-opacity=".65"/><rect x="112" y="80" width="22" height="22" rx="5" fill-opacity=".2"/><rect x="142" y="80" width="22" height="22" rx="5"/></g></svg>
-          <small>Streaks &amp; active days</small>
-        </div>
-        <div class="sample c3">
-          <div><small>DEMO · 04</small><strong>Inner<br>Circle</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="60" r="46" fill="none" stroke="#9ec5ff" stroke-opacity=".35" stroke-width="2" stroke-dasharray="6 5"/><circle cx="90" cy="60" r="30" fill="none" stroke="#9ec5ff" stroke-opacity=".6" stroke-width="2"/><circle cx="90" cy="60" r="14" fill="#ff8a5b"/></svg>
-          <small>Masked aliases by default</small>
-        </div>
-        <div class="sample c4">
-          <div><small>DEMO · 05</small><strong>Saved<br>Era</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><path d="M58 18h64v86l-32-22-32 22z" fill="#241c19"/><circle cx="90" cy="50" r="12" fill="#ffe082"/></svg>
-          <small>Selected period only</small>
-        </div>
-        <div class="sample c5">
-          <div><small>DEMO · 06</small><strong>The Night<br>Owl</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="102" cy="60" r="40" fill="#231724"/><circle cx="118" cy="48" r="34" fill="#e8a4cc"/><circle cx="48" cy="36" r="4" fill="#231724"/><circle cx="66" cy="76" r="2.8" fill="#231724"/><circle cx="144" cy="88" r="3.2" fill="#231724"/></svg>
-          <small>Deterministic rule</small>
-        </div>
-        <div class="sample c6">
-          <div><small>DEMO · 07</small><strong>Peak<br>Hour</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="60" r="46" fill="none" stroke="#ffffff33" stroke-width="2"/><circle cx="90" cy="60" r="28" fill="none" stroke="#c4a6ff" stroke-opacity=".55" stroke-width="2"/><circle cx="90" cy="14" r="7" fill="#d4fa77"/><circle cx="130" cy="60" r="5" fill="#c4a6ff"/><circle cx="90" cy="106" r="6" fill="#d4fa77"/><circle cx="50" cy="60" r="4" fill="#c4a6ff"/></svg>
-          <small>24-hour AM/PM dial</small>
-        </div>
-        <div class="sample c7">
-          <div><small>DEMO · 08</small><strong>Reels<br>Report</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="24" y="72" width="22" height="36" rx="6" fill="#fff8f0" fill-opacity=".55"/><rect x="56" y="48" width="22" height="60" rx="6" fill="#fff8f0" fill-opacity=".75"/><rect x="88" y="24" width="22" height="84" rx="6" fill="#fff8f0"/><rect x="120" y="54" width="22" height="54" rx="6" fill="#fff8f0" fill-opacity=".7"/><rect x="152" y="66" width="10" height="42" rx="5" fill="#fff8f0" fill-opacity=".4"/></svg>
-          <small>Confirmed vs video</small>
-        </div>
-        <div class="sample c8">
-          <div><small>DEMO · 09</small><strong>Scroll<br>Sessions</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="20" y="46" width="42" height="28" rx="14" fill="#241922"/><rect x="70" y="46" width="24" height="28" rx="14" fill="#241922" fill-opacity=".35"/><rect x="102" y="46" width="58" height="28" rx="14" fill="#241922"/></svg>
-          <small>Quiet-gap estimate</small>
-        </div>
-        <div class="sample c9">
-          <div><small>DEMO · 10</small><strong>Time on<br>App</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="60" r="44" fill="none" stroke="#171229" stroke-width="6"/><path d="M90 32v30l20 12" fill="none" stroke="#fff3c4" stroke-width="6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-          <small>Session-based estimate</small>
-        </div>
-        <div class="sample c10">
-          <div><small>DEMO · 11</small><strong>Digital<br>Memories</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><path d="M30 92L90 22l60 70" fill="none" stroke="#1f1c24" stroke-width="4" stroke-linecap="round" stroke-linejoin="round"/><circle cx="30" cy="92" r="7" fill="#be3416"/><circle cx="90" cy="22" r="9" fill="#1f1c24"/><circle cx="150" cy="92" r="7" fill="#be3416"/></svg>
-          <small>First &amp; latest milestones</small>
-        </div>
-        <div class="sample c11">
-          <div><small>DEMO · 12</small><strong>Keepsake<br>Receipt</strong></div>
-          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="30" y="20" width="120" height="82" rx="10" fill="#fffdf7" stroke="#221c1a" stroke-width="3"/><g fill="#221c1a"><rect x="44" y="38" width="6" height="44"/><rect x="54" y="38" width="3" height="44"/><rect x="61" y="38" width="8" height="44"/><rect x="74" y="38" width="4" height="44"/><rect x="83" y="38" width="9" height="44"/><rect x="97" y="38" width="3" height="44"/><rect x="105" y="38" width="7" height="44"/><rect x="117" y="38" width="5" height="44"/><rect x="127" y="38" width="8" height="44"/></g></svg>
-          <small>Offline print summary</small>
-        </div>
-      </div>
+      <div id=deck tabindex=0 role=region aria-label="Sample card preview"></div>
       <div class=pager>
         <button id=prev aria-label="Previous sample">←</button>
         <small id=count aria-live=polite>Sample 01 / 12</small>
         <button id=next aria-label="Next sample">→</button>
       </div>
+      <div style="margin-top:8px"><select id=deckJump aria-label="Jump to sample card" style="font-size:13px;padding:6px 10px"></select></div>
     </div>
   </div>
   <section class=demoFilm aria-label="Interactive 20-second demo walkthrough">
@@ -366,8 +311,8 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
         <button class=go data-action="pick.click()">Choose file →</button>
         <button data-action="demo()">Use demo data</button>
       </div>
-      <label><input id=chats type=checkbox checked autocomplete=off> Count 1:1 message activity locally</label>
-      <p class=muted style="font-size:13px;margin:4px 0 0">Scans message counts &amp; top friends locally; message text is never stored or placed on cards.</p>
+      <label><input id=chats type=checkbox autocomplete=off> Count one-to-one chats (optional)</label>
+      <p class=muted style="font-size:13px;margin:4px 0 0">Off by default. Message entries are skipped before decompression unless you opt in.</p>
       <input id=pick hidden type=file multiple accept=".json,.zip">
       <button hidden id=cancel data-action="cancelImport()">Cancel import</button>
       <div id=notice role=status aria-live=polite></div>
@@ -416,10 +361,11 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       <h3>Configure your recap</h3>
       <div id=ownershipNote class=muted style="margin-bottom:10px"></div>
       <label>Period <select id=period></select></label>
+      <label>Compare with <select id=comparePeriod><option value="">None</option></select></label>
       <div id=dates hidden><label>From <input type=date id=since></label><label>To <input type=date id=until></label></div>
       <label>Time zone <select id=zone></select></label>
       <label>Your @username (excluded from creator rankings) <input id=me placeholder="Type @handle if needed" autocomplete=off autocorrect=off autocapitalize=none spellcheck=false></label>
-      <label><input type=checkbox id=showHandles checked> Show real @usernames of creators in recap cards</label>
+      <label><input type=checkbox id=showHandles> Show real creator @usernames in cards (masked aliases by default)</label>
       <label>Auto-clear if idle <select id=idleLimit><option value="0">Off</option><option value="300000">5 min</option><option value="900000">15 min</option><option value="1800000">30 min</option></select></label>
       <br>
       <label><input id=dm type=checkbox> Include private chat counts in Explore</label>
@@ -452,6 +398,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <button id=bulk data-action="bundle()">Download ZIP</button>
     <button id=selectAllBtn>Select all</button>
     <button id=clearSelBtn>Clear selection</button>
+    <button id=resetOrderBtn>Reset order</button>
     <button data-action="configure()">Change period</button>
     <button data-action="detail()">Explore details</button>
     <button data-action="pick.click()">Upload real export</button>
@@ -459,7 +406,14 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
   <label><input type=checkbox checked id=mask> Hide usernames in cards &amp; exports (aliases)</label>
   <label><input type=checkbox id=reduce> Reduce motion</label>
   <div id=maskWarn class=maskNote hidden>Real @usernames are visible in cards and downloads — turn this back on before sharing publicly.</div>
-  <details><summary>How we counted &amp; calculated this</summary><div id=methods></div></details>
+  <details><summary>How we counted &amp; evidence</summary><div id=methods></div></details>
+  <details id=textCompanion><summary>Plain-text summary (accessible &amp; copyable)</summary>
+    <textarea id=plainSummary readonly rows=7 style="width:100%;margin:8px 0;padding:10px;border-radius:12px;border:1px solid var(--line);background:var(--bg);color:var(--ink);font:13px/1.45 monospace"></textarea>
+    <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">
+      <button id=copySummaryBtn type=button>Copy summary</button>
+      <span id=copyStatus class=muted role=status></span>
+    </div>
+  </details>
   <p class=muted>PNGs are 1080 × 1920. Private chats are excluded from all cards and exports. Review every image before sharing.</p>
   <div id=gallery class=grid></div>
 </main>
@@ -627,12 +581,80 @@ function setTheme(dark) {
 setTheme(true);
 $('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme !== 'dark');
 
-// Sample deck carousel (all 12 cards)
+// Build fictional demo dataset for both homepage previews and interactive demo mode
+function createDemoDataset() {
+  let seed = 71;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const creators = ['mira.jpg', 'daily_dosa', 'tinyplanet', 'studio.nova', 'softfocus', 'wildtracks', 'coffeelab', 'orbit', 'filmclub'];
+  const pub = [], priv = [];
+  const pubFound = new Set();
+  [3100, 285, 411, 632, 95, 302, 416, 82, 3180, 890, 31, 15, 149].forEach((n, k) => {
+    pubFound.add(k);
+    for (let i = 0; i < n; i++) {
+      const watch = k === 8 || k === 9;
+      const day = watch ? 283 + Math.floor(i / 60) : Math.floor(rand() * 700) - 365;
+      const t = Date.UTC(2026, 0, 1 + day, watch ? 8 + Math.floor((i % 60) / 15) * 4 : Math.floor(rand() * 15) + 3, watch ? 0 : Math.floor(rand() * 60), watch ? (i % 15) * 24 : 0);
+      const a = creators[Math.floor(rand() * rand() * 9)];
+      const isReel = k === 8 && i < 2841;
+      pub.push({ k, t, a, r: isReel, ...(k === 8 ? { watchClass: isReel ? 'reel' : 'unclassified' } : {}) });
+    }
+  });
+  for (let i = 0; i < 600; i++) {
+    const day = Math.floor(rand() * 300);
+    const t = Date.UTC(2026, 0, 1 + day, 12, i % 60, 0);
+    priv.push({ k: 13, t, threadId: 'Thread ' + ((i % 3) + 1), sender: i % 2 ? 'Me' : 'Sample Contact', pair: ['Me', 'Sample Contact'] });
+  }
+  return {
+    publicEvents: pub,
+    privateEvents: priv,
+    publicFound: [...pubFound],
+    privateFound: [13],
+    publicStats: { files: 13, skip: 0, media: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false, skippedReasons: { excluded: 0, chatsOff: 0, unrecognized: 0 } },
+    privateStats: { files: 3, skip: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
+    duplicates: AG_NAMES.map(() => 0),
+    sourceLabels: [['Demo synthetic dataset', '13 public categories']],
+    chatNames: ['Me', 'Sample Contact'],
+    accountConflict: false,
+    accountVerified: false,
+    hasVerifiedWatchCoverage: false,
+    watchSourceSeen: true
+  };
+}
+const DEMO_PREVIEW_MODEL = agBuildPublicModel({
+  publicEvents: createDemoDataset().publicEvents,
+  publicFound: new Set(createDemoDataset().publicFound),
+  publicStats: { bad: 0, budgetExceeded: false },
+  duplicates: AG_NAMES.map(() => 0),
+  period: '2026', since: '2026-01-01', until: '2026-12-31',
+  zone: 'UTC', ownerHandle: '', mask: true, gapMin: 5, nightStart: 0, nightEnd: 5,
+  isDemo: true, hasVerifiedWatchCoverage: false
+});
+
+// Sample deck carousel (all 12 real public cards rendered with masked demo model)
 let sample = 0, dragStart = null;
-function rotateDeck(delta) {
+function initHomeDeck() {
+  const deck = $('deck');
+  const jump = $('deckJump');
+  if (!deck) return;
+  deck.replaceChildren();
+  if (jump) jump.replaceChildren();
+  AG_TITLES.forEach((title, i) => {
+    const wrapCard = document.createElement('div');
+    wrapCard.className = 'sample c' + i;
+    const cv = document.createElement('canvas');
+    cv.width = 360; cv.height = 640;
+    wrapCard.append(cv);
+    deck.append(wrapCard);
+    drawCard(cv, i, null, 1, DEMO_PREVIEW_MODEL);
+    if (jump) jump.add(new Option(`${agPad(i + 1)} · ${title}`, String(i)));
+  });
+  rotateDeck(0);
+}
+function rotateDeck(delta, exact = null) {
   const cards = Array.from(document.querySelectorAll('.sample'));
   const total = cards.length;
-  sample = (sample + delta + total) % total;
+  if (!total) return;
+  sample = exact !== null ? ((exact % total) + total) % total : (sample + delta + total) % total;
   const prevIdx = (sample + total - 1) % total;
   const nextIdx = (sample + 1) % total;
   cards.forEach((card, i) => {
@@ -643,12 +665,18 @@ function rotateDeck(delta) {
     card.classList.toggle('right', isRight);
     card.classList.toggle('hidden', !isCenter && !isLeft && !isRight);
     card.setAttribute('aria-hidden', String(!isCenter));
+    card.inert = !isCenter;
   });
   $('count').textContent = 'Sample ' + agPad(sample + 1) + ' / ' + agPad(total);
+  if ($('deckJump')) $('deckJump').value = String(sample);
 }
-rotateDeck(0);
 $('next').onclick = () => rotateDeck(1);
 $('prev').onclick = () => rotateDeck(-1);
+if ($('deckJump')) $('deckJump').onchange = e => rotateDeck(0, Number(e.target.value));
+$('deck').onkeydown = e => {
+  if (e.key === 'ArrowRight') rotateDeck(1);
+  if (e.key === 'ArrowLeft') rotateDeck(-1);
+};
 $('deck').onpointerdown = e => { dragStart = e.clientX; $('deck').setPointerCapture(e.pointerId); };
 $('deck').onpointerup = e => { if (dragStart !== null && Math.abs(dragStart - e.clientX) > 35) rotateDeck(Math.sign(dragStart - e.clientX)); dragStart = null; };
 $('deck').onpointercancel = () => { dragStart = null; };
@@ -918,7 +946,9 @@ let cancelled = false;
 let exportCancelled = false;
 let parsed = null;
 let publicModel = null;
+let cardOrder = seq(12);
 let include = AG_TITLES.map(() => true);
+let prevZoneSummary = null;
 let index = 0;
 let isDemo = false;
 let rafId = null;
@@ -1011,14 +1041,19 @@ function wipe() {
   preparedShare = null;
   isDemo = false;
   include = AG_TITLES.map(() => true);
+  cardOrder = seq(12);
+  prevZoneSummary = null;
   $('pick').value = '';
   $('me').value = '';
-  $('chats').checked = true;
+  $('chats').checked = false;
   $('chats').disabled = false;
   $('dm').checked = false;
-  $('mask').checked = false;
-  $('showHandles').checked = true;
+  $('mask').checked = true;
+  $('showHandles').checked = false;
   $('maskWarn').hidden = true;
+  if ($('comparePeriod')) $('comparePeriod').value = '';
+  if ($('plainSummary')) $('plainSummary').value = '';
+  if ($('copyStatus')) $('copyStatus').textContent = '';
   $('cancel').hidden = true;
   $('exportBar').hidden = true;
   $('concealed').hidden = true;
@@ -1074,18 +1109,22 @@ function acceptParsedResult(result, demoFlag) {
   $('sender').replaceChildren(new Option('Choose your name', ''));
   for (const n of parsed.chatNames) $('sender').add(new Option(n, n));
   $('still').checked = $('reduce').checked;
-  $('showHandles').checked = true;
-  $('mask').checked = false;
-  $('maskWarn').hidden = false;
-  populatePeriods();
+  $('showHandles').checked = false;
+  $('mask').checked = true;
+  $('maskWarn').hidden = true;
+  cardOrder = seq(12);
+  prevZoneSummary = null;
+  populatePeriods(false);
   configure();
 }
 
 async function importFiles(files) {
   if (working || !files.length) return;
-  if (!$('home').hidden) {
+  const allowChats = $('chats').checked;
+  if (parsed || $('home').hidden) {
     // Switching directly from demo or prior recap to a real upload clears old session first
     wipe();
+    $('chats').checked = allowChats;
   }
   if (files.length > 256) { $('notice').textContent = 'Choose up to 256 parts at once.'; return; }
   const currentSession = ++session;
@@ -1097,7 +1136,6 @@ async function importFiles(files) {
   $('notice').textContent = 'Reading locally…';
   setImportNotice('Reading your Instagram ZIP locally…');
   $('pick').value = '';
-  const allowChats = $('chats').checked;
 
   // Prefer terminable dedicated Worker in hosted mode (B7)
   if (!IS_PORTABLE && typeof Worker === 'function' && location.protocol !== 'file:') {
@@ -1199,57 +1237,37 @@ document.ondrop = e => { e.preventDefault(); $('drop').classList.remove('over');
 function demo() {
   if (working) return;
   session++;
-  let seed = 71;
-  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
-  const creators = ['mira.jpg', 'daily_dosa', 'tinyplanet', 'studio.nova', 'softfocus', 'wildtracks', 'coffeelab', 'orbit', 'filmclub'];
-  const pub = [], priv = [];
-  const pubFound = new Set();
-  [3100, 285, 411, 632, 95, 302, 416, 82, 3180, 890, 31, 15, 149].forEach((n, k) => {
-    pubFound.add(k);
-    for (let i = 0; i < n; i++) {
-      const watch = k === 8 || k === 9;
-      const day = watch ? 283 + Math.floor(i / 60) : Math.floor(rand() * 700) - 365;
-      const t = Date.UTC(2026, 0, 1 + day, watch ? 8 + Math.floor((i % 60) / 15) * 4 : Math.floor(rand() * 15) + 3, watch ? 0 : Math.floor(rand() * 60), watch ? (i % 15) * 24 : 0);
-      const a = creators[Math.floor(rand() * rand() * 9)];
-      const isReel = k === 8 && i < 2841;
-      pub.push({ k, t, a, r: isReel, ...(k === 8 ? { watchClass: isReel ? 'reel' : 'unclassified' } : {}) });
-    }
-  });
-  for (let i = 0; i < 600; i++) {
-    const day = Math.floor(rand() * 300);
-    const t = Date.UTC(2026, 0, 1 + day, 12, i % 60, 0);
-    priv.push({ k: 13, t, threadId: 'Thread ' + ((i % 3) + 1), sender: i % 2 ? 'Me' : 'Sample Contact', pair: ['Me', 'Sample Contact'] });
-  }
-  acceptParsedResult({
-    publicEvents: pub,
-    privateEvents: priv,
-    publicFound: [...pubFound],
-    privateFound: [13],
-    publicStats: { files: 13, skip: 0, media: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
-    privateStats: { files: 3, skip: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
-    duplicates: AG_NAMES.map(() => 0),
-    sourceLabels: [['Demo synthetic dataset', '13 public categories']],
-    chatNames: ['Me', 'Sample Contact'],
-    accountConflict: false,
-    accountVerified: false,
-    hasVerifiedWatchCoverage: false,
-    watchSourceSeen: true
-  }, true);
+  acceptParsedResult(createDemoDataset(), true);
 }
 
-// Timezone & period helpers (B8: period list derives ONLY from publicEvents!)
+// Timezone & period helpers (B8: period list derives ONLY from publicEvents; custom bounds preserved across zone change!)
 $('zone').innerHTML = [...new Set([Intl.DateTimeFormat().resolvedOptions().timeZone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])])].map(z => '<option>' + z + '</option>').join('');
 for (const id of ['night', 'dawn']) $(id).innerHTML = seq(24).map(i => '<option value=' + i + '>' + agHourLabel(i) + '</option>').join('');
 $('dawn').value = 5;
 
-function populatePeriods() {
+function populatePeriods(preserve = false) {
   if (!parsed) return;
+  const prevPeriod = preserve ? $('period').value : '';
+  const prevSince = preserve ? $('since').value : '';
+  const prevUntil = preserve ? $('until').value : '';
   const loc = agLocalizeEvents(parsed.publicEvents, $('zone').value);
   const years = [...new Set(loc.map(e => e.d.slice(0, 4)))].sort().reverse();
-  $('period').innerHTML = years.concat('All time', 'Custom').map(p => '<option>' + p + '</option>').join('');
-  if (loc.length) {
+  const opts = years.concat('All time', 'Custom');
+  $('period').innerHTML = opts.map(p => '<option>' + p + '</option>').join('');
+  if ($('comparePeriod')) {
+    const prevCmp = preserve ? $('comparePeriod').value : '';
+    $('comparePeriod').innerHTML = '<option value="">None</option>' + years.map(y => '<option>' + y + '</option>').join('');
+    if (prevCmp && years.includes(prevCmp)) $('comparePeriod').value = prevCmp;
+  }
+  if (loc.length && (!preserve || !prevSince || !prevUntil)) {
     $('since').value = loc[0].d;
     $('until').value = loc[loc.length - 1].d;
+  } else if (preserve && prevSince && prevUntil) {
+    $('since').value = prevSince;
+    $('until').value = prevUntil;
+  }
+  if (preserve && opts.includes(prevPeriod)) {
+    $('period').value = prevPeriod;
   }
 }
 
@@ -1287,15 +1305,15 @@ function configure() {
     return '<div class="catTile' + (has ? '' : ' miss') + '">' +
       '<div class=catTop><span>' + nm + '</span><span>' + (has ? '✓ Found' : '—') + '</span></div>' +
       '<div class=catNum>' + (has ? N(arr.length) : '0') + '</div>' +
-      '<div class=catSpan>' + (has ? agSpan(arr) : 'Not in this export') + '</div>' +
+      '<div class=catSpan>' + (has ? agSpan(arr) : 'Missing · <a href="./export/" style="color:inherit;text-decoration:underline">How to include</a>') + '</div>' +
       '</div>';
   });
   if (parsed.privateEvents.length) {
     catTilesList.push(
       '<div class=catTile>' +
-      '<div class=catTop><span>Private chats</span><span>✓ Found</span></div>' +
+      '<div class=catTop><span>Private chats (opt-in)</span><span>✓ Found</span></div>' +
       '<div class=catNum>' + N(parsed.privateEvents.length) + '</div>' +
-      '<div class=catSpan>' + parsed.chatNames.length + ' participants · Explore → Private chats</div>' +
+      '<div class=catSpan>' + parsed.chatNames.length + ' participants · Explore only</div>' +
       '</div>'
     );
   }
@@ -1309,9 +1327,9 @@ function configure() {
     '<small>' + heroLabel + '</small>' +
     '<div class=reelHero>' + heroNum + '</div>' +
     '<strong>' + heroSub + '</strong><br>' +
-    '<div style="margin-top:12px;font-weight:700">' + N(totActs) + ' likes, comments, saves &amp; reactions · ' + N(rs.combined) + ' watched videos' + (parsed.privateEvents.length ? ' · ' + N(parsed.privateEvents.length) + ' messages' : '') + '</div>' +
-    '<div class=muted style="color:#132f28;margin-top:6px">' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : agSpan(loc)) + ' · ' + pubFoundSet.size + ' / 13 categories · ' + N(parsed.publicStats.files) + ' files read</div>' +
-    (parsed.publicStats.bad ? '<div style="margin-top:8px"><strong>Partial import: ' + N(parsed.publicStats.bad) + ' unreadable items skipped.</strong></div>' : '') +
+    '<div style="margin-top:12px;font-weight:700">' + N(totActs) + ' likes, comments, saves &amp; reactions · ' + N(rs.combined) + ' combined video views</div>' +
+    '<div class=muted style="color:#132f28;margin-top:6px">' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : agSpan(loc)) + ' · ' + pubFoundSet.size + ' / 13 public categories · ' + N(parsed.publicStats.files) + ' files read</div>' +
+    (parsed.publicStats.bad ? '<div style="margin-top:8px"><strong>Partial public import: ' + N(parsed.publicStats.bad) + ' unreadable items skipped.</strong></div>' : '') +
     '</section>';
   $('audit').innerHTML = '<div class=catGrid aria-label="Detected export categories">' + catTiles + '</div>';
   updateFilter();
@@ -1326,12 +1344,23 @@ function updateFilter() {
   const err = p === 'Custom' && (!$('since').value || !$('until').value || $('since').value > $('until').value)
     ? 'Choose valid start and end dates.'
     : ($('night').value === $('dawn').value ? 'Choose different night start and end hours.' : '');
-  $('ready').textContent = err || 'Ready to generate recap.';
+  const curZone = $('zone').value;
+  const diffNote = prevZoneSummary && prevZoneSummary.zone !== curZone
+    ? ` Updated to ${curZone} (custom dates kept).`
+    : '';
+  $('ready').textContent = err || ('Ready to generate recap.' + diffNote);
   $('unwrap').disabled = Boolean(err);
 }
 $('setup').onchange = e => {
-  if (e.target === $('zone')) { populatePeriods(); configure(); }
-  else updateFilter();
+  if (e.target === $('zone')) {
+    const prevZ = prevZoneSummary?.zone || '';
+    populatePeriods(true);
+    prevZoneSummary = { zone: $('zone').value };
+    if (prevZ !== $('zone').value) updateFilter();
+    configure();
+  } else {
+    updateFilter();
+  }
 };
 $('gap').oninput = () => { $('minutes').value = $('gap').value; };
 
@@ -1364,10 +1393,10 @@ function build(replay = true) {
   }
 
   const rs = publicModel.reelSummary;
-  const packBig = rs.confirmed > 0 ? rs.displayValue : (rs.combined > 0 ? N(rs.combined) : N(publicModel.totalInteractions));
-  const packLabel = rs.confirmed > 0 ? 'Total Reels Watched' : (rs.combined > 0 ? 'Videos &amp; Reels watched' : 'Total interactions');
-  const packSub = rs.confirmed > 0 ? rs.qualifier : (rs.combined > 0 ? 'Recorded video &amp; Reel views in this export' : 'Likes, comments, saves &amp; story reactions');
-  const packTarget = rs.confirmed > 0 ? rs.confirmed : (rs.combined > 0 ? rs.combined : publicModel.totalInteractions);
+  const packBig = rs.displayValue;
+  const packLabel = 'Total Reels Watched';
+  const packSub = rs.qualifier;
+  const packTarget = rs.numericTarget;
   $('headline').innerHTML =
     '<div class=packTop>' +
     '<section class=stat>' +
@@ -1379,17 +1408,33 @@ function build(replay = true) {
     (rs.firstDate ? ' · ' + rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : '') +
     '</span></section>' +
     '<section style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">' +
-    '<div><small style="color:var(--accent)">Recap snapshot · ' + publicModel.periodLabel + '</small>' +
+    '<div><small style="color:var(--accent)">Public recap snapshot · ' + publicModel.periodLabel + '</small>' +
     '<h2 style="margin:6px 0 8px">' + N(publicModel.totalInteractions) + ' interactions</h2>' +
-    '<p style="margin:0;font-size:14px">Videos watched: <strong>' + N(rs.combined) + '</strong> · Active days: <strong>' + N(publicModel.activeDays) + '</strong> · Peak: <strong>' + publicModel.peak + '</strong> · Style: <strong>' + publicModel.persona + '</strong></p></div>' +
-    '<div class=muted style="font-size:13px">Top creator: <strong>' + (publicModel.explore.topCreators[0]?.label || '—') + '</strong>' + (parsed.privateEvents.length ? ' · Messages: <strong>' + N(parsed.privateEvents.length) + '</strong>' : '') + '</div>' +
+    '<p style="margin:0;font-size:14px">Combined video views: <strong>' + N(rs.combined) + '</strong> · Days with interactions: <strong>' + N(publicModel.interactionDays) + '</strong> · Days with recorded activity: <strong>' + N(publicModel.recordedActivityDays) + '</strong> · Peak: <strong>' + publicModel.peak + '</strong></p></div>' +
+    '<div class=muted style="font-size:13px">Top creator: <strong>' + (publicModel.explore.topCreators[0]?.label || 'Unavailable') + '</strong> · Personality: <strong>' + publicModel.persona + '</strong></div>' +
     '</section>' +
     '</div>';
-  $('reelAnnounce').textContent = `${packLabel.replace('&amp;', '&')}: ${packBig}. ${publicModel.periodLabel}.` + (isDemo ? ' Demo sample data.' : '');
+  $('reelAnnounce').textContent = `Total Reels Watched: ${rs.displayValue}. ${rs.qualifier}. ${publicModel.periodLabel}.` + (isDemo ? ' Demo sample data.' : '');
 
+  const missCats = AG_NAMES.slice(0, 13).filter((_, k) => !new Set(parsed.publicFound).has(k));
+  const sr = parsed.publicStats.skippedReasons || { excluded: 0, chatsOff: 0, unrecognized: 0 };
   $('methods').innerHTML =
-    '<p><strong>Reels &amp; videos</strong>: ' + N(rs.combined) + ' total watched (' + N(rs.confirmed) + ' explicit Reels, ' + N(rs.unclassified) + ' combined video entries).</p>' +
-    '<p><strong>Privacy</strong>: Everything runs locally in your browser memory. Private 1:1 chats appear only inside Explore → Private chats and never enter PNG cards.</p>';
+    '<p><strong>Watch reconciliation</strong>: ' + N(rs.confirmed) + ' confirmed Reels + ' + N(rs.nonReelVideos) + ' known non-Reel + ' + N(rs.unclassified) + ' unclassified = ' + N(rs.combined) + ' combined (' + N(rs.duplicates) + ' duplicates removed).</p>' +
+    '<p><strong>Calendar definitions</strong>: Days with interactions = ' + N(publicModel.interactionDays) + ' (likes, comments, saves, story reactions). Days with recorded activity = ' + N(publicModel.recordedActivityDays) + ' (all public categories). Peak tie rule: all hours sharing max count are flagged.</p>' +
+    '<p><strong>Creator scoring &amp; time model</strong>: Post/comment like or reaction +1, save +2, comment +3 (ties: event count, then handle). App time merges events with &lt;10-min gap + 60 s/session; scroll break threshold &gt;' + $('gap').value + ' min.</p>' +
+    '<p><strong>Included &amp; skipped (v2.1)</strong>: ' + N(parsed.publicStats.files) + ' public files parsed; ' + N(parsed.publicStats.skip) + ' skipped (sensitive folders: ' + N(sr.excluded) + ', chats-off: ' + N(sr.chatsOff) + ', other JSON: ' + N(sr.unrecognized) + ').' + (missCats.length ? ' Missing categories: ' + missCats.slice(0, 6).join(', ') + (missCats.length > 6 ? '…' : '') + '.' : '') + '</p>';
+
+  if ($('plainSummary')) {
+    $('plainSummary').value = [
+      `AfterGlow Public Recap (${publicModel.isDemo ? 'Demo Sample' : 'Personal Export'} · ${publicModel.periodLabel} · ${publicModel.zone})`,
+      `Total Reels Watched: ${rs.displayValue} (${rs.qualifier})`,
+      `Combined video views: ${N(rs.combined)} (${N(rs.confirmed)} confirmed + ${N(rs.nonReelVideos)} non-Reel + ${N(rs.unclassified)} unclassified)`,
+      `Interactions: ${N(publicModel.totalInteractions)} · Days with interactions: ${N(publicModel.interactionDays)} · Days with recorded activity: ${N(publicModel.recordedActivityDays)}`,
+      `Top creator: ${publicModel.explore.topCreators[0]?.label || 'Unavailable'} · Peak hour: ${publicModel.peak} · Style: ${publicModel.persona}`,
+      'Note: Counts recorded items locally; watch duration & screen time are modeled estimates. Private chats excluded.'
+    ].join('\n');
+    if ($('copyStatus')) $('copyStatus').textContent = '';
+  }
 
   renderGallery();
   updateBulk();
@@ -1440,10 +1485,11 @@ const PALETTES = [
   { bg1: '#f3e7d7', bg2: '#e3d0ba', ink: '#1f1814', sub: '#5c4b3f', accent: '#c23618', bar: '#1f1814' },
   { bg1: '#231942', bg2: '#100c1e', ink: '#1c1821', sub: '#5a5063', accent: '#ff6c42', bar: '#1c1821' }
 ];
-function drawCard(canvas, i, overrideBig = null, animProg = 1) {
-  if (!publicModel) return;
+function drawCard(canvas, i, overrideBig = null, animProg = 1, modelOverride = null) {
+  const mdl = modelOverride || publicModel;
+  if (!mdl) return;
   const g = canvas.getContext('2d');
-  const c = overrideBig !== null ? { ...publicModel.cards[i], big: overrideBig } : publicModel.cards[i];
+  const c = overrideBig !== null ? { ...mdl.cards[i], big: overrideBig } : mdl.cards[i];
   const p = PALETTES[i] || PALETTES[0];
   const prog = Math.min(1, Math.max(0, animProg));
   g.save();
@@ -1536,7 +1582,7 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
     g.save();
     txt('✳︎ afterglow', 70, 112, 44, 460, '#fff8eb', true);
     rrect(760, 68, 250, 56, 28, 'rgba(255,255,255,0.16)');
-    txt((publicModel.isDemo ? 'DEMO · ' : '') + '12 / 12', 792, 107, 30, 200, '#fff8eb', true, 'monospace');
+    txt((mdl.isDemo ? 'DEMO · ' : '') + '12 / 12', 792, 107, 30, 200, '#fff8eb', true, 'monospace');
     g.beginPath();
     g.rect(40, 168, 1000, 1590 * roll + 30);
     g.clip();
@@ -1551,22 +1597,23 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
       g.closePath(); g.fill();
     }
     txt('KEEPSAKE RECEIPT', 120, 252, 30, 500, p.sub, true, 'monospace');
-    txt(publicModel.periodLabel, 960, 252, 30, 300, p.sub, true, 'monospace', 'right');
+    txt(mdl.periodLabel, 960, 252, 30, 300, p.sub, true, 'monospace', 'right');
     txt(c.big, 120, 392, String(c.big).length > 10 ? 94 : 132, 840, p.ink, true);
     txt(c.sub + (c.qualifier ? ' · ' + c.qualifier : ''), 120, 448, 28, 840, p.sub, true);
-    rect(120, 484, 840 * prog, 3, 'rgba(28,24,33,0.18)');
+    rect(120, 480, 840 * prog, 3, 'rgba(28,24,33,0.18)');
+    const rowStep = Math.min(78, Math.floor(830 / Math.max(c.lines.length, 1)));
     c.lines.forEach((line, j) => {
       const a = stag(j * 0.055, 0.35);
       g.globalAlpha = a;
-      const y = 550 + j * 86 + (1 - a) * 10;
+      const y = 532 + j * rowStep + (1 - a) * 10;
       const parts = String(line).split(':');
       if (parts.length === 2) {
-        txt(parts[0].trim(), 120, y, 32, 520, p.sub, false);
-        txt(parts[1].trim(), 960, y, 32, 420, p.ink, true, 'monospace', 'right');
+        txt(parts[0].trim(), 120, y, 30, 520, p.sub, false);
+        txt(parts[1].trim(), 960, y, 30, 420, p.ink, true, 'monospace', 'right');
       } else {
-        txt(line, 120, y, 32, 840, p.ink, false);
+        txt(line, 120, y, 30, 840, p.ink, false);
       }
-      rect(120, y + 26, 840 * a, 1.5, 'rgba(28,24,33,0.08)');
+      rect(120, y + 20, 840 * a, 1.5, 'rgba(28,24,33,0.08)');
     });
     g.globalAlpha = 1;
     const pattern = [5, 3, 8, 4, 3, 7, 5, 3, 4, 9, 3, 6, 7, 3, 4, 8, 3, 5, 4, 7, 3, 8, 5, 4, 3, 7, 5, 3, 4, 8, 6, 3, 5, 4, 7, 3];
@@ -1575,8 +1622,8 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
     let bx = (1080 - totalBw) / 2;
     for (let k = 0; k < widths.length; k++) {
       const w = widths[k];
-      const bh = 112 * stag(0.32 + k * 0.011, 0.35);
-      if (k % 2 === 0 && bh > 1) rect(bx, 1380 + (112 - bh), w, bh, p.ink);
+      const bh = 104 * stag(0.32 + k * 0.011, 0.35);
+      if (k % 2 === 0 && bh > 1) rect(bx, 1384 + (104 - bh), w, bh, p.ink);
       bx += w + 7;
     }
     g.globalAlpha = stag(0.55, 0.4);
@@ -1584,7 +1631,7 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
     txt(c.note, 540, 1624, 26, 840, p.sub, false, 'Arial', 'center');
     g.globalAlpha = 1;
     g.restore();
-    txt((publicModel.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY  •  @the.suryaputraa', 74, 1880, 25, 932, '#dcd1f5', true, 'monospace');
+    txt((mdl.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY  •  NO UPLOADS  •  AFTERGLOW', 74, 1880, 24, 932, '#dcd1f5', true, 'monospace');
     g.restore();
     canvas.setAttribute('aria-label', [c.title, c.big, c.sub, c.qualifier || '', ...c.lines, c.note].filter(Boolean).join('. '));
     return;
@@ -1593,12 +1640,12 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
   // Standard card top chrome
   txt('✳︎ afterglow', 70, 112, 46, 460, p.ink, true);
   rrect(760, 68, 250, 58, 29, 'rgba(128,128,128,0.22)');
-  txt((publicModel.isDemo ? 'DEMO · ' : '') + agPad(i + 1) + ' / 12', 786, 108, 30, 200, p.ink, true, 'monospace');
+  txt((mdl.isDemo ? 'DEMO · ' : '') + agPad(i + 1) + ' / 12', 786, 108, 30, 200, p.ink, true, 'monospace');
   g.globalAlpha = 0.25;
   rect(70, 152, 940, 3, p.ink);
   g.globalAlpha = 1;
   txt(c.title.toUpperCase(), 70, 224, 32, 560, p.sub, true, 'monospace');
-  txt(publicModel.periodLabel, 1010, 224, 30, 330, p.sub, true, 'monospace', 'right');
+  txt(mdl.periodLabel, 1010, 224, 30, 330, p.sub, true, 'monospace', 'right');
 
   // Hero headline value
   const bigStr = String(c.big);
@@ -1675,20 +1722,59 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
         txt(AG_MONTHS[+d.slice(5, 7) - 1][0], 90 + j * bw + bw * 0.34, 1430, 24, 40, p.sub, true, 'monospace', 'center');
       });
     }
-    if (c.chart.daily?.length) {
-      const dMap = new Map(c.chart.daily);
-      const last = agDayNum(c.chart.daily[c.chart.daily.length - 1][0]);
+    if (c.chart.daily?.length || c.chart.year) {
+      const dMap = new Map(c.chart.daily || []);
       const max = Math.max(1, ...dMap.values());
-      txt('LAST 364 DAYS ACTIVITY', 76, 1492, 24, 500, p.sub, true, 'monospace');
-      const limitCol = Math.ceil(52 * prog);
-      for (let n = 0; n < 364; n++) {
+      const yr = c.chart.year;
+      const isLeap = yr ? (yr % 4 === 0 && (yr % 100 !== 0 || yr % 400 === 0)) : false;
+      const totalDays = yr ? (isLeap ? 366 : 365) : 364;
+      const startMs = yr
+        ? Date.UTC(yr, 0, 1)
+        : (agDayNum(c.chart.daily[c.chart.daily.length - 1][0]) - 363) * 86400000;
+      const cols = Math.ceil(totalDays / 7);
+      const cell = cols > 52 ? 17.2 : 17.8;
+      txt(yr ? `CALENDAR ${yr} (${totalDays} DAYS)` : 'LAST 364 DAYS ACTIVITY', 76, 1492, 23, 560, p.sub, true, 'monospace');
+      txt('LESS', 730, 1492, 20, 80, p.sub, true, 'monospace');
+      [0.12, 0.35, 0.65, 1.0].forEach((op, q) => {
+        g.globalAlpha = op;
+        rrect(805 + q * 24, 1473, 16, 16, 3, p.ink);
+      });
+      g.globalAlpha = 1;
+      txt('MORE', 912, 1492, 20, 80, p.sub, true, 'monospace');
+      const limitCol = Math.ceil(cols * prog);
+      for (let n = 0; n < totalDays; n++) {
         if (Math.floor(n / 7) > limitCol) continue;
-        const key = new Date((last - 363 + n) * 86400000).toISOString().slice(0, 10);
+        const key = new Date(startMs + n * 86400000).toISOString().slice(0, 10);
         const v = dMap.get(key) || 0;
         g.globalAlpha = v ? (0.28 + 0.72 * (v / max)) : 0.1;
-        rrect(76 + Math.floor(n / 7) * 17.8, 1516 + (n % 7) * 18, 13, 13, 3, p.ink);
+        rrect(76 + Math.floor(n / 7) * cell, 1516 + (n % 7) * 18, 13, 13, 3, p.ink);
       }
       g.globalAlpha = 1;
+    }
+  } else if (c.chart?.stackedBars) {
+    const rows = c.chart.stackedBars;
+    if (rows.length) {
+      const max = Math.max(...rows.map(r => r.confirmed + r.nonReel + r.unclassified), 1);
+      const bw = 900 / rows.length;
+      rrect(76, 1272, 18, 18, 4, p.bar);
+      txt('Confirmed Reels', 104, 1288, 22, 250, p.ink, true);
+      rrect(360, 1272, 18, 18, 4, p.accent);
+      txt('Unclassified / Non-Reel', 388, 1288, 22, 340, p.ink, true);
+      rows.forEach((row, j) => {
+        const bp = stag(j * 0.04, 0.55);
+        const total = row.confirmed + row.nonReel + row.unclassified;
+        const totH = Math.max(total ? 12 * bp : 0, ((240 * total) / max) * bp);
+        const confH = total ? (totH * (row.confirmed / total)) : 0;
+        const nonH = total ? (totH * (row.nonReel / total)) : 0;
+        const uncH = Math.max(0, totH - confH - nonH);
+        const x = 90 + j * bw, wBar = Math.max(8, bw * 0.68);
+        if (confH > 1) rrect(x, 1560 - confH, wBar, confH, 6, p.bar);
+        if (nonH > 1) rect(x, 1560 - confH - nonH, wBar, nonH, 'rgba(255,255,255,0.45)');
+        if (uncH > 1) rrect(x, 1560 - totH, wBar, uncH, 6, p.accent);
+        if (!c.chart.isDailyWatch || j === 0 || j === rows.length - 1 || j % Math.max(1, Math.floor(rows.length / 6)) === 0) {
+          txt(row.label, x + wBar / 2, 1602, c.chart.isDailyWatch ? 20 : 24, 70, p.sub, true, 'monospace', 'center');
+        }
+      });
     }
   } else if (c.chart?.wm) {
     const rows = c.chart.wm;
@@ -1740,7 +1826,18 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
     g.lineTo(540 + Math.sin(handAng) * (bestH < 12 ? 130 : 215), 1280 - Math.cos(handAng) * (bestH < 12 ? 130 : 215));
     g.stroke();
     g.lineCap = 'butt';
-    txt('● AM INNER RING    ● PM OUTER RING', 540, 1620, 24, 700, p.sub, true, 'monospace', 'center');
+    // Accessible AM & PM hourly comparison strip below dial (P47)
+    const tiedSet = new Set(c.chart.tiedHours || []);
+    txt('AM HOURS', 76, 1554, 21, 180, p.accent, true, 'monospace');
+    txt('PM HOURS', 76, 1648, 21, 180, p.bar, true, 'monospace');
+    for (let h = 0; h < 12; h++) {
+      const x = 230 + h * 65;
+      const va = map.get(h) || 0, vp = map.get(h + 12) || 0;
+      const ha = Math.max(6, 56 * (va / max) * prog), hp = Math.max(6, 56 * (vp / max) * prog);
+      rrect(x, 1564 - ha, 38, ha, 6, tiedSet.has(h) ? '#ffffff' : p.accent);
+      rrect(x, 1658 - hp, 38, hp, 6, tiedSet.has(h + 12) ? '#ffffff' : p.bar);
+      if (h % 3 === 0) txt(String(h || 12), x + 19, 1686, 19, 40, p.sub, true, 'monospace', 'center');
+    }
   }
 
   // Wrapped footnote
@@ -1759,7 +1856,7 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
   g.globalAlpha = 0.28;
   rect(74, 1838, 932, 3, p.ink);
   g.globalAlpha = 1;
-  txt((publicModel.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY  •  @the.suryaputraa', 74, 1888, 25, 932, p.sub, true, 'monospace');
+  txt((mdl.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY  •  NO UPLOADS  •  AFTERGLOW', 74, 1888, 24, 932, p.sub, true, 'monospace');
   g.restore();
   canvas.setAttribute('aria-label', [c.title, c.big, c.sub, c.qualifier || '', ...c.lines, c.note].filter(Boolean).join('. '));
 }
@@ -1767,13 +1864,14 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
 function renderGallery() {
   const gal = $('gallery');
   gal.replaceChildren();
-  publicModel.cards.forEach((c, i) => {
+  cardOrder.forEach((cardIdx, posIdx) => {
+    const c = publicModel.cards[cardIdx];
     const box = document.createElement('div');
     box.className = 'item';
     const btn = document.createElement('button');
     btn.className = 'poster';
     btn.setAttribute('aria-label', 'Open ' + c.title);
-    btn.dataset.action = `play(${i})`;
+    btn.dataset.action = `play(${posIdx})`;
     const cv = document.createElement('canvas');
     cv.width = 540; cv.height = 960;
     btn.append(cv);
@@ -1781,16 +1879,29 @@ function renderGallery() {
     row.className = 'cardFoot';
     const lbl = document.createElement('label');
     const cb = document.createElement('input');
-    cb.type = 'checkbox'; cb.checked = include[i]; cb.dataset.include = String(i);
+    cb.type = 'checkbox'; cb.checked = include[cardIdx]; cb.dataset.include = String(cardIdx);
     lbl.append(cb, ' ' + c.title);
+    const ctrls = document.createElement('div');
+    ctrls.style.display = 'flex'; ctrls.style.gap = '4px';
+    const leftBtn = document.createElement('button');
+    leftBtn.textContent = '‹';
+    leftBtn.disabled = posIdx === 0;
+    leftBtn.setAttribute('aria-label', 'Move ' + c.title + ' earlier');
+    leftBtn.onclick = () => { [cardOrder[posIdx - 1], cardOrder[posIdx]] = [cardOrder[posIdx], cardOrder[posIdx - 1]]; renderGallery(); };
+    const rightBtn = document.createElement('button');
+    rightBtn.textContent = '›';
+    rightBtn.disabled = posIdx === cardOrder.length - 1;
+    rightBtn.setAttribute('aria-label', 'Move ' + c.title + ' later');
+    rightBtn.onclick = () => { [cardOrder[posIdx + 1], cardOrder[posIdx]] = [cardOrder[posIdx], cardOrder[posIdx + 1]]; renderGallery(); };
     const saveBtn = document.createElement('button');
     saveBtn.textContent = '↓';
     saveBtn.setAttribute('aria-label', 'Save ' + c.title + ' PNG');
-    saveBtn.dataset.action = `saveOne(${i})`;
-    row.append(lbl, saveBtn);
+    saveBtn.dataset.action = `saveOne(${cardIdx})`;
+    ctrls.append(leftBtn, rightBtn, saveBtn);
+    row.append(lbl, ctrls);
     box.append(btn, row);
     gal.append(box);
-    drawCard(cv, i);
+    drawCard(cv, cardIdx);
   });
 }
 
@@ -1811,6 +1922,19 @@ $('reduce').onchange = () => {
 };
 $('selectAllBtn').onclick = () => { include = AG_TITLES.map(() => true); renderGallery(); updateBulk(); };
 $('clearSelBtn').onclick = () => { include = AG_TITLES.map(() => false); renderGallery(); updateBulk(); };
+if ($('resetOrderBtn')) $('resetOrderBtn').onclick = () => { cardOrder = seq(12); renderGallery(); };
+if ($('copySummaryBtn')) $('copySummaryBtn').onclick = async () => {
+  const txt = $('plainSummary')?.value || '';
+  if (!txt) return;
+  try {
+    await navigator.clipboard.writeText(txt);
+    $('copyStatus').textContent = 'Copied to clipboard.';
+  } catch {
+    $('plainSummary').focus();
+    $('plainSummary').select();
+    $('copyStatus').textContent = 'Clipboard blocked — text selected for manual copy.';
+  }
+};
 $('gallery').onchange = e => {
   if (e.target.hasAttribute('data-include')) {
     include[+e.target.dataset.include] = e.target.checked;
@@ -1820,7 +1944,7 @@ $('gallery').onchange = e => {
 function updateBulk() {
   const n = include.filter(Boolean).length;
   $('bulk').disabled = !n;
-  $('bulk').textContent = n ? `Download ${n} images · ZIP` : 'Select cards to export';
+  $('bulk').textContent = n === 1 ? 'Download 1 image · ZIP' : (n ? `Download ${n} images · ZIP` : 'Select cards to export');
 }
 
 // Story playback driven by single monotonic clock (B4) + 12-segment Spotify-style progress bar
@@ -1876,14 +2000,15 @@ function play(i) {
   showCard(i);
   $('pauseBtn').focus();
 }
-function showCard(i) {
+function showCard(posIdx) {
   if (cardAnimRaf) { cancelAnimationFrame(cardAnimRaf); cardAnimRaf = null; }
   if (vcntRaf) { cancelAnimationFrame(vcntRaf); vcntRaf = null; }
-  const dir = i < index ? -1 : 1;
-  index = i;
+  const dir = posIdx < index ? -1 : 1;
+  index = posIdx;
+  const i = cardOrder[posIdx];
   preparedShare = null;
   $('shareStatus').textContent = 'Preparing preview…';
-  document.querySelector('[data-action="move(-1)"]').disabled = i === 0;
+  document.querySelector('[data-action="move(-1)"]').disabled = posIdx === 0;
   const cv = $('screenCard');
   if (typeof updateViewerAurora === 'function') updateViewerAurora();
   const rawBig = String(publicModel.cards[i].big || '');
@@ -1894,7 +2019,7 @@ function showCard(i) {
     drawCard(cv, i, numericBig !== null ? '0' : null, 0.04);
     const t0 = performance.now();
     const animCard = () => {
-      if ($('viewer').hidden || index !== i) return;
+      if ($('viewer').hidden || index !== posIdx) return;
       const k = Math.min(1, (performance.now() - t0) / 960);
       const eased = 1 - Math.pow(1 - k, 3);
       const valStr = numericBig !== null ? N(k >= 1 ? numericBig : Math.floor(numericBig * eased)) : null;
@@ -1913,7 +2038,7 @@ function showCard(i) {
   } else {
     ibtn.hidden = true;
   }
-  const hasCounter = (i === 0 || i === 7 || i === 11) && typeof publicModel.reelSummary.numericTarget === 'number';
+  const hasCounter = (i === 0 || i === 7) && typeof publicModel.reelSummary.numericTarget === 'number';
   if (hasCounter) {
     const tgt = publicModel.reelSummary.numericTarget;
     if ($('reduce').checked || tgt === 0) {
@@ -1922,7 +2047,7 @@ function showCard(i) {
       vcnt.textContent = '0 Reels';
       const t0 = performance.now();
       const tickV = () => {
-        if ($('viewer').hidden || index !== i) return;
+        if ($('viewer').hidden || index !== posIdx) return;
         const k = Math.min(1, (performance.now() - t0) / 960);
         const eased = 1 - Math.pow(1 - k, 3);
         vcnt.textContent = `${N(k >= 1 ? tgt : Math.floor(tgt * eased))} Reels`;
@@ -1944,7 +2069,7 @@ function showCard(i) {
       { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }
     );
   }
-  $('pos').textContent = `${i + 1} / 12`;
+  $('pos').textContent = `${posIdx + 1} / 12`;
   updateSegBars(0);
   clock.startCard();
   syncPauseUi();
@@ -2080,14 +2205,15 @@ async function bundle() {
   try {
     const data = [], directory = [];
     let offset = 0;
-    const chosen = seq(12).filter(i => include[i]);
+    const chosen = cardOrder.filter(i => include[i]);
     if (!chosen.length) return;
-    for (const i of chosen) {
+    for (let k = 0; k < chosen.length; k++) {
+      const i = chosen[k];
       if (current !== session || exportCancelled) return;
-      $('exportProgress').textContent = `Rendering card ${i + 1} of 12…`;
+      $('exportProgress').textContent = `Preparing ${k + 1} of ${chosen.length} · ${AG_TITLES[i]}…`;
       const b = new Uint8Array(await (await renderPng(i)).arrayBuffer());
       if (current !== session || exportCancelled) return;
-      const name = cardFilename(i);
+      const name = `Afterglow-${agPad(k + 1)}-${AG_TITLES[i].toLowerCase().replace(/[^a-z0-9]+/g, '-')}.png`;
       const common = [20, 0, 0, 0, 33, [agCrc32(b)], [b.length], [b.length], name.length, 0];
       const head = zipFields([0x04034b50], ...common, name);
       data.push(head, b);
@@ -2156,9 +2282,28 @@ function detail(section = 'Overview') {
   if (section === 'Overview') {
     addRow('Total Reels Watched', `${publicModel.reelSummary.displayValue} · ${publicModel.reelSummary.qualifier}`, 'counted');
     addRow('Period & Time zone', `${publicModel.periodLabel} · ${publicModel.zone}`);
+    addRow('Days with interactions vs recorded activity', `${N(publicModel.interactionDays)} interaction days · ${N(publicModel.recordedActivityDays)} recorded activity days`, 'counted');
     addRow('Watch span', `${publicModel.explore.watchSpan} (${publicModel.explore.coverageDays} inclusive days)`, 'counted');
-    addRow('Personality', publicModel.persona, 'playful');
-    addRow('Strongest streak', `${publicModel.bestStreak} days`, 'counted');
+    addRow('Personality (Just for fun)', `${publicModel.persona} — ${publicModel.personaWhy}`, 'playful');
+    addRow('Strongest interaction streak', `${publicModel.bestStreak} days`, 'counted');
+    if (publicModel.tiedHours?.length > 1) addRow('Tied peak hours', publicModel.tiedHours.map(agHourLabel).join(', '), 'counted');
+    const cmpVal = $('comparePeriod')?.value;
+    if (cmpVal && parsed) {
+      const cmpModel = agBuildPublicModel({
+        publicEvents: parsed.publicEvents, publicFound: new Set(parsed.publicFound),
+        publicStats: parsed.publicStats, duplicates: parsed.duplicates,
+        period: cmpVal, since: $('since').value, until: $('until').value,
+        zone: $('zone').value, ownerHandle: agHandle($('me').value), mask: $('mask').checked,
+        gapMin: Number($('gap').value), nightStart: Number($('night').value), nightEnd: Number($('dawn').value),
+        isDemo, hasVerifiedWatchCoverage: parsed.hasVerifiedWatchCoverage
+      });
+      const baseInt = cmpModel.totalInteractions, curInt = publicModel.totalInteractions;
+      const deltaInt = curInt - baseInt;
+      const pctInt = baseInt === 0 ? `${deltaInt >= 0 ? '+' : ''}${N(deltaInt)} interactions` : `${deltaInt >= 0 ? '+' : ''}${Math.round((deltaInt * 100) / baseInt)}% (${deltaInt >= 0 ? '+' : ''}${N(deltaInt)})`;
+      const oneHasWatch = (publicModel.reelSummary.combined > 0) !== (cmpModel.reelSummary.combined > 0);
+      const watchCmp = oneHasWatch ? 'Different coverage' : `${N(publicModel.reelSummary.combined)} vs ${N(cmpModel.reelSummary.combined)} combined video views`;
+      addRow(`Compare: ${publicModel.periodLabel} vs ${cmpVal}`, `${N(curInt)} vs ${N(baseInt)} interactions (${pctInt}) · Watch: ${watchCmp}`);
+    }
   } else if (section === 'Months') {
     const rows = publicModel.explore.monthly;
     const maxM = Math.max(1, ...rows.map(r => r[1]));
@@ -2166,7 +2311,7 @@ function detail(section = 'Overview') {
     rows.forEach(([m, n]) => addBarRow(m, n, maxM));
   } else if (section === 'Creators') {
     const maxC = Math.max(1, ...publicModel.explore.topCreators.map(c => c.pts));
-    publicModel.explore.topCreators.forEach(c => addBarRow(c.label, c.pts, maxC));
+    publicModel.explore.topCreators.forEach(c => addBarRow(`${c.label}${c.breakdown ? ' (' + c.breakdown + ')' : ''}`, c.pts, maxC));
   } else if (section === 'Hours') {
     const hrs = publicModel.explore.hrs;
     const maxH = Math.max(1, ...hrs.map(h => h[1]));
@@ -2181,16 +2326,24 @@ function detail(section = 'Overview') {
     rs.monthly.forEach(([m, b]) => addBarRow(m, b.confirmed, maxW));
   } else if (section === 'Private chats') {
     const self = $('sender').value;
+    const pSel = $('period').value, pSince = $('since').value, pUntil = $('until').value;
+    const locPriv = agLocalizeEvents(parsed.privateEvents, $('zone').value).filter(e =>
+      pSel === 'All time' || (pSel === 'Custom' ? (e.d >= pSince && e.d <= pUntil) : e.d.startsWith(pSel))
+    );
     const byThread = new Map();
-    for (const e of parsed.privateEvents) {
+    for (const e of locPriv) {
       if (!byThread.has(e.threadId)) byThread.set(e.threadId, { n: 0, own: 0 });
       const d = byThread.get(e.threadId);
       d.n++;
       if (self && e.sender === self) d.own++;
     }
-    addRow('Private only (excluded from exports)', `${N(parsed.privateEvents.length)} messages · ${byThread.size} threads`);
+    addRow(`Private chats (${publicModel.periodLabel} · excluded from exports)`, `${N(locPriv.length)} messages · ${byThread.size} threads`);
+    if (!locPriv.length) {
+      addRow('Messages in selected period', '0 messages recorded in this date window.');
+    }
     for (const [tid, d] of byThread) {
-      addRow(tid, `${N(d.n)} messages${self ? ' · ' + Math.round((d.own * 100) / d.n) + '% from you' : ''}`);
+      const showPct = self && d.own > 0 && d.own < d.n;
+      addRow(tid, `${N(d.n)} messages${showPct ? ' · ' + Math.round((d.own * 100) / d.n) + '% from you' : ''}`);
     }
   }
   if (!$('explore').open) $('explore').showModal();
@@ -2259,5 +2412,6 @@ $('checkDevice').onclick = async () => {
     $('checks').textContent = lines.join('\n');
   }
 };
+initHomeDeck();
 showPage('home');
 </script></html>

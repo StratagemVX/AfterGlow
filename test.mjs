@@ -235,4 +235,41 @@ for (const [rel, meta] of Object.entries(manifest.artifacts)) {
   assert.equal(JSON.stringify([...st.ownerHandles]).includes('private@example.com'), false);
 }
 
-console.log('ALL UNIT & CONTRACT CHECKS PASSED (15 suites, 0 failed)');
+// 16. Second Audit V2.1: Interaction vs activity days, peak ties, Card 04 groups, Card 02 Unavailable, Card 10 duration, Card 11 Reel milestone, Card 12 all 5 actions
+{
+  const evs = [
+    { t: Date.UTC(2024, 1, 29, 10, 0), k: 0, a: 'alpha', r: false },
+    { t: Date.UTC(2024, 1, 29, 10, 1), k: 1, a: 'alpha', r: false },
+    { t: Date.UTC(2024, 1, 29, 14, 0), k: 2, a: 'alpha', r: false },
+    { t: Date.UTC(2024, 1, 29, 14, 5), k: 3, a: 'alpha', r: false },
+    { t: Date.UTC(2024, 1, 29, 18, 0), k: 6, a: 'alpha', r: false },
+    { t: Date.UTC(2024, 2, 1, 9, 0), k: 8, a: 'beta', r: true, watchClass: 'reel' }
+  ];
+  const m = agBuildPublicModel({
+    publicEvents: evs, publicFound: new Set([0, 1, 2, 3, 8]),
+    publicStats: { bad: 0, budgetExceeded: false }, duplicates: Array(14).fill(0),
+    period: '2024', since: '2024-01-01', until: '2024-12-31', zone: 'UTC',
+    ownerHandle: '', mask: true, gapMin: 5, nightStart: 0, nightEnd: 5,
+    isDemo: false, hasVerifiedWatchCoverage: false
+  });
+  assert.equal(m.interactionDays, 1, 'Only Feb 29 has interactions');
+  assert.equal(m.recordedActivityDays, 2, 'Feb 29 + Mar 1 recorded activity days');
+  assert.equal(m.bestStreak, 1, 'Video-only Tuesday must not extend interaction streak');
+  assert.equal(m.tiedHours.length, 2, '10 AM and 2 PM tied at 2 interactions each (18:00 has 1)');
+  assert.equal(m.peak, '2 hours tied');
+  assert.equal(m.cards[2].chart.year, 2024);
+  assert.equal(m.cards[3].creatorsList[0].groups, 4, 'All 4 contribution groups counted for alpha');
+  assert.ok(m.cards[10].lines.some(l => l.includes('First confirmed Reel')));
+  assert.ok(m.cards[11].lines.some(l => l.startsWith('Liked comments:')));
+  // Missing category reports Unavailable instead of dash
+  const mMiss = agBuildPublicModel({
+    publicEvents: [{ t: Date.UTC(2026, 0, 1, 12, 0), k: 0, a: 'only_like', r: false }],
+    publicFound: new Set([0]), publicStats: { bad: 0, budgetExceeded: false }, duplicates: Array(14).fill(0),
+    period: '2026', since: '2026-01-01', until: '2026-12-31', zone: 'UTC',
+    ownerHandle: '', mask: true, gapMin: 5, nightStart: 0, nightEnd: 5,
+    isDemo: false, hasVerifiedWatchCoverage: false
+  });
+  assert.ok(mMiss.cards[1].lines.some(l => l.includes('Unavailable')));
+}
+
+console.log('ALL UNIT & CONTRACT CHECKS PASSED (16 suites, 0 failed)');
