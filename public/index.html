@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-nWLJVfh3cexvl0PIDR5q6OT+fpodisA3J0JSACeQ4Nk='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-MNFfyzU1jfhXvVnmI92IZDbV9BCcQ4mmrZUpTiSkLIE='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -253,6 +253,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
         <button data-action="demo()">Try the demo</button>
       </nav>
       <div class=muted>No login · No uploads · Works offline · Show real @usernames or aliases</div>
+      <div id=heroNotice role=status aria-live=polite style="margin-top:8px;color:#69f0ae;font-weight:700;font-size:14px"></div>
       <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
         <button id=privacyOpen aria-haspopup=dialog style="border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px">Privacy &amp; data scope</button>
         <button id=updateBtn hidden>Update app (between sessions)</button>
@@ -525,7 +526,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '25f5ed9522e62d107aefa81ef6495008a10afda7a6a0f1805ec9c9c8576bbdaa';
+const BUILD_ID = '17aba3395e51a2b2f5d3fd48a063bfa0328ae88a9fa2b2e67eeaa93b17fe4409';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -623,6 +624,7 @@ function agCreateState(allowChats) {
     privateFound: new Set(),
     accountIds: new Set(),
     ownerHandles: new Set(),
+    primaryOwnerHandle: '',
     accountConflict: false,
     hasVerifiedWatchCoverage: false,
     watchSourceSeen: false,
@@ -707,12 +709,46 @@ function agScanChatMetadata(raw, maxRows = AG_MAX_PRIVATE_ROWS) {
   return { rows, pair };
 }
 
-function agRecordAccountId(state, val, isUsername = false) {
+function agRecordAccountId(state, val, strictConflict = true, isPrimary = false) {
   const h = agHandle(val);
   if (!h) return;
-  state.accountIds.add(h);
-  if (isUsername) state.ownerHandles.add(h);
-  if (state.accountIds.size > 1) state.accountConflict = true;
+  if (strictConflict) {
+    state.accountIds.add(h);
+    if (state.accountIds.size > 1) state.accountConflict = true;
+  }
+  state.ownerHandles.add(h);
+  if (isPrimary || !state.primaryOwnerHandle) state.primaryOwnerHandle = h;
+}
+
+function agFindHandleInObj(obj, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 5) return '';
+  if (Array.isArray(obj)) {
+    for (const item of obj) {
+      const found = agFindHandleInObj(item, depth + 1);
+      if (found) return found;
+    }
+    return '';
+  }
+  const m = obj.string_map_data;
+  if (m && typeof m === 'object') {
+    for (const [k, v] of Object.entries(m)) {
+      if (/^(user\s*name|current\s*username|new\s*username|instagram\s*username|account\s*username|your\s*username)$/i.test(k.trim())) {
+        const cand = agHandle(v?.value ?? v);
+        if (cand) return cand;
+      }
+    }
+  }
+  for (const [k, v] of Object.entries(obj)) {
+    if (/^(account_username|current_username|username|owner)$/i.test(k) && typeof v === 'string') {
+      const cand = agHandle(v);
+      if (cand) return cand;
+    }
+    if (v && typeof v === 'object' && depth < 5) {
+      const found = agFindHandleInObj(v, depth + 1);
+      if (found) return found;
+    }
+  }
+  return '';
 }
 
 function agNormalizeTimestamp(t) {
@@ -769,18 +805,24 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
   const maxPrivRows = opts.maxPrivateRows || AG_MAX_PRIVATE_ROWS;
 
   if (isCancelled()) return;
-  if (typeof path !== 'string' || path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').includes('..') || path.length > 2048) {
+  if (typeof path !== 'string') {
     state.publicStats.skip++;
     return;
   }
-  const name = path.toLowerCase().split('/').pop();
+  const normPath = path.replace(/\\/g, '/');
+  if (normPath.startsWith('/') || /^[A-Za-z]:/.test(normPath) || normPath.includes('\0') || normPath.split('/').includes('..') || normPath.length > 2048) {
+    state.publicStats.skip++;
+    return;
+  }
+  const name = normPath.toLowerCase().split('/').pop();
   if (!name.endsWith('.json')) {
     if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
     return;
   }
-  const isProfileMeta = /(^|[/])(personal_information|instagram_profile_information|account_information|signup_details)(_\d+)?\.json$/i.test(path);
-  const isProfileChanges = /(^|[/])profile_changes(_\d+)?\.json$/i.test(path);
-  if (AG_EXCLUDED_DIR.test(path) && !isProfileMeta && !isProfileChanges) {
+  const isPersonalPrimary = /(^|[/])personal_information(_\d+)?\.json$/i.test(normPath);
+  const isProfileMeta = isPersonalPrimary || /(^|[/])(instagram_profile_information|account_information|signup_details|account_details)(_\d+)?\.json$/i.test(normPath);
+  const isProfileChanges = /(^|[/])profile_changes(_\d+)?\.json$/i.test(normPath);
+  if (AG_EXCLUDED_DIR.test(normPath) && !isProfileMeta && !isProfileChanges) {
     state.publicStats.skip++;
     return;
   }
@@ -795,21 +837,14 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       if (isCancelled()) return;
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
       const j = JSON.parse(raw);
-      if (isProfileMeta) {
-        const lists = Array.isArray(j) ? [j] : Object.values(j || {}).filter(Array.isArray);
-        for (const arr of lists) {
-          for (const u of arr) {
-            const m = u?.string_map_data || {};
-            const handle = m.Username?.value || m.username?.value || m['Current Username']?.value || u?.username;
-            if (handle) agRecordAccountId(state, handle, true);
-          }
-        }
-        if (j?.account_username) agRecordAccountId(state, j.account_username, true);
-      } else if (isProfileChanges && state.ownerHandles.size === 0) {
+      if (isProfileChanges) {
         const changes = Array.isArray(j?.profile_profile_change) ? j.profile_profile_change : [];
         const last = changes[changes.length - 1];
-        const handle = last?.string_map_data?.['New Username']?.value;
-        if (handle) agRecordAccountId(state, handle, true);
+        const handle = agHandle(last?.string_map_data?.['New Username']?.value) || agFindHandleInObj(last);
+        if (handle) agRecordAccountId(state, handle, false, !state.primaryOwnerHandle);
+      } else {
+        const handle = agFindHandleInObj(j);
+        if (handle) agRecordAccountId(state, handle, isPersonalPrimary, isPersonalPrimary);
       }
     } catch {
       state.publicStats.skip++;
@@ -818,20 +853,20 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
   }
 
   const base = name.replace(/(_\d+)?\.json$/, '');
-  const isChatPath = /(^|\/)messages\//i.test(path) || base === 'message';
+  const isChatPath = /(^|\/)messages\//i.test(normPath) || base === 'message';
   let kind = AG_PATTERNS.findIndex(r => r.test(base));
-  if (kind < 0 && /(^|\/)(your_instagram_activity|connections|ads_information|logged_information)\//i.test(path)) {
-    if (/(^|\/)(story_interactions|story_activities)\//i.test(path) && !/^(stories|your_stories)$/.test(base)) kind = 6;
-    else if (/(^|\/)(likes|post_likes)\//i.test(path)) kind = 0;
-    else if (/(^|\/)comments\//i.test(path)) kind = 2;
-    else if (/(^|\/)saved\//i.test(path)) kind = 3;
-    else if (/(^|\/)(followers_and_following|connections)\//i.test(path)) kind = 4;
-    else if (/(^|\/)recent_searches\//i.test(path)) kind = 7;
-    else if (/(^|\/)ads_and_topics\//i.test(path)) kind = /(video|reel)/i.test(base) ? 8 : 9;
-    else if (/(^|\/)(content|media)\//i.test(path)) kind = 10;
+  if (kind < 0 && /(^|\/)(your_instagram_activity|connections|ads_information|logged_information)\//i.test(normPath)) {
+    if (/(^|\/)(story_interactions|story_activities)\//i.test(normPath) && !/^(stories|your_stories)$/.test(base)) kind = 6;
+    else if (/(^|\/)(likes|post_likes)\//i.test(normPath)) kind = 0;
+    else if (/(^|\/)comments\//i.test(normPath)) kind = 2;
+    else if (/(^|\/)saved\//i.test(normPath)) kind = 3;
+    else if (/(^|\/)(followers_and_following|connections)\//i.test(normPath)) kind = 4;
+    else if (/(^|\/)recent_searches\//i.test(normPath)) kind = 7;
+    else if (/(^|\/)ads_and_topics\//i.test(normPath)) kind = /(video|reel)/i.test(base) ? 8 : 9;
+    else if (/(^|\/)(content|media)\//i.test(normPath)) kind = 10;
   }
   if (isChatPath) {
-    if (!state.allow || !/\/(inbox|message_requests)\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
+    if (!state.allow || !/\/(inbox|message_requests|e2ee_cutover)\/[^/]+\/message_\d+\.json$/i.test('/' + normPath)) {
       // Rejected BEFORE decompression when chats are off or not a chat thread file
       if (state.allow) state.privateStats.skip++;
       else state.publicStats.skip++;
@@ -855,7 +890,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       const data = await readFn();
       if (isCancelled()) return;
       const digest = await agDigestKey(data);
-      const rawThreadKey = path.split('/').at(-2) || 'thread';
+      const rawThreadKey = normPath.split('/').at(-2) || 'thread';
       const fileKey = `13_${rawThreadKey}_${len}_${digest}`;
       if (state.seenPrivateFiles.has(fileKey)) {
         state.privateStats.dup++;
@@ -923,15 +958,21 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     const j = JSON.parse(raw);
     if (j && typeof j === 'object' && !Array.isArray(j)) {
       if (j.account_username) agRecordAccountId(state, j.account_username, true);
-      if (j.account_id) agRecordAccountId(state, String(j.account_id), false);
       if (j.owner) agRecordAccountId(state, j.owner, true);
       if (kind === 8 && j.complete_coverage === true) state.hasVerifiedWatchCoverage = true;
     }
     if (kind === 8) state.watchSourceSeen = true;
 
-    const groups = Array.isArray(j)
+    let groups = Array.isArray(j)
       ? [['', j]]
       : Object.entries(j).filter(([key, v]) => Array.isArray(v) && !/messages|participants|attachments/.test(key));
+    if (!groups.length && j && typeof j === 'object') {
+      groups = Object.entries(j).flatMap(([key, v]) =>
+        (v && typeof v === 'object' && !Array.isArray(v))
+          ? Object.entries(v).filter(([k2, v2]) => Array.isArray(v2) && !/messages|participants|attachments/.test(k2)).map(([k2, v2]) => [`${key}.${k2}`, v2])
+          : []
+      );
+    }
     if (!groups.length) {
       if (j && typeof j === 'object' && !Array.isArray(j) && Object.keys(j).length === 0) {
         state.publicStats.skip++;
@@ -1076,12 +1117,14 @@ async function agReadZip(state, file, opts = {}) {
   let size = u32(v, p + 12);
   let at = u32(v, p + 16);
   if (size === 0xffffffff || at === 0xffffffff || u16(v, p + 10) === 0xffff) {
-    const loc = await view(off + p - 20, 20);
-    if (u32(loc, 0) === 0x07064b50) {
-      const z = await view(u64(loc, 8), 56);
-      if (u32(z, 0) !== 0x06064b50) throw new Error('Invalid ZIP64');
-      size = u64(z, 40);
-      at = u64(z, 48);
+    if (off + p >= 20) {
+      const loc = await view(off + p - 20, 20);
+      if (u32(loc, 0) === 0x07064b50) {
+        const z = await view(u64(loc, 8), 56);
+        if (u32(z, 0) !== 0x06064b50) throw new Error('Invalid ZIP64');
+        size = u64(z, 40);
+        at = u64(z, 48);
+      }
     }
   }
   if (!Number.isSafeInteger(size) || !Number.isSafeInteger(at) || size > AG_MAX_CD_BYTES || at + size > file.size) {
@@ -1862,37 +1905,37 @@ $('deck').addEventListener('pointerleave', () => {
   if (active) active.style.transform = '';
 });
 
-// Self-contained 20-second visual phone-screen demo walkthrough (zero external video/network)
+// Self-contained animated Instagram-UI walkthrough (zero external video/network)
 const FILM_SCENES = [
   {
-    title: '1. Request Instagram JSON export',
-    cap: 'In Instagram: Profile → ☰ → Meta Account → Export your information → Export to device → Format: JSON & Media quality: Low.',
+    title: '1. Open Instagram → Menu (☰) → Accounts Center',
+    cap: 'Open the Instagram app, go to your Profile tab, tap the top-right ☰ Settings menu, and open Meta Accounts Center.',
     num: '',
-    phone: '<svg viewBox="0 0 160 220"><rect width="160" height="220" rx="14" fill="#10252b"/><text x="14" y="26" fill="#a4c0c6" font-size="9" font-family="monospace">INSTAGRAM SETTINGS</text><rect x="12" y="40" width="136" height="32" rx="8" fill="#17343d"/><text x="22" y="60" fill="#f6f2e8" font-size="10" font-weight="700">1. Meta Account</text><rect x="12" y="80" width="136" height="32" rx="8" fill="#17343d"/><text x="22" y="100" fill="#f6f2e8" font-size="10" font-weight="700">2. Export to device</text><rect x="12" y="120" width="136" height="38" rx="8" fill="#69f0ae"/><text x="22" y="143" fill="#0b1e1a" font-size="11" font-weight="900">3. Format: JSON ✓</text><rect x="12" y="168" width="136" height="32" rx="8" fill="#17343d"/><text x="22" y="188" fill="#a4c0c6" font-size="10">Media quality: Low</text></svg>'
+    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#0d1b20" stroke="#69f0ae55" stroke-width="2"/><rect x="64" y="8" width="48" height="6" rx="3" fill="#243c44"/><text x="16" y="32" fill="#f6f2e8" font-size="10" font-weight="700">← Settings and activity</text><rect x="12" y="42" width="152" height="58" rx="10" fill="#173038" stroke="#69f0ae88"/><text x="22" y="59" fill="#69f0ae" font-size="8" font-weight="700" font-family="monospace">META</text><text x="22" y="75" fill="#f6f2e8" font-size="11" font-weight="700">Accounts Center</text><text x="22" y="90" fill="#a4c0c6" font-size="8">Password, security, personal info</text><rect x="12" y="110" width="152" height="28" rx="8" fill="#13252b"/><text x="22" y="128" fill="#a4c0c6" font-size="9">Saved</text><rect x="12" y="144" width="152" height="28" rx="8" fill="#13252b"/><text x="22" y="162" fill="#a4c0c6" font-size="9">Archive</text><rect x="12" y="178" width="152" height="28" rx="8" fill="#13252b"/><text x="22" y="196" fill="#a4c0c6" font-size="9">Your activity</text><rect x="12" y="216" width="152" height="28" rx="8" fill="#69f0ae"/><text x="88" y="234" text-anchor="middle" fill="#0b1e1a" font-size="10" font-weight="900">Tap Accounts Center</text></svg>'
   },
   {
-    title: '2. Drop your ZIP — 0 bytes uploaded',
-    cap: 'Select all downloaded ZIP parts. Everything parses in browser RAM on this device. Photos, videos, and private chats stay untouched.',
+    title: '2. Tap Your information and permissions → Export',
+    cap: 'Inside Accounts Center, tap "Your information and permissions", then choose "Export your information" and "Create export".',
     num: '',
-    phone: '<svg viewBox="0 0 160 220"><rect width="160" height="220" rx="14" fill="#10252b"/><rect x="20" y="26" width="120" height="90" rx="12" fill="none" stroke="#69f0ae" stroke-width="2" stroke-dasharray="6 4"/><text x="80" y="68" text-anchor="middle" fill="#69f0ae" font-size="14" font-weight="900" font-family="monospace">.ZIP</text><text x="80" y="90" text-anchor="middle" fill="#f6f2e8" font-size="9">Local Browser RAM</text><rect x="20" y="132" width="120" height="28" rx="8" fill="#1e5638"/><text x="80" y="150" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">0 bytes uploaded ✓</text><rect x="20" y="168" width="120" height="28" rx="8" fill="#17343d"/><text x="80" y="186" text-anchor="middle" fill="#a4c0c6" font-size="9">Chats off by default</text></svg>'
+    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#0d1b20" stroke="#69f0ae55" stroke-width="2"/><rect x="64" y="8" width="48" height="6" rx="3" fill="#243c44"/><text x="16" y="32" fill="#f6f2e8" font-size="10" font-weight="700">← Accounts Center</text><rect x="12" y="44" width="152" height="32" rx="8" fill="#13252b"/><text x="22" y="64" fill="#a4c0c6" font-size="9">Personal details</text><rect x="12" y="84" width="152" height="44" rx="10" fill="#173038" stroke="#69f0ae"/><text x="22" y="102" fill="#69f0ae" font-size="9" font-weight="700">Your information &amp; permissions</text><text x="22" y="117" fill="#f6f2e8" font-size="9">→ Export your information</text><rect x="12" y="138" width="152" height="48" rx="10" fill="#69f0ae"/><text x="22" y="159" fill="#0b1e1a" font-size="11" font-weight="900">+ Create export</text><text x="22" y="174" fill="#0b1e1a" font-size="8.5">Select your Instagram profile → Export to device</text><rect x="12" y="196" width="152" height="44" rx="8" fill="#13252b"/><text x="22" y="216" fill="#a4c0c6" font-size="8.5">Profile: @the.suryaputraa</text><text x="22" y="230" fill="#69f0ae" font-size="8">Selected ✓</text></svg>'
   },
   {
-    title: '3. Real counts & Total Reels Watched',
-    cap: 'See all 13 Instagram categories immediately: Liked posts, Saves, Story reactions, Followers, Videos & Reels watched, and confirmed Reels.',
-    num: '2,841',
-    phone: '<svg viewBox="0 0 160 220"><rect width="160" height="220" rx="14" fill="#69f0ae"/><text x="14" y="28" fill="#0b1e1a" font-size="8" font-weight="700" font-family="monospace">TOTAL REELS WATCHED</text><text x="14" y="68" fill="#0b1e1a" font-size="36" font-weight="900">2,841</text><text x="14" y="88" fill="#0b1e1a" font-size="9" font-weight="700">Confirmed views</text><rect x="14" y="106" width="62" height="44" rx="8" fill="#0b1e1a" fill-opacity=".14"/><text x="20" y="124" fill="#0b1e1a" font-size="8">LIKES</text><text x="20" y="141" fill="#0b1e1a" font-size="14" font-weight="900">3,100</text><rect x="84" y="106" width="62" height="44" rx="8" fill="#0b1e1a" fill-opacity=".14"/><text x="90" y="124" fill="#0b1e1a" font-size="8">SAVES</text><text x="90" y="141" fill="#0b1e1a" font-size="14" font-weight="900">632</text><rect x="14" y="158" width="132" height="44" rx="8" fill="#0b1e1a"/><text x="80" y="184" text-anchor="middle" fill="#69f0ae" font-size="10" font-weight="700">13 / 13 categories ✓</text></svg>'
+    title: '3. Select Format: JSON & Media quality: Low',
+    cap: 'Before tapping Start export, open Format and switch HTML to JSON! Set Media quality to Low so your download finishes fast.',
+    num: '',
+    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#0d1b20" stroke="#69f0ae55" stroke-width="2"/><rect x="64" y="8" width="48" height="6" rx="3" fill="#243c44"/><text x="16" y="32" fill="#f6f2e8" font-size="10" font-weight="700">← Confirm your export</text><rect x="12" y="46" width="152" height="32" rx="8" fill="#13252b"/><text x="22" y="65" fill="#f6f2e8" font-size="9">Date range: Last year / All time</text><rect x="12" y="86" width="152" height="52" rx="10" fill="#69f0ae"/><text x="22" y="106" fill="#0b1e1a" font-size="9" font-weight="700">FORMAT (IMPORTANT)</text><text x="22" y="125" fill="#0b1e1a" font-size="13" font-weight="900">JSON ✓  (Not HTML)</text><rect x="12" y="146" width="152" height="36" rx="8" fill="#173038"/><text x="22" y="168" fill="#f6f2e8" font-size="9">Media quality: Low</text><rect x="12" y="196" width="152" height="40" rx="20" fill="#1e90ff"/><text x="88" y="220" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">Start export</text></svg>'
   },
   {
-    title: '4. Swipe all 12 animated story cards',
-    cap: 'Watch animated counters, proportional bars, 364-day heatmap, 24h peak clock, and toggle real @usernames or masked aliases anytime.',
-    num: '',
-    phone: '<svg viewBox="0 0 160 220"><rect width="160" height="220" rx="14" fill="#10252b"/><rect x="18" y="34" width="84" height="140" rx="12" transform="rotate(-8 60 104)" fill="#ff6036"/><rect x="56" y="34" width="84" height="140" rx="12" transform="rotate(8 98 104)" fill="#1d32ff"/><rect x="36" y="26" width="88" height="152" rx="14" fill="#2b2059" stroke="#ffffff44"/><text x="48" y="54" fill="#dcd1f5" font-size="8" font-family="monospace">01 / 12</text><text x="48" y="92" fill="#fff" font-size="18" font-weight="900">12 Cards</text><circle cx="80" cy="134" r="18" fill="#ff7849"/><path d="M75 126l14 8-14 8z" fill="#fff"/><text x="80" y="200" text-anchor="middle" fill="#69f0ae" font-size="9" font-family="monospace">Show @usernames ⇄</text></svg>'
+    title: '4. Upload your ZIP — detects @username & all folders',
+    cap: 'Drop the downloaded .zip here. Reads your @username, Reels/videos watched, likes, comments, saves, story reactions, and 1:1 chats locally.',
+    num: '11 / 13',
+    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#69f0ae" stroke="#ffffff55" stroke-width="2"/><text x="16" y="30" fill="#0b1e1a" font-size="8" font-weight="700" font-family="monospace">@THE.SURYAPUTRAA DETECTED</text><text x="16" y="66" fill="#0b1e1a" font-size="32" font-weight="900">2,841</text><text x="16" y="82" fill="#0b1e1a" font-size="9" font-weight="700">Total Reels Watched</text><rect x="14" y="96" width="70" height="42" rx="8" fill="#0b1e1a" fill-opacity=".14"/><text x="20" y="112" fill="#0b1e1a" font-size="8">LIKES</text><text x="20" y="129" fill="#0b1e1a" font-size="13" font-weight="900">3,100</text><rect x="92" y="96" width="70" height="42" rx="8" fill="#0b1e1a" fill-opacity=".14"/><text x="98" y="112" fill="#0b1e1a" font-size="8">SAVES</text><text x="98" y="129" fill="#0b1e1a" font-size="13" font-weight="900">632</text><rect x="14" y="146" width="148" height="46" rx="8" fill="#0b1e1a" fill-opacity=".14"/><text x="20" y="164" fill="#0b1e1a" font-size="8">TOP CREATOR</text><text x="20" y="182" fill="#0b1e1a" font-size="11" font-weight="900">@mira.jpg · @daily_dosa</text><rect x="14" y="202" width="148" height="38" rx="19" fill="#0b1e1a"/><text x="88" y="225" text-anchor="middle" fill="#69f0ae" font-size="10" font-weight="700">Play 12 Animated Cards →</text></svg>'
   },
   {
-    title: '5. Save PNG / ZIP or Delete in 1 tap',
-    cap: 'Download crisp 1080×1920 PNG cards individually or as a ZIP. Click Delete my data anytime to wipe session memory with zero trace.',
+    title: '5. Animated 12-card story deck & PNG/ZIP export',
+    cap: 'Swipe all 12 animated cards with real creator @usernames, 364-day calendar, 24h peak clock, keepsake receipt, and 1-click ZIP download.',
     num: '',
-    phone: '<svg viewBox="0 0 160 220"><rect width="160" height="220" rx="14" fill="#10252b"/><rect x="20" y="28" width="120" height="90" rx="10" fill="#fcf9f2"/><text x="80" y="52" text-anchor="middle" fill="#1c1821" font-size="9" font-weight="700" font-family="monospace">KEEPSAKE.PNG</text><rect x="36" y="66" width="88" height="24" fill="#1c1821"/><text x="80" y="106" text-anchor="middle" fill="#5a5063" font-size="8">1080 × 1920</text><rect x="20" y="132" width="120" height="30" rx="15" fill="#69f0ae"/><text x="80" y="151" text-anchor="middle" fill="#0b1e1a" font-size="10" font-weight="900">Download ZIP ↓</text><rect x="20" y="170" width="120" height="28" rx="14" fill="#ff6036"/><text x="80" y="188" text-anchor="middle" fill="#fff" font-size="10" font-weight="700">Delete my data ×</text></svg>'
+    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#0d1b20" stroke="#69f0ae55" stroke-width="2"/><rect x="16" y="34" width="90" height="148" rx="14" transform="rotate(-7 61 108)" fill="#ff6036"/><rect x="70" y="34" width="90" height="148" rx="14" transform="rotate(7 115 108)" fill="#1d32ff"/><rect x="40" y="24" width="96" height="164" rx="14" fill="#2b2059" stroke="#ffffff55"/><text x="52" y="48" fill="#dcd1f5" font-size="8" font-family="monospace">01 / 12 · LIVE</text><text x="52" y="80" fill="#fff" font-size="22" font-weight="900">2,841</text><text x="52" y="96" fill="#ffd670" font-size="8">Total Reels Watched</text><circle cx="88" cy="138" r="20" fill="#ff7849"/><path d="M83 129l15 9-15 9z" fill="#fff"/><rect x="20" y="202" width="136" height="36" rx="18" fill="#69f0ae"/><text x="88" y="224" text-anchor="middle" fill="#0b1e1a" font-size="10" font-weight="900">Download 12 PNGs · ZIP</text></svg>'
   }
 ];
 let filmIdx = 0, filmPlaying = false, filmTimer = null;
@@ -2215,24 +2258,36 @@ function wipe() {
   for (const id of ['gallery', 'auditHero', 'audit', 'methods', 'headline', 'ready', 'sender', 'insights', 'tabs', 'reelAnnounce']) $(id).replaceChildren();
   showPage('home');
   $('notice').textContent = 'Session cleared. Original files and previous downloads remain on disk.';
+  if ($('heroNotice')) $('heroNotice').textContent = '';
   $('privacyOpen').focus({ preventScroll: true });
 }
 
+let cardAnimRaf = null, vcntRaf = null;
+function setImportNotice(msg, isError = false) {
+  $('notice').textContent = msg;
+  const h = $('heroNotice');
+  if (h) {
+    h.textContent = msg;
+    h.style.color = isError ? '#ff8a75' : '#69f0ae';
+  }
+}
 function acceptParsedResult(result, demoFlag) {
   parsed = result;
   isDemo = demoFlag;
   if (parsed.accountConflict) {
-    $('notice').textContent = 'Conflicting account identifiers detected. Merge stopped. Reselect files from a single account.';
+    setImportNotice('Conflicting account identifiers detected inside export files. Reselect files from a single account.', true);
     parsed = null;
     return;
   }
   if (!parsed.publicEvents.length && !parsed.privateEvents.length) {
-    $('notice').textContent = parsed.publicStats.inflateError
+    const errText = parsed.publicStats.inflateError
       ? 'This browser lacks compressed ZIP support. Extract locally and select JSON files.'
-      : `No supported dated records found (read ${parsed.publicStats.files} files, skipped ${parsed.publicStats.skip}, unreadable ${parsed.publicStats.bad}). Make sure you chose JSON format in Instagram.`;
+      : `No supported Instagram JSON records found (checked ${parsed.publicStats.files} files, skipped ${parsed.publicStats.skip}, unreadable ${parsed.publicStats.bad}). Make sure you requested Format: JSON in Instagram.`;
+    setImportNotice(errText, true);
     parsed = null;
     return;
   }
+  setImportNotice('');
   $('me').value = !demoFlag && parsed.detectedOwnerHandle ? '@' + parsed.detectedOwnerHandle : '';
   $('ownershipNote').textContent = !demoFlag && parsed.detectedOwnerHandle
     ? `Detected account: @${parsed.detectedOwnerHandle}`
@@ -2267,6 +2322,7 @@ async function importFiles(files) {
   $('cancel').hidden = false;
   $('chats').disabled = true;
   $('notice').textContent = 'Reading locally…';
+  setImportNotice('Reading your Instagram ZIP locally…');
   $('pick').value = '';
   const allowChats = $('chats').checked;
 
@@ -2279,7 +2335,7 @@ async function importFiles(files) {
         const msg = e.data;
         if (!msg || msg.v !== 1 || msg.jobId !== jobId || currentSession !== session) return;
         if (msg.type === 'progress') {
-          $('notice').textContent = msg.text;
+          setImportNotice(msg.text);
         } else if (msg.type === 'done') {
           worker.terminate();
           if (activeWorker === worker) activeWorker = null;
@@ -2293,7 +2349,7 @@ async function importFiles(files) {
           working = false;
           $('cancel').hidden = true;
           $('chats').disabled = false;
-          $('notice').textContent = 'Import failed: ' + msg.reason;
+          setImportNotice('Import failed: ' + msg.reason, true);
         }
       };
       worker.onerror = () => {
@@ -2320,20 +2376,22 @@ async function runMainThreadImport(files, allowChats, currentSession) {
       if (cancelled || currentSession !== session) break;
       const f = files[i];
       $('notice').textContent = `Reading part ${i + 1} of ${files.length} locally…`;
+      setImportNotice(`Reading part ${i + 1} of ${files.length} locally…`);
       if (/\.json$/i.test(f.name)) {
         await agIngestEntry(state, f.name, f.size, async () => new Uint8Array(await f.arrayBuffer()), {
           isCancelled: () => cancelled || currentSession !== session,
-          onProgress: n => { $('notice').textContent = `${N(n)} records checked on device…`; }
+          onProgress: n => { setImportNotice(`${N(n)} records checked on device…`); }
         });
       } else {
         await agReadZip(state, f, {
           isCancelled: () => cancelled || currentSession !== session,
-          onProgress: n => { $('notice').textContent = `${N(n)} records checked on device…`; }
+          onProgress: n => { setImportNotice(`${N(n)} records checked on device…`); }
         });
       }
     }
-  } catch {
+  } catch (err) {
     state.publicStats.bad++;
+    setImportNotice('Import error: ' + (err?.message || 'Unsupported archive format'), true);
   } finally {
     if (currentSession === session) {
       working = false;
@@ -2354,7 +2412,7 @@ async function runMainThreadImport(files, allowChats, currentSession) {
     chatNames: [...state.chatNames],
     accountConflict: state.accountConflict,
     accountVerified: state.accountIds.size === 1,
-    detectedOwnerHandle: !state.accountConflict && state.ownerHandles.size === 1 ? [...state.ownerHandles][0] : '',
+    detectedOwnerHandle: !state.accountConflict ? (state.primaryOwnerHandle || [...state.ownerHandles][0] || '') : '',
     hasVerifiedWatchCoverage: state.hasVerifiedWatchCoverage,
     watchSourceSeen: state.watchSourceSeen
   }, false);
@@ -2655,65 +2713,85 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
     g.restore();
   };
 
-  // Decorative geometric motifs
+  // Decorative animated geometric motifs
+  const stag = (delay, span = 0.45) => Math.max(0, Math.min(1, (prog - delay) / span));
   if (i === 0 || i === 7) {
     g.strokeStyle = p.accent;
-    g.globalAlpha = 0.28;
     for (let r = 180; r <= 520; r += 90) {
+      g.globalAlpha = 0.28 * stag(0.05, 0.55);
       g.lineWidth = r === 270 ? 5 : 2.5;
-      g.beginPath(); g.arc(820, 380, r, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(820, 380, r * (0.72 + 0.28 * prog), 0, Math.PI * 2); g.stroke();
     }
-    g.globalAlpha = 0.92;
     if (i === 0) {
-      burst(540, 1400, 185, p.accent, 20);
-      g.beginPath(); g.arc(540, 1400, 102, 0, Math.PI * 2); g.fillStyle = p.ink; g.fill();
+      g.save();
+      g.translate(540, 1400);
+      g.rotate((1 - prog) * -0.45);
+      g.scale(0.6 + 0.4 * prog, 0.6 + 0.4 * prog);
+      g.globalAlpha = 0.92 * prog;
+      burst(0, 0, 185, p.accent, 20);
+      g.beginPath(); g.arc(0, 0, 102, 0, Math.PI * 2); g.fillStyle = p.ink; g.fill();
       g.fillStyle = p.bg1;
-      g.beginPath(); g.moveTo(512, 1356); g.lineTo(590, 1400); g.lineTo(512, 1444); g.closePath(); g.fill();
+      g.beginPath(); g.moveTo(-28, -44); g.lineTo(50, 0); g.lineTo(-28, 44); g.closePath(); g.fill();
+      g.restore();
     }
     g.globalAlpha = 1;
   } else if (i === 5) {
-    g.globalAlpha = 0.22;
-    burst(860, 360, 260, p.ink, 24);
-    g.globalAlpha = 0.92;
-    burst(860, 360, 118, p.ink, 20);
+    g.save();
+    g.translate(860, 360);
+    g.rotate(prog * 0.42);
+    g.globalAlpha = 0.22 * prog;
+    burst(0, 0, 260 * (0.65 + 0.35 * prog), p.ink, 24);
+    g.globalAlpha = 0.92 * prog;
+    burst(0, 0, 118 * (0.65 + 0.35 * prog), p.ink, 20);
+    g.restore();
     g.globalAlpha = 1;
   } else if (i === 3) {
     g.strokeStyle = p.accent;
-    g.globalAlpha = 0.22;
+    g.globalAlpha = 0.22 * prog;
     g.lineWidth = 3;
     for (let r = 160; r <= 400; r += 120) {
       g.setLineDash([14, 14]);
-      g.beginPath(); g.arc(820, 380, r, 0, Math.PI * 2); g.stroke();
+      g.beginPath(); g.arc(820, 380, r * (0.75 + 0.25 * prog), 0, Math.PI * 2); g.stroke();
     }
     g.setLineDash([]);
     g.globalAlpha = 1;
   }
 
-  // Card 12 Keepsake: crisp white paper receipt floating over dark cosmic background
+  // Card 12 Keepsake: crisp white paper receipt sliding & printing cleanly
   if (i === 11) {
+    const slipY = (1 - prog) * 34;
+    g.save();
+    g.translate(0, slipY);
     rrect(68, 175, 944, 1545, 28, '#fcf9f2');
-    txt('✳︎ afterglow', 70, 112, 44, 460, '#fff8eb', true);
-    rrect(760, 68, 250, 56, 28, 'rgba(255,255,255,0.16)');
-    txt((publicModel.isDemo ? 'DEMO · ' : '') + '12 / 12', 792, 107, 30, 200, '#fff8eb', true, 'monospace');
+    txt('✳︎ afterglow', 70, 112 - slipY, 44, 460, '#fff8eb', true);
+    rrect(760, 68 - slipY, 250, 56, 28, 'rgba(255,255,255,0.16)');
+    txt((publicModel.isDemo ? 'DEMO · ' : '') + '12 / 12', 792, 107 - slipY, 30, 200, '#fff8eb', true, 'monospace');
     txt('KEEPSAKE RECEIPT', 120, 256, 30, 500, p.sub, true, 'monospace');
     txt(publicModel.periodLabel, 960, 256, 30, 300, p.sub, true, 'monospace', 'right');
     txt(c.big, 120, 412, String(c.big).length > 10 ? 96 : 138, 840, p.ink, true);
-    txt('Total Reels Watched · ' + (c.qualifier || ''), 120, 472, 30, 840, p.sub, true);
-    rect(120, 514, 840, 3, 'rgba(28,24,33,0.16)');
+    txt(c.sub + (c.qualifier ? ' · ' + c.qualifier : ''), 120, 472, 30, 840, p.sub, true);
+    rect(120, 514, 840 * prog, 3, 'rgba(28,24,33,0.16)');
     c.lines.forEach((line, j) => {
+      const a = stag(j * 0.07, 0.4);
+      g.globalAlpha = a;
       const y = 595 + j * 106;
-      txt(line, 120, y, 36, 840, p.ink, false);
-      rect(120, y + 34, 840, 2, 'rgba(28,24,33,0.09)');
+      txt(line, 120, y + (1 - a) * 14, 36, 840, p.ink, false);
+      rect(120, y + 34, 840 * a, 2, 'rgba(28,24,33,0.09)');
     });
+    g.globalAlpha = 1;
     const pattern = [4, 2, 6, 3, 2, 5, 4, 2, 3, 7, 2, 4, 5, 2, 3, 6, 2, 4, 3, 5, 2, 6, 4, 3, 2, 5, 4, 2, 3, 6, 4, 2];
     let bx = 180;
     for (let k = 0; k < pattern.length && bx < 900; k++) {
       const w = pattern[k] * 3.4;
-      if (k % 2 === 0) rect(bx, 1405, w, 120, p.ink);
+      const bh = 120 * stag(0.35 + k * 0.012, 0.35);
+      if (k % 2 === 0 && bh > 1) rect(bx, 1405 + (120 - bh), w, bh, p.ink);
       bx += w + 6;
     }
+    g.globalAlpha = stag(0.55, 0.4);
     txt('THANK YOU FOR SCROLLING  ·  KEEP THIS RECEIPT', 540, 1575, 24, 840, p.sub, true, 'monospace', 'center');
     txt(c.note, 540, 1650, 26, 840, p.sub, false, 'Arial', 'center');
+    g.globalAlpha = 1;
+    g.restore();
     txt((publicModel.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY  •  @the.suryaputraa', 74, 1880, 25, 932, '#dcd1f5', true, 'monospace');
     g.restore();
     canvas.setAttribute('aria-label', [c.title, c.big, c.sub, c.qualifier || '', ...c.lines, c.note].filter(Boolean).join('. '));
@@ -2743,26 +2821,32 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
     yStart = 735;
   }
 
-  // Card 04 (Creators): crisp 2-column 1-10 grid
+  // Card 04 (Creators): staggered 2-column 1-10 grid
   if (i === 3 && c.creatorsList?.length) {
     c.creatorsList.forEach((cr, idx) => {
+      const a = stag(idx * 0.055, 0.35);
       const col = idx < 5 ? 0 : 1;
       const row = idx % 5;
       const x = 74 + col * 476;
-      const y = yStart + 36 + row * 165;
+      const y = yStart + 36 + row * 165 + (1 - a) * 20;
+      g.globalAlpha = a;
       rrect(x, y - 48, 448, 140, 18, 'rgba(255,255,255,0.12)');
       txt(String(cr.rank), x + 22, y + 18, 44, 60, p.accent, true);
       txt(cr.name, x + 84, y + 4, 34, 340, p.ink, true);
       txt(`${N(cr.pts)} points`, x + 84, y + 54, 26, 340, p.sub, false, 'monospace');
     });
+    g.globalAlpha = 1;
   } else if (c.lines.length) {
     const gap = c.chart ? 68 : (i === 1 ? 148 : (c.lines.length > 6 ? 88 : 112));
     c.lines.forEach((line, j) => {
-      const y = yStart + j * gap;
+      const a = stag(j * 0.07, 0.4);
+      const y = yStart + j * gap + (1 - a) * 14;
+      g.globalAlpha = a;
       if (i === 10) {
-        if (j < c.lines.length - 1) rect(94, y - 10, 4, gap, 'rgba(31,24,20,0.22)');
-        g.beginPath(); g.arc(96, y - 12, 12, 0, Math.PI * 2); g.fillStyle = p.accent; g.fill();
+        if (j < c.lines.length - 1) rect(94, y - 10, 4, gap * a, 'rgba(31,24,20,0.22)');
+        g.beginPath(); g.arc(96, y - 12, 12 * a, 0, Math.PI * 2); g.fillStyle = p.accent; g.fill();
         txt(line, 130, y, 38, 865, p.ink, false);
+        g.globalAlpha = 1;
         return;
       } else if (i === 1) {
         const numMatch = String(line).match(/^(.*?)\s+([\d,—-]+)\s*$/);
@@ -2776,23 +2860,26 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
         txt(label, 76, y, 38, 680, p.ink, true);
         txt(valStr, 1004, y, 40, 220, p.ink, true, 'monospace', 'right');
         rrect(76, y + 22, 928, 22, 11, 'rgba(255,255,255,0.22)');
-        const fillW = val > 0 ? Math.max(20, (928 * (val / maxVal)) * prog) : 0;
+        const fillW = val > 0 ? Math.max(20, (928 * (val / maxVal)) * a) : 0;
         if (fillW > 0) rrect(76, y + 22, fillW, 22, 11, p.bar);
+        g.globalAlpha = 1;
         return;
       }
       txt(line, 76, y, c.chart ? 36 : 42, 924, p.ink, false);
+      g.globalAlpha = 1;
     });
   }
 
-  // Charts with animated height progress (`prog`)
+  // Charts with staggered smooth animation (`prog`)
   if (c.chart?.monthly) {
     const rows = c.chart.monthly.slice().sort((a, b) => a[0].localeCompare(b[0]));
     if (rows.length) {
       const max = Math.max(...rows.map(r => r[1]), 1);
       const bw = 900 / rows.length;
       rows.forEach(([d, n], j) => {
-        const h = Math.max(12, ((210 * n) / max) * prog);
-        rrect(90 + j * bw, 1390 - h, Math.max(8, bw * 0.68), h, 8, p.bar);
+        const bp = stag(j * 0.035, 0.55);
+        const h = Math.max(12 * bp, ((210 * n) / max) * bp);
+        if (h > 1) rrect(90 + j * bw, 1390 - h, Math.max(8, bw * 0.68), h, 8, p.bar);
         txt(AG_MONTHS[+d.slice(5, 7) - 1][0], 90 + j * bw + bw * 0.34, 1430, 24, 40, p.sub, true, 'monospace', 'center');
       });
     }
@@ -2801,7 +2888,9 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
       const last = agDayNum(c.chart.daily[c.chart.daily.length - 1][0]);
       const max = Math.max(1, ...dMap.values());
       txt('LAST 364 DAYS ACTIVITY', 76, 1492, 24, 500, p.sub, true, 'monospace');
+      const limitCol = Math.ceil(52 * prog);
       for (let n = 0; n < 364; n++) {
+        if (Math.floor(n / 7) > limitCol) continue;
         const key = new Date((last - 363 + n) * 86400000).toISOString().slice(0, 10);
         const v = dMap.get(key) || 0;
         g.globalAlpha = v ? (0.28 + 0.72 * (v / max)) : 0.1;
@@ -2815,32 +2904,47 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
       const max = Math.max(...rows.map(r => r[1]), 1);
       const bw = 900 / rows.length;
       rows.forEach(([d, n], j) => {
-        const h = Math.max(14, ((220 * n) / max) * prog);
-        rrect(90 + j * bw, 1560 - h, Math.max(8, bw * 0.68), h, 10, p.bar);
+        const bp = stag(j * 0.04, 0.55);
+        const h = Math.max(14 * bp, ((220 * n) / max) * bp);
+        if (h > 1) rrect(90 + j * bw, 1560 - h, Math.max(8, bw * 0.68), h, 10, p.bar);
         txt(AG_MONTHS[+d.slice(5, 7) - 1][0], 90 + j * bw + bw * 0.34, 1602, 24, 40, p.sub, true, 'monospace', 'center');
       });
     }
   } else if (c.chart?.hrs) {
     const map = new Map(c.chart.hrs);
     const max = Math.max(...map.values(), 1);
+    const sweep = -Math.PI / 2 + Math.PI * 2 * prog;
     g.strokeStyle = 'rgba(255,255,255,0.16)';
     g.lineWidth = 3;
-    g.beginPath(); g.arc(540, 1280, 150, 0, Math.PI * 2); g.stroke();
-    g.beginPath(); g.arc(540, 1280, 245, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(540, 1280, 150, -Math.PI / 2, sweep); g.stroke();
+    g.beginPath(); g.arc(540, 1280, 245, -Math.PI / 2, sweep); g.stroke();
+    let bestH = 0, bestVal = -1;
     for (let j = 0; j < 24; j++) {
+      const v = map.get(j) || 0;
+      if (v > bestVal) { bestVal = v; bestH = j; }
       const ang = (j * Math.PI) / 6;
       const r = j < 12 ? 150 : 245;
       const x = 540 + Math.sin(ang) * r;
       const y = 1280 - Math.cos(ang) * r;
-      const dotR = (10 + 26 * ((map.get(j) || 0) / max)) * prog;
+      const hp = stag((j % 12) * 0.045, 0.45);
+      const dotR = (10 + 26 * (v / max)) * hp;
       g.beginPath();
-      g.arc(x, y, Math.max(3, dotR), 0, Math.PI * 2);
+      g.arc(x, y, Math.max(2, dotR), 0, Math.PI * 2);
       g.fillStyle = j < 12 ? p.accent : p.bar;
       g.fill();
       if (!(j % 3) && j >= 12) {
         txt(String(j % 12 || 12), 540 + Math.sin(ang) * 320, 1292 - Math.cos(ang) * 320, 32, 80, p.ink, true, 'Arial', 'center');
       }
     }
+    const handAng = ((bestH % 12) * Math.PI / 6) * prog;
+    g.strokeStyle = p.accent;
+    g.lineWidth = 6;
+    g.lineCap = 'round';
+    g.beginPath();
+    g.moveTo(540, 1280);
+    g.lineTo(540 + Math.sin(handAng) * (bestH < 12 ? 130 : 215), 1280 - Math.cos(handAng) * (bestH < 12 ? 130 : 215));
+    g.stroke();
+    g.lineCap = 'butt';
     txt('● AM INNER RING    ● PM OUTER RING', 540, 1620, 24, 700, p.sub, true, 'monospace', 'center');
   }
 
@@ -2978,6 +3082,8 @@ function play(i) {
   $('pauseBtn').focus();
 }
 function showCard(i) {
+  if (cardAnimRaf) { cancelAnimationFrame(cardAnimRaf); cardAnimRaf = null; }
+  if (vcntRaf) { cancelAnimationFrame(vcntRaf); vcntRaf = null; }
   const dir = i < index ? -1 : 1;
   index = i;
   preparedShare = null;
@@ -2990,17 +3096,18 @@ function showCard(i) {
   if ($('reduce').checked) {
     drawCard(cv, i, null, 1);
   } else {
-    drawCard(cv, i, numericBig !== null ? '0' : null, 0.05);
+    drawCard(cv, i, numericBig !== null ? '0' : null, 0.04);
     const t0 = performance.now();
     const animCard = () => {
       if ($('viewer').hidden || index !== i) return;
-      const k = Math.min(1, (performance.now() - t0) / 900);
+      const k = Math.min(1, (performance.now() - t0) / 960);
       const eased = 1 - Math.pow(1 - k, 3);
       const valStr = numericBig !== null ? N(k >= 1 ? numericBig : Math.floor(numericBig * eased)) : null;
       drawCard(cv, i, valStr, eased);
-      if (k < 1) requestAnimationFrame(animCard);
+      if (k < 1) cardAnimRaf = requestAnimationFrame(animCard);
+      else cardAnimRaf = null;
     };
-    requestAnimationFrame(animCard);
+    cardAnimRaf = requestAnimationFrame(animCard);
   }
   const mapTabs = { 2: ['Months', 'Inspect months ↗'], 3: ['Creators', 'Inspect creators ↗'], 6: ['Hours', 'Inspect 24h clock ↗'], 7: ['Watch history', 'Inspect watch split ↗'] };
   const quick = $('viewerQuick'), ibtn = $('viewerInspectBtn'), vcnt = $('viewerCount');
@@ -3021,12 +3128,13 @@ function showCard(i) {
       const t0 = performance.now();
       const tickV = () => {
         if ($('viewer').hidden || index !== i) return;
-        const k = Math.min(1, (performance.now() - t0) / 900);
+        const k = Math.min(1, (performance.now() - t0) / 960);
         const eased = 1 - Math.pow(1 - k, 3);
         vcnt.textContent = `${N(k >= 1 ? tgt : Math.floor(tgt * eased))} Reels`;
-        if (k < 1) requestAnimationFrame(tickV);
+        if (k < 1) vcntRaf = requestAnimationFrame(tickV);
+        else vcntRaf = null;
       };
-      requestAnimationFrame(tickV);
+      vcntRaf = requestAnimationFrame(tickV);
     }
   } else {
     vcnt.textContent = '';
@@ -3035,10 +3143,10 @@ function showCard(i) {
   if (!$('reduce').checked && cv.animate) {
     cv.animate(
       [
-        { opacity: 0.45, transform: `translateX(${dir * 34}px) scale(0.965)` },
-        { opacity: 1, transform: 'translateX(0) scale(1)' }
+        { opacity: 0.42, transform: `perspective(1200px) rotateY(${dir * 16}deg) translateX(${dir * 38}px) scale(0.94)` },
+        { opacity: 1, transform: 'perspective(1200px) rotateY(0deg) translateX(0) scale(1)' }
       ],
-      { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' }
+      { duration: 380, easing: 'cubic-bezier(.22,1,.36,1)' }
     );
   }
   $('pos').textContent = `${i + 1} / 12`;
@@ -3060,6 +3168,8 @@ function move(n) {
 }
 function closeStory() {
   stopRaf();
+  if (cardAnimRaf) { cancelAnimationFrame(cardAnimRaf); cardAnimRaf = null; }
+  if (vcntRaf) { cancelAnimationFrame(vcntRaf); vcntRaf = null; }
   preparedShare = null;
   $('viewer').hidden = true;
   document.body.style.overflow = '';

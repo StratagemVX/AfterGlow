@@ -210,7 +210,7 @@ for (const [rel, meta] of Object.entries(manifest.artifacts)) {
   assert.equal(createHash('sha256').update(data).digest('hex'), meta.sha256);
 }
 
-// 15. Owner handle extracted cleanly from personal_information.json without storing PII
+// 15. Owner handle extracted cleanly across profile files without false conflicts
 {
   const enc = s => new TextEncoder().encode(s);
   const pi = enc(JSON.stringify({
@@ -222,10 +222,14 @@ for (const [rel, meta] of Object.entries(manifest.artifacts)) {
       }
     }]
   }));
+  const signup = enc(JSON.stringify({
+    account_history_registration_info: [{ string_map_data: { Username: { value: 'older_signup_name' } } }]
+  }));
   const st = agCreateState(false);
   await agIngestEntry(st, 'personal_information/personal_information/personal_information.json', pi.length, async () => pi);
-  assert.equal(st.accountIds.size, 1);
-  assert.equal([...st.ownerHandles][0], 'realowner.99');
+  await agIngestEntry(st, 'security_and_login_information/login_and_profile_creation/signup_details.json', signup.length, async () => signup);
+  assert.equal(st.accountConflict, false, 'Historical signup details must not conflict with current personal_information.json');
+  assert.equal(st.primaryOwnerHandle, 'realowner.99');
   assert.equal(st.publicEvents.length, 0);
   assert.equal(st.publicStats.bad, 0);
   assert.equal(JSON.stringify([...st.ownerHandles]).includes('private@example.com'), false);

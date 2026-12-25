@@ -44,7 +44,8 @@ def run_app_flow(page, is_file=False):
     buf = BytesIO()
     with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
         z.writestr('personal_information/personal_information/personal_information.json', '{"profile_user":[{"string_map_data":{"Email":{"value":"secret@example.com"},"Username":{"value":"chethan_owner"}}}]}')
-        z.writestr('ads_information/ads_and_topics/videos_watched.json', '[{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225600}}},{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225800}}}]')
+        z.writestr('security_and_login_information/login_and_profile_creation/signup_details.json', '{"account_history_registration_info":[{"string_map_data":{"Username":{"value":"older_handle"}}}]}')
+        z.writestr('ads_information\\ads_and_topics\\videos_watched.json', '[{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225600}}},{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225800}}}]')
         z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_a","string_list_data":[{"timestamp":1767226000}]}]}')
         z.writestr('your_instagram_activity/messages/inbox/friend_1/message_1.json', '{"participants":[{"name":"chethan_owner"},{"name":"friend_one"}],"messages":[{"sender_name":"friend_one","timestamp_ms":1767226200000,"content":"secret_dm_body"}]}')
     page.set_input_files('#pick', {'name': 'instagram-real-export.zip', 'mimeType': 'application/zip', 'buffer': buf.getvalue()})

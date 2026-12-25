@@ -38,7 +38,7 @@ self.onmessage = async (event) => {
         chatNames: [...state.chatNames],
         accountConflict: state.accountConflict,
         accountVerified: state.accountIds.size === 1,
-        detectedOwnerHandle: !state.accountConflict && state.ownerHandles.size === 1 ? [...state.ownerHandles][0] : '',
+        detectedOwnerHandle: !state.accountConflict ? (state.primaryOwnerHandle || (state.ownerHandles.size === 1 ? [...state.ownerHandles][0] : [...state.ownerHandles][0] || '')) : '',
         hasVerifiedWatchCoverage: state.hasVerifiedWatchCoverage,
         watchSourceSeen: state.watchSourceSeen
       }

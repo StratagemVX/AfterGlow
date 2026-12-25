@@ -95,6 +95,7 @@ function agCreateState(allowChats) {
     privateFound: new Set(),
     accountIds: new Set(),
     ownerHandles: new Set(),
+    primaryOwnerHandle: '',
     accountConflict: false,
     hasVerifiedWatchCoverage: false,
     watchSourceSeen: false,
@@ -179,12 +180,46 @@ function agScanChatMetadata(raw, maxRows = AG_MAX_PRIVATE_ROWS) {
   return { rows, pair };
 }
 
-function agRecordAccountId(state, val, isUsername = false) {
+function agRecordAccountId(state, val, strictConflict = true, isPrimary = false) {
   const h = agHandle(val);
   if (!h) return;
-  state.accountIds.add(h);
-  if (isUsername) state.ownerHandles.add(h);
-  if (state.accountIds.size > 1) state.accountConflict = true;
+  if (strictConflict) {
+    state.accountIds.add(h);
+    if (state.accountIds.size > 1) state.accountConflict = true;
+  }
+  state.ownerHandles.add(h);
+  if (isPrimary || !state.primaryOwnerHandle) state.primaryOwnerHandle = h;
+}
+
+function agFindHandleInObj(obj, depth = 0) {
+  if (!obj || typeof obj !== 'object' || depth > 5) return '';
+  if (Array.isArray(obj)) {
+    for (const item of obj) {
+      const found = agFindHandleInObj(item, depth + 1);
+      if (found) return found;
+    }
+    return '';
+  }
+  const m = obj.string_map_data;
+  if (m && typeof m === 'object') {
+    for (const [k, v] of Object.entries(m)) {
+      if (/^(user\s*name|current\s*username|new\s*username|instagram\s*username|account\s*username|your\s*username)$/i.test(k.trim())) {
+        const cand = agHandle(v?.value ?? v);
+        if (cand) return cand;
+      }
+    }
+  }
+  for (const [k, v] of Object.entries(obj)) {
+    if (/^(account_username|current_username|username|owner)$/i.test(k) && typeof v === 'string') {
+      const cand = agHandle(v);
+      if (cand) return cand;
+    }
+    if (v && typeof v === 'object' && depth < 5) {
+      const found = agFindHandleInObj(v, depth + 1);
+      if (found) return found;
+    }
+  }
+  return '';
 }
 
 function agNormalizeTimestamp(t) {
@@ -241,18 +276,24 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
   const maxPrivRows = opts.maxPrivateRows || AG_MAX_PRIVATE_ROWS;
 
   if (isCancelled()) return;
-  if (typeof path !== 'string' || path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').includes('..') || path.length > 2048) {
+  if (typeof path !== 'string') {
     state.publicStats.skip++;
     return;
   }
-  const name = path.toLowerCase().split('/').pop();
+  const normPath = path.replace(/\\/g, '/');
+  if (normPath.startsWith('/') || /^[A-Za-z]:/.test(normPath) || normPath.includes('\0') || normPath.split('/').includes('..') || normPath.length > 2048) {
+    state.publicStats.skip++;
+    return;
+  }
+  const name = normPath.toLowerCase().split('/').pop();
   if (!name.endsWith('.json')) {
     if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
     return;
   }
-  const isProfileMeta = /(^|[/])(personal_information|instagram_profile_information|account_information|signup_details)(_\d+)?\.json$/i.test(path);
-  const isProfileChanges = /(^|[/])profile_changes(_\d+)?\.json$/i.test(path);
-  if (AG_EXCLUDED_DIR.test(path) && !isProfileMeta && !isProfileChanges) {
+  const isPersonalPrimary = /(^|[/])personal_information(_\d+)?\.json$/i.test(normPath);
+  const isProfileMeta = isPersonalPrimary || /(^|[/])(instagram_profile_information|account_information|signup_details|account_details)(_\d+)?\.json$/i.test(normPath);
+  const isProfileChanges = /(^|[/])profile_changes(_\d+)?\.json$/i.test(normPath);
+  if (AG_EXCLUDED_DIR.test(normPath) && !isProfileMeta && !isProfileChanges) {
     state.publicStats.skip++;
     return;
   }
@@ -267,21 +308,14 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       if (isCancelled()) return;
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
       const j = JSON.parse(raw);
-      if (isProfileMeta) {
-        const lists = Array.isArray(j) ? [j] : Object.values(j || {}).filter(Array.isArray);
-        for (const arr of lists) {
-          for (const u of arr) {
-            const m = u?.string_map_data || {};
-            const handle = m.Username?.value || m.username?.value || m['Current Username']?.value || u?.username;
-            if (handle) agRecordAccountId(state, handle, true);
-          }
-        }
-        if (j?.account_username) agRecordAccountId(state, j.account_username, true);
-      } else if (isProfileChanges && state.ownerHandles.size === 0) {
+      if (isProfileChanges) {
         const changes = Array.isArray(j?.profile_profile_change) ? j.profile_profile_change : [];
         const last = changes[changes.length - 1];
-        const handle = last?.string_map_data?.['New Username']?.value;
-        if (handle) agRecordAccountId(state, handle, true);
+        const handle = agHandle(last?.string_map_data?.['New Username']?.value) || agFindHandleInObj(last);
+        if (handle) agRecordAccountId(state, handle, false, !state.primaryOwnerHandle);
+      } else {
+        const handle = agFindHandleInObj(j);
+        if (handle) agRecordAccountId(state, handle, isPersonalPrimary, isPersonalPrimary);
       }
     } catch {
       state.publicStats.skip++;
@@ -290,20 +324,20 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
   }
 
   const base = name.replace(/(_\d+)?\.json$/, '');
-  const isChatPath = /(^|\/)messages\//i.test(path) || base === 'message';
+  const isChatPath = /(^|\/)messages\//i.test(normPath) || base === 'message';
   let kind = AG_PATTERNS.findIndex(r => r.test(base));
-  if (kind < 0 && /(^|\/)(your_instagram_activity|connections|ads_information|logged_information)\//i.test(path)) {
-    if (/(^|\/)(story_interactions|story_activities)\//i.test(path) && !/^(stories|your_stories)$/.test(base)) kind = 6;
-    else if (/(^|\/)(likes|post_likes)\//i.test(path)) kind = 0;
-    else if (/(^|\/)comments\//i.test(path)) kind = 2;
-    else if (/(^|\/)saved\//i.test(path)) kind = 3;
-    else if (/(^|\/)(followers_and_following|connections)\//i.test(path)) kind = 4;
-    else if (/(^|\/)recent_searches\//i.test(path)) kind = 7;
-    else if (/(^|\/)ads_and_topics\//i.test(path)) kind = /(video|reel)/i.test(base) ? 8 : 9;
-    else if (/(^|\/)(content|media)\//i.test(path)) kind = 10;
+  if (kind < 0 && /(^|\/)(your_instagram_activity|connections|ads_information|logged_information)\//i.test(normPath)) {
+    if (/(^|\/)(story_interactions|story_activities)\//i.test(normPath) && !/^(stories|your_stories)$/.test(base)) kind = 6;
+    else if (/(^|\/)(likes|post_likes)\//i.test(normPath)) kind = 0;
+    else if (/(^|\/)comments\//i.test(normPath)) kind = 2;
+    else if (/(^|\/)saved\//i.test(normPath)) kind = 3;
+    else if (/(^|\/)(followers_and_following|connections)\//i.test(normPath)) kind = 4;
+    else if (/(^|\/)recent_searches\//i.test(normPath)) kind = 7;
+    else if (/(^|\/)ads_and_topics\//i.test(normPath)) kind = /(video|reel)/i.test(base) ? 8 : 9;
+    else if (/(^|\/)(content|media)\//i.test(normPath)) kind = 10;
   }
   if (isChatPath) {
-    if (!state.allow || !/\/(inbox|message_requests)\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
+    if (!state.allow || !/\/(inbox|message_requests|e2ee_cutover)\/[^/]+\/message_\d+\.json$/i.test('/' + normPath)) {
       // Rejected BEFORE decompression when chats are off or not a chat thread file
       if (state.allow) state.privateStats.skip++;
       else state.publicStats.skip++;
@@ -327,7 +361,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       const data = await readFn();
       if (isCancelled()) return;
       const digest = await agDigestKey(data);
-      const rawThreadKey = path.split('/').at(-2) || 'thread';
+      const rawThreadKey = normPath.split('/').at(-2) || 'thread';
       const fileKey = `13_${rawThreadKey}_${len}_${digest}`;
       if (state.seenPrivateFiles.has(fileKey)) {
         state.privateStats.dup++;
@@ -395,15 +429,21 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     const j = JSON.parse(raw);
     if (j && typeof j === 'object' && !Array.isArray(j)) {
       if (j.account_username) agRecordAccountId(state, j.account_username, true);
-      if (j.account_id) agRecordAccountId(state, String(j.account_id), false);
       if (j.owner) agRecordAccountId(state, j.owner, true);
       if (kind === 8 && j.complete_coverage === true) state.hasVerifiedWatchCoverage = true;
     }
     if (kind === 8) state.watchSourceSeen = true;
 
-    const groups = Array.isArray(j)
+    let groups = Array.isArray(j)
       ? [['', j]]
       : Object.entries(j).filter(([key, v]) => Array.isArray(v) && !/messages|participants|attachments/.test(key));
+    if (!groups.length && j && typeof j === 'object') {
+      groups = Object.entries(j).flatMap(([key, v]) =>
+        (v && typeof v === 'object' && !Array.isArray(v))
+          ? Object.entries(v).filter(([k2, v2]) => Array.isArray(v2) && !/messages|participants|attachments/.test(k2)).map(([k2, v2]) => [`${key}.${k2}`, v2])
+          : []
+      );
+    }
     if (!groups.length) {
       if (j && typeof j === 'object' && !Array.isArray(j) && Object.keys(j).length === 0) {
         state.publicStats.skip++;
@@ -548,12 +588,14 @@ async function agReadZip(state, file, opts = {}) {
   let size = u32(v, p + 12);
   let at = u32(v, p + 16);
   if (size === 0xffffffff || at === 0xffffffff || u16(v, p + 10) === 0xffff) {
-    const loc = await view(off + p - 20, 20);
-    if (u32(loc, 0) === 0x07064b50) {
-      const z = await view(u64(loc, 8), 56);
-      if (u32(z, 0) !== 0x06064b50) throw new Error('Invalid ZIP64');
-      size = u64(z, 40);
-      at = u64(z, 48);
+    if (off + p >= 20) {
+      const loc = await view(off + p - 20, 20);
+      if (u32(loc, 0) === 0x07064b50) {
+        const z = await view(u64(loc, 8), 56);
+        if (u32(z, 0) !== 0x06064b50) throw new Error('Invalid ZIP64');
+        size = u64(z, 40);
+        at = u64(z, 48);
+      }
     }
   }
   if (!Number.isSafeInteger(size) || !Number.isSafeInteger(at) || size > AG_MAX_CD_BYTES || at + size > file.size) {
@@ -666,7 +708,7 @@ self.onmessage = async (event) => {
         chatNames: [...state.chatNames],
         accountConflict: state.accountConflict,
         accountVerified: state.accountIds.size === 1,
-        detectedOwnerHandle: !state.accountConflict && state.ownerHandles.size === 1 ? [...state.ownerHandles][0] : '',
+        detectedOwnerHandle: !state.accountConflict ? (state.primaryOwnerHandle || (state.ownerHandles.size === 1 ? [...state.ownerHandles][0] : [...state.ownerHandles][0] || '')) : '',
         hasVerifiedWatchCoverage: state.hasVerifiedWatchCoverage,
         watchSourceSeen: state.watchSourceSeen
       }
