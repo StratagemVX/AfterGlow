@@ -1306,6 +1306,7 @@ function build(replay = true) {
     clock.startCounter();
     startHeadlineCounter(rs.numericTarget);
   }
+  if (replay) play(0);
 }
 
 let counterRaf = null;

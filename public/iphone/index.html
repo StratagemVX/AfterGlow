@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-3ftab/gGD+7ONRequxfVkn4Bi8IvrPHIaioZYkO0sfU='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-AIXdQ0rl0Rv5+hwGZA3qxrcsVkFZOfTwfUY8DfH3Ueo='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -512,7 +512,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = 'd8cbe1454aaa43e17a37bcdac6b5cfbc0b7db0858f3d34201bff8c26f47a6533';
+const BUILD_ID = '80b835f8815c0b40e2d4e0a8e4152e6d791012f497dd45e63c4a3df093d4338a';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -2422,6 +2422,7 @@ function build(replay = true) {
     clock.startCounter();
     startHeadlineCounter(rs.numericTarget);
   }
+  if (replay) play(0);
 }
 
 let counterRaf = null;

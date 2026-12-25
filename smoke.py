@@ -23,16 +23,14 @@ def run_app_flow(page, is_file=False):
     page.locator('[data-action="demo()"]').first.click()
     assert 'DEMO' in page.inner_text('#audit')
     page.click('#unwrap')
-    page.wait_for_selector('#headline')
-    assert 'DEMO' in page.inner_text('#headline')
-    assert page.locator('.poster').count() == 12
-    # Story navigation
-    page.locator('.poster').first.click()
     page.wait_for_selector('#viewer:not([hidden])')
     for _ in range(11):
         page.keyboard.press('ArrowRight')
     assert page.inner_text('#pos') == '12 / 12'
     page.keyboard.press('Escape')
+    page.wait_for_selector('#headline')
+    assert 'DEMO' in page.inner_text('#headline')
+    assert page.locator('.poster').count() == 12
     # ZIP download of 12 PNGs
     with page.expect_download() as dl:
         page.click('#bulk')
