@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-AIXdQ0rl0Rv5+hwGZA3qxrcsVkFZOfTwfUY8DfH3Ueo='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-GMyoDzdOGUBzynIhhTGS0rbrjuYGdkjIf9lmPeSeYHw='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -65,7 +65,7 @@ summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
 .stage{text-align:center;min-width:0;padding:16px 0;position:relative}
 #heroAurora{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:1}
 :root[data-theme="light"] #heroAurora{opacity:.24}
-#viewerAurora{position:absolute;inset:0;width:100%;height:100%;z-index:0;pointer-events:none;opacity:.95}
+#viewerAurora{position:fixed!important;inset:0!important;width:100vw!important;height:100vh!important;border-radius:0!important;z-index:0;pointer-events:none;opacity:.92}
 .viewerShell{position:relative;z-index:1;display:grid;justify-items:center;align-content:center;gap:12px;width:100%;max-width:1100px;margin:auto}
 .viewerTop{display:flex;align-items:center;justify-content:space-between;width:min(92vw,420px);gap:10px}
 .viewerMid{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;width:100%;max-width:740px;justify-items:center}
@@ -165,13 +165,13 @@ input[type=checkbox]{width:18px;height:18px}
 .muted{color:var(--muted);font-size:14px}
 .line{display:grid;gap:3px;border-bottom:1px solid #e4ddd5;padding:10px 0}
 #notice{color:#9d240b;font-weight:700;margin-top:10px}
-#viewer{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 25%,#2d243b 0%,#0f0e14 70%);color:#fff;display:grid;justify-items:center;align-content:center;gap:10px;padding:12px;overflow:auto}
+#viewer{position:fixed;inset:0;z-index:20;background:#09070c;color:#fff;display:grid;justify-items:center;align-content:center;gap:10px;padding:12px;overflow:auto}
 #viewer[hidden],[hidden]{display:none!important}
 .segBars{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;width:min(92vw,420px);padding:2px 0}
 .segTrack{height:4px;border-radius:4px;background:#ffffff30;overflow:hidden}
 .segFill{height:100%;width:0%;background:#fff;border-radius:4px}
-#viewer canvas{width:min(92vw,calc((100dvh - 220px)*.5625));touch-action:none;cursor:pointer;border-radius:22px;box-shadow:0 24px 64px #00000090;transition:transform .16s var(--ease)}
-#viewer canvas.holding{transform:scale(.982)}
+#screenCard{width:min(92vw,calc((100dvh - 220px)*.5625))!important;height:auto!important;touch-action:none;cursor:pointer;border-radius:22px;box-shadow:0 24px 64px #00000090;transition:transform .16s var(--ease)}
+#screenCard.holding{transform:scale(.982)}
 #viewer button{border-color:#ffffff3d;background:#ffffff14;padding:8px 14px;color:#fff;backdrop-filter:blur(8px)}
 #viewer button:hover{background:#ffffff2b}
 #viewer nav{margin:0;justify-content:center;gap:8px}
@@ -512,7 +512,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '80b835f8815c0b40e2d4e0a8e4152e6d791012f497dd45e63c4a3df093d4338a';
+const BUILD_ID = 'b2bb53def0de178a4745ac8a2fcd0eb958b19a076e7306cdf5d569cee4b838af';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -2801,8 +2801,6 @@ function showCard(i) {
   $('shareStatus').textContent = 'Preparing preview…';
   document.querySelector('[data-action="move(-1)"]').disabled = i === 0;
   const cv = $('screenCard');
-  const p = PALETTES[i] || PALETTES[0];
-  $('viewer').style.background = `radial-gradient(ellipse at 50% 28%, ${p.bg1}55 0%, #09080d 76%)`;
   if (typeof updateViewerAurora === 'function') updateViewerAurora();
   drawCard(cv, i);
   // Live on-card number count-up animation inside viewer (PNG exports always use settled final value)
