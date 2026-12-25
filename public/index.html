@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-QoeIHKjkUBKOcnINRVSuVjuLuVqrG5/R26uaycngtSc='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-lY0XYLSkcpbZqlt6xofPGIRXo/IzPTIbjb7ev65cchg='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -10,67 +10,81 @@
 <title>AfterGlow — Total Reels Watched</title>
 <link rel=manifest href="./manifest.webmanifest"><link rel=icon href="./app.png">
 <style>
-:root{--bg:#faf6eb;--surface:#fffdf7;--ink:#251d1b;--muted:#58504d;--accent:#be3416;--accent-hover:#93230b;--line:#37271e29;--lime:#d4fa77;--lavender:#c1a5fd;--radius:20px;--space:4px}
+:root{--bg:#faf6eb;--surface:#fffdf7;--ink:#251d1b;--muted:#58504d;--accent:#be3416;--accent-hover:#93230b;--line:#37271e24;--lime:#d4fa77;--lavender:#c1a5fd;--radius:22px;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
-body{margin:auto;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif;max-width:1280px;padding:0 5vw 6vh;overflow-wrap:anywhere}
+body{margin:auto;background:radial-gradient(ellipse 80% 45% at 78% 14%,#ffd4b055,transparent 65%),radial-gradient(ellipse 65% 40% at 15% 4%,#d9cbff48,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif;max-width:1280px;padding:0 5vw 6vh;overflow-wrap:anywhere}
 header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);margin-bottom:24px}
 .logo{font-size:24px;font-weight:900;letter-spacing:-1.2px}.logo:before{content:'✳︎ ';color:var(--accent)}
-.author{font-size:15px;font-weight:700;justify-self:end;white-space:nowrap}
+.author{font-size:15px;font-weight:700;justify-self:end;white-space:nowrap;padding:6px 12px;border-radius:30px;background:#fffdf7b8;border:1px solid var(--line)}
 #actions{justify-self:end;display:flex;gap:8px;flex-wrap:wrap}
 small,.tag{font:700 12px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}.tag{color:var(--muted)}
 h1,h2,h3,p{margin:0 0 16px}
-h1{font-size:clamp(40px,6.8vw,88px);line-height:.96;letter-spacing:-.06em}
+h1{font-size:clamp(42px,6.8vw,90px);line-height:.95;letter-spacing:-.06em}
 h2{font-size:clamp(28px,4vw,48px);line-height:1.04;letter-spacing:-.04em}
 h3{font-size:20px;letter-spacing:-.02em}
 p{color:var(--muted);max-width:56ch}
 button,select,input,a{font:inherit;accent-color:var(--accent)}
-button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;cursor:pointer;color:inherit;text-decoration:none;border:1px solid #211e2938;background:transparent;font-size:14px;font-weight:700;padding:10px 16px;border-radius:40px}
-button:hover,a.btn:hover{background:#e7e2d8}
-.go{background:var(--accent);color:#fff;border:none;padding:14px 22px}.go:hover{background:var(--accent-hover);color:#fff}
-button:disabled{opacity:.45;cursor:default}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;cursor:pointer;color:inherit;text-decoration:none;border:1px solid #211e2930;background:#fffdf7aa;font-size:14px;font-weight:700;padding:10px 18px;border-radius:40px;transition:transform .18s var(--ease),background .18s ease,box-shadow .18s ease}
+button:hover,a.btn:hover{background:#efe8dc;transform:translateY(-1px);box-shadow:0 6px 16px #251d1b12}
+button:active,a.btn:active{transform:translateY(0) scale(.98)}
+.go{background:#211e29;color:#fff;border:none;padding:14px 24px;box-shadow:0 10px 24px #211e292b}.go:hover{background:var(--accent);color:#fff;box-shadow:0 12px 26px #be341638}
+button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
 button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #6b4ce6;outline-offset:3px}
 nav{justify-content:flex-start;margin:14px 0}
-section,details{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:16px 0}
+section,details{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;box-shadow:0 4px 18px #251d1b0a}
 summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
-.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center;padding:24px 0 28px}
-.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
-.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);font:700 11px/1.4 monospace;text-transform:uppercase;color:var(--muted)}
+.hero{display:grid;grid-template-columns:1.2fr 1fr;gap:32px;align-items:center;padding:28px 0 36px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:18px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:5px 11px;border-radius:20px;border:1px solid var(--line);background:#fffdf7;font:700 11px/1.4 monospace;text-transform:uppercase;color:var(--muted)}
 .pill.ok{background:#e3f6e9;color:#1e5638;border-color:#1e563833}
+.pill.ok:before{content:'';width:7px;height:7px;border-radius:50%;background:#1f7a49}
 .pill.warn{background:#fff0df;color:#7a3e00;border-color:#7a3e0033}
-.stage{text-align:center;min-width:0;padding:12px 0}
-#deck{position:relative;width:62%;max-width:270px;aspect-ratio:.64;margin:0 auto 20px;perspective:900px;touch-action:pan-y}
-.sample{position:absolute;inset:0;border-radius:20px;padding:20px 18px;overflow:hidden;text-align:left;box-shadow:0 12px 26px #30150d2e;font:700 18px/1.1 Arial;letter-spacing:-.03em;transition:transform .42s ease,opacity .3s;z-index:2;display:flex;flex-direction:column;justify-content:space-between}
-.sample strong{display:block;font-size:clamp(26px,3.2vw,38px);line-height:1;letter-spacing:-.04em;margin-top:12px}
-.sample.cover{background:#211d30;color:#fff8ea}
-.sample.pink{background:#f8c4df;color:#251d1b}
-.sample.orange{background:#ff6b42;color:#251d1b}
-.sample.left{transform:translate(-34%,4%) rotate(-12deg) scale(.86);z-index:1}
-.sample.right{transform:translate(34%,4%) rotate(12deg) scale(.86);z-index:1}
+.stage{text-align:center;min-width:0;padding:16px 0;position:relative}
+#deck{position:relative;width:62%;max-width:290px;aspect-ratio:.62;margin:0 auto 26px;perspective:1100px;touch-action:pan-y;cursor:grab}
+#deck:active{cursor:grabbing}
+.sample{position:absolute;inset:0;border-radius:26px;padding:22px 20px;overflow:hidden;text-align:left;box-shadow:0 22px 46px #23150f36,inset 0 0 0 1px #ffffff40;font:700 18px/1.1 Arial;letter-spacing:-.03em;transition:transform .6s var(--ease),opacity .45s var(--ease),box-shadow .4s ease;z-index:2;display:flex;flex-direction:column;justify-content:space-between;will-change:transform}
+.sample:before{content:'';position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 80% 78%,#ffffff28,transparent 48%)}
+.sample svg{width:100%;height:auto;display:block;margin:8px 0;pointer-events:none}
+.sample strong{display:block;font-size:clamp(28px,3.2vw,38px);line-height:.98;letter-spacing:-.05em;margin-top:10px;position:relative;z-index:1}
+.sample small{position:relative;z-index:1;opacity:.85}
+.sample.cover{background:linear-gradient(155deg,#2a2146 0%,#14111f 58%,#3b1f39 100%);color:#fff6e5}
+.sample.pink{background:linear-gradient(160deg,#ffcae6 0%,#f6a6cf 58%,#df88b7 100%);color:#251a24}
+.sample.orange{background:linear-gradient(155deg,#ff8754 0%,#ff5930 58%,#d93916 100%);color:#fff8ee}
+.sample.left{transform:translate(-38%,6%) rotate(-13deg) scale(.86);z-index:1;opacity:.9;filter:saturate(.92)}
+.sample.right{transform:translate(38%,5%) rotate(13deg) scale(.86);z-index:1;opacity:.9;filter:saturate(.92)}
 .pager{display:flex;align-items:center;gap:12px;justify-content:center}
-.drop{border:2px dashed #8a7f7a;padding:24px;text-align:center;border-radius:16px;margin:12px 0}
-.drop.over{background:var(--lime)}
-input:not([type=checkbox]),select{max-width:100%;padding:10px;border:1px solid #bbb3ae;border-radius:12px;background:#fff}
+.pager button{width:44px;padding:0;font-size:18px}
+.drop{border:2px dashed #928781;padding:28px;text-align:center;border-radius:18px;margin:12px 0;transition:background .2s ease,border-color .2s ease,transform .2s var(--ease)}
+.drop.over{background:var(--lime);border-color:#251d1b;transform:scale(1.01)}
+input:not([type=checkbox]),select{max-width:100%;padding:10px 12px;border:1px solid #bbb3ae;border-radius:12px;background:#fff}
 label{display:inline-flex;align-items:center;gap:8px;margin:6px 12px 6px 0;font-size:14px}
 input[type=checkbox]{width:18px;height:18px}
-.stat{background:var(--lime);border-color:#251d1b26}
-.reelHero{font-size:clamp(44px,9vw,92px);font-weight:900;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:8px 0}
-.demoBadge{display:inline-block;background:#251d1b;color:#fff;padding:3px 9px;border-radius:6px;font:700 11px monospace;letter-spacing:.06em;margin-bottom:8px}
-.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
-.item{min-width:0}
-.poster,canvas{display:block;width:100%;padding:0;border:none;border-radius:16px}
+.stat{background:linear-gradient(135deg,#e1ff8f 0%,#c8f865 100%);border:1px solid #251d1b22;box-shadow:0 14px 34px #251d1b12}
+.reelHero{font-size:clamp(48px,9.4vw,98px);font-weight:900;line-height:.96;letter-spacing:-.055em;font-variant-numeric:tabular-nums;margin:10px 0 8px}
+.demoBadge{display:inline-block;background:#211e29;color:#fff;padding:4px 10px;border-radius:8px;font:700 11px monospace;letter-spacing:.08em;margin-bottom:10px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,240px),1fr));gap:20px}
+.item{min-width:0;transition:transform .28s var(--ease)}
+.item:hover{transform:translateY(-5px)}
+.poster{padding:0;border:none;border-radius:20px;background:none;overflow:hidden;box-shadow:0 12px 28px #251d1b22;width:100%;display:block}
+.poster:hover{transform:none;box-shadow:0 18px 36px #251d1b30}
+.poster canvas,canvas{display:block;width:100%;padding:0;border:none;border-radius:18px}
 .muted{color:var(--muted);font-size:14px}
-.line{display:grid;gap:3px;border-bottom:1px solid #e4ddd5;padding:9px 0}
+.line{display:grid;gap:3px;border-bottom:1px solid #e4ddd5;padding:10px 0}
 #notice{color:#9d240b;font-weight:700;margin-top:10px}
-#viewer{position:fixed;inset:0;z-index:20;background:#131218fa;color:#fff;display:grid;justify-items:center;align-content:center;gap:8px;padding:10px;overflow:auto}
+#viewer{position:fixed;inset:0;z-index:20;background:radial-gradient(ellipse at 50% 25%,#2d243b 0%,#0f0e14 70%);color:#fff;display:grid;justify-items:center;align-content:center;gap:10px;padding:12px;overflow:auto}
 #viewer[hidden],[hidden]{display:none!important}
-#viewer canvas{width:min(94vw,calc((100dvh - 205px)*.5625));touch-action:none;cursor:pointer}
-#viewer button{border-color:#ffffff52;padding:8px 12px;color:#fff}
-#viewer nav{margin:0;justify-content:center;gap:6px}
-progress{accent-color:#c5f473;width:min(88vw,380px);height:6px}
-dialog{border:none;border-radius:20px;width:min(92vw,720px);max-height:84dvh;background:var(--surface);color:inherit;padding:20px;overflow:auto}
-dialog::backdrop{background:#16121acf}
-.tabs button[aria-pressed=true]{background:var(--lavender)}
+.segBars{display:grid;grid-template-columns:repeat(12,1fr);gap:5px;width:min(92vw,420px);padding:2px 0}
+.segTrack{height:4px;border-radius:4px;background:#ffffff30;overflow:hidden}
+.segFill{height:100%;width:0%;background:#fff;border-radius:4px}
+#viewer canvas{width:min(92vw,calc((100dvh - 220px)*.5625));touch-action:none;cursor:pointer;border-radius:22px;box-shadow:0 24px 64px #00000090;transition:transform .16s var(--ease)}
+#viewer canvas.holding{transform:scale(.982)}
+#viewer button{border-color:#ffffff3d;background:#ffffff14;padding:8px 14px;color:#fff;backdrop-filter:blur(8px)}
+#viewer button:hover{background:#ffffff2b}
+#viewer nav{margin:0;justify-content:center;gap:8px}
+dialog{border:none;border-radius:22px;width:min(92vw,720px);max-height:84dvh;background:var(--surface);color:inherit;padding:22px;overflow:auto;box-shadow:0 24px 64px #16121a45}
+dialog::backdrop{background:#16121ac0;backdrop-filter:blur(4px)}
+.tabs button[aria-pressed=true]{background:var(--lavender);border-color:#46396c44}
 .steps div{padding:12px 14px;margin:8px 0;background:#f4f1e9;border-radius:12px}.steps b{background:#ddfa8c;padding:2px 5px;border-radius:4px}
 .steps div.current{border:2px solid #46396c;background:#eee7ff}
 #walk{margin:auto;max-width:380px;text-align:center}
@@ -80,11 +94,25 @@ dialog::backdrop{background:#16121acf}
 #concealed{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);display:grid;place-content:center;text-align:center;padding:24px}
 #printNote{display:none}
 .exportBar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
-footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+footer{margin-top:36px;padding-top:18px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
 footer nav{margin:0;gap:12px}
 footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
-@media(max-width:760px){.hero{grid-template-columns:1fr}.hero nav button{padding:12px 16px}#deck{max-width:210px}header{grid-template-columns:auto auto}.author{grid-row:1;grid-column:2}#actions{grid-row:2;grid-column:1/-1;justify-self:start}}
-@media(prefers-reduced-motion:reduce){.sample{transition:none}}
+@keyframes cardRise{from{opacity:0;transform:translateY(16px) scale(.98)}to{opacity:1;transform:none}}
+@keyframes heroIn{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@keyframes gentleFloat{0%,100%{transform:translateY(0)}50%{transform:translateY(-6px)}}
+@media(prefers-reduced-motion:no-preference){
+  .hero > div:first-child{animation:heroIn .55s var(--ease) both}
+  .stage{animation:heroIn .65s var(--ease) .08s both}
+  #gallery .item{animation:cardRise .45s var(--ease) both}
+  #gallery .item:nth-child(2){animation-delay:.04s}
+  #gallery .item:nth-child(3){animation-delay:.08s}
+  #gallery .item:nth-child(4){animation-delay:.12s}
+  #gallery .item:nth-child(5){animation-delay:.16s}
+  #gallery .item:nth-child(6){animation-delay:.2s}
+  main:not(#home){animation:heroIn .35s var(--ease) both}
+}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero nav button{padding:12px 16px}#deck{max-width:225px}header{grid-template-columns:auto auto}.author{grid-row:1;grid-column:2}#actions{grid-row:2;grid-column:1/-1;justify-self:start}}
+@media(prefers-reduced-motion:reduce){.sample,.item,button,a.btn,#viewer canvas{transition:none;animation:none!important}}
 @media print{header,main,footer,#viewer,dialog,#concealed{display:none!important}#printNote{display:block!important;padding:40px;font:16px Arial,sans-serif}}
 </style>
 <div id=printNote>AfterGlow keeps personal Instagram recap data out of print output. Use explicit Save PNG inside the app to export reviewed cards.</div>
@@ -124,9 +152,21 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     </div>
     <div class=stage>
       <div id=deck aria-label="Sample card preview">
-        <div class="sample cover"><small>DEMO · 01</small><strong>Total Reels Watched</strong><small>Recorded views only</small></div>
-        <div class="sample pink"><small>DEMO · 06</small><strong>Night Owl</strong><small>Deterministic rule</small></div>
-        <div class="sample orange"><small>DEMO · 08</small><strong>Reels Report</strong><small>Confirmed vs video</small></div>
+        <div class="sample cover">
+          <div><small>DEMO · 01</small><strong>Total Reels<br>Watched</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="90" cy="64" r="52" fill="none" stroke="#ffac77" stroke-opacity=".35" stroke-width="2"/><circle cx="90" cy="64" r="36" fill="none" stroke="#ffd88d" stroke-opacity=".6" stroke-width="2.5"/><circle cx="90" cy="64" r="22" fill="#ff6a3d"/><path d="M84 53l18 11-18 11z" fill="#fff8ea"/></svg>
+          <small>Recorded views only</small>
+        </div>
+        <div class="sample pink">
+          <div><small>DEMO · 06</small><strong>The Night<br>Owl</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><circle cx="102" cy="60" r="40" fill="#251a24"/><circle cx="118" cy="48" r="34" fill="#f39ec9"/><circle cx="48" cy="36" r="4" fill="#251a24"/><circle cx="66" cy="76" r="2.8" fill="#251a24"/><circle cx="144" cy="88" r="3.2" fill="#251a24"/></svg>
+          <small>Deterministic rule</small>
+        </div>
+        <div class="sample orange">
+          <div><small>DEMO · 08</small><strong>Reels<br>Report</strong></div>
+          <svg viewBox="0 0 180 120" aria-hidden="true"><rect x="24" y="72" width="22" height="36" rx="6" fill="#fff8ee" fill-opacity=".55"/><rect x="56" y="48" width="22" height="60" rx="6" fill="#fff8ee" fill-opacity=".75"/><rect x="88" y="24" width="22" height="84" rx="6" fill="#fff8ee"/><rect x="120" y="54" width="22" height="54" rx="6" fill="#fff8ee" fill-opacity=".7"/><rect x="152" y="66" width="10" height="42" rx="5" fill="#fff8ee" fill-opacity=".4"/></svg>
+          <small>Confirmed vs video</small>
+        </div>
       </div>
       <div class=pager>
         <button id=prev aria-label="Previous sample">←</button>
@@ -228,7 +268,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 </dialog>
 <dialog id=explore aria-label="Recap details"><div class=row><h3>Explore your recap</h3><button id=done>Close</button></div><nav id=tabs class=tabs></nav><div id=insights></div></dialog>
 <div id=viewer aria-modal=true hidden role=dialog aria-label="Story">
-  <progress id=bar max=12 value=1></progress>
+  <div id=segBars class=segBars aria-hidden=true></div>
   <nav>
     <button data-action="move(-1)">←</button>
     <span id=pos aria-live=polite></span>
@@ -257,7 +297,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '817716c4358bbc061fb2d6c168dca2f0ff5d5b8e6f5712274c45045cd6fdf5e3';
+const BUILD_ID = '428b00785d780008985b68e79eec47f3a57e5cbd1d2611f59174c8f0629c9383';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -1997,74 +2037,221 @@ function startHeadlineCounter(target) {
   counterRaf = requestAnimationFrame(stepFrame);
 }
 
-// 1080×1920 Canvas Renderer — strictly reads immutable publicModel!
-const COLORS = ['#c1a5fd', '#ff7046', '#d4fa77', '#22212a', '#ffd585', '#bba0ff', '#23212a', '#ff7752', '#ffd8eb', '#c1a5fd', '#d4fa77', '#fff7df'];
+// 1080×1920 Canvas Renderer — Spotify-Wrapped-inspired original editorial art direction
+const PALETTES = [
+  { bg1: '#2d2152', bg2: '#130f21', ink: '#fff6e5', sub: '#e2d8f8', accent: '#ff7849', bar: '#ffd875' },
+  { bg1: '#ff6d45', bg2: '#cf3417', ink: '#fff8ef', sub: '#ffe3d5', accent: '#ffd978', bar: '#fff8ef' },
+  { bg1: '#dbff80', bg2: '#a8e346', ink: '#1f1c24', sub: '#3d4034', accent: '#ff5930', bar: '#1f1c24' },
+  { bg1: '#1d2d50', bg2: '#0f162b', ink: '#fff8ee', sub: '#c5d4f5', accent: '#ff8a5b', bar: '#9ec5ff' },
+  { bg1: '#ffe082', bg2: '#ffbc42', ink: '#241c19', sub: '#4d3b2c', accent: '#c93418', bar: '#241c19' },
+  { bg1: '#f9bedc', bg2: '#d988ba', ink: '#231724', sub: '#4c324a', accent: '#fff4fa', bar: '#231724' },
+  { bg1: '#211c33', bg2: '#100d1c', ink: '#fff8eb', sub: '#ccc3e3', accent: '#c4a6ff', bar: '#d4fa77' },
+  { bg1: '#ff8052', bg2: '#e23e1a', ink: '#fff8f0', sub: '#ffe2d6', accent: '#ffe494', bar: '#fff8f0' },
+  { bg1: '#ffd4e7', bg2: '#f3a4c9', ink: '#241922', sub: '#523447', accent: '#241922', bar: '#241922' },
+  { bg1: '#c6adff', bg2: '#8a69e8', ink: '#171229', sub: '#2f264f', accent: '#fff3c4', bar: '#171229' },
+  { bg1: '#d8fb84', bg2: '#9fe051', ink: '#1f1c24', sub: '#37422d', accent: '#be3416', bar: '#1f1c24' },
+  { bg1: '#fcf7ec', bg2: '#efe7d6', ink: '#221c1a', sub: '#59504a', accent: '#c23618', bar: '#221c1a' }
+];
 function drawCard(canvas, i) {
   if (!publicModel) return;
   const g = canvas.getContext('2d');
   const c = publicModel.cards[i];
-  const dark = i === 3 || i === 6;
-  const ink = dark ? '#fff8e8' : '#211f29';
-  const accent = dark ? '#cbadff' : (i === 7 || i === 1 ? '#ffe4a4' : '#ff5930');
-  const bg = COLORS[i];
+  const p = PALETTES[i] || PALETTES[0];
   g.save();
   g.scale(canvas.width / 1080, canvas.width / 1080);
-  g.fillStyle = bg;
+
+  // Layered gradient backdrop
+  const grad = g.createLinearGradient(0, 0, 1080, 1920);
+  grad.addColorStop(0, p.bg1);
+  grad.addColorStop(1, p.bg2);
+  g.fillStyle = grad;
   g.fillRect(0, 0, 1080, 1920);
+
+  // Ambient soft radial glow
+  const glow = g.createRadialGradient(840, 420, 40, 840, 420, 680);
+  glow.addColorStop(0, 'rgba(255,255,255,0.16)');
+  glow.addColorStop(1, 'rgba(255,255,255,0)');
+  g.fillStyle = glow;
+  g.fillRect(0, 0, 1080, 1920);
+
   const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
-  const txt = (str, x, y, size, max = 936, col = ink, bold = true) => {
-    g.fillStyle = col; g.font = (bold ? 'bold ' : '') + size + 'px Arial'; g.fillText(String(str), x, y, max);
+  const rrect = (x, y, w, h, r, col) => {
+    g.fillStyle = col;
+    g.beginPath();
+    if (g.roundRect) g.roundRect(x, y, w, h, r);
+    else g.rect(x, y, w, h);
+    g.fill();
   };
-  txt('✳︎ afterglow', 70, 115, 50);
-  txt((publicModel.isDemo ? 'DEMO · ' : '') + agPad(i + 1) + ' / 12', 660, 112, 36, 350);
-  rect(70, 159, 940, 4, ink);
-  txt(c.title.toUpperCase(), 70, 240, 36, 560);
-  txt(publicModel.periodLabel, 660, 240, 32, 350);
-  txt(c.big, 64, 580, String(c.big).length > 10 ? 118 : 196, 952);
-  txt(c.sub, 70, 680, 62, 936);
-  if (c.qualifier) txt(c.qualifier, 70, 748, 34, 936, ink, true);
-  let yStart = c.qualifier ? 840 : 810;
-  c.lines.forEach((line, j) => {
-    const y = yStart + j * (c.chart ? 76 : Math.min(130, 680 / Math.max(1, c.lines.length)));
-    txt(line, 74, y, c.chart ? 40 : 46, 924, ink, false);
-  });
+  const txt = (str, x, y, size, max = 936, col = p.ink, bold = true, font = 'Arial') => {
+    g.fillStyle = col;
+    g.font = (bold ? '900 ' : '500 ') + size + 'px ' + font;
+    g.fillText(String(str), x, y, max);
+  };
+  const burst = (cx, cy, r, col, rays = 24) => {
+    g.save();
+    g.translate(cx, cy);
+    for (let j = 0; j < rays; j++) {
+      g.rotate((Math.PI * 2) / rays);
+      rect(-r * 0.065, 0, r * 0.13, r, col);
+    }
+    g.restore();
+  };
+
+  // Decorative background artwork per card type
+  if (i === 0 || i === 7) {
+    g.strokeStyle = p.accent;
+    g.globalAlpha = 0.28;
+    for (let r = 180; r <= 540; r += 90) {
+      g.lineWidth = r === 270 ? 6 : 3;
+      g.beginPath(); g.arc(540, 1340, r, 0, Math.PI * 2); g.stroke();
+    }
+    g.globalAlpha = 0.9;
+    burst(540, 1340, 210, p.accent, 20);
+    g.beginPath(); g.arc(540, 1340, 118, 0, Math.PI * 2); g.fillStyle = p.ink; g.fill();
+    g.fillStyle = p.bg1;
+    g.beginPath(); g.moveTo(508, 1288); g.lineTo(596, 1340); g.lineTo(508, 1392); g.closePath(); g.fill();
+    g.globalAlpha = 1;
+  } else if (i === 5) {
+    g.globalAlpha = 0.22;
+    burst(540, 1360, 320, p.accent, 28);
+    g.globalAlpha = 1;
+    g.beginPath(); g.arc(540, 1360, 145, 0, Math.PI * 2); g.fillStyle = p.ink; g.fill();
+    txt('★', 494, 1412, 135, 160, p.bg1, true);
+  } else if (i === 3) {
+    g.strokeStyle = p.accent;
+    g.globalAlpha = 0.2;
+    g.lineWidth = 4;
+    for (let r = 200; r <= 440; r += 120) {
+      g.setLineDash([16, 14]);
+      g.beginPath(); g.arc(820, 420, r, 0, Math.PI * 2); g.stroke();
+    }
+    g.setLineDash([]);
+    g.globalAlpha = 1;
+  }
+
+  // Top chrome bar
+  txt('✳︎ afterglow', 70, 112, 46, 460, p.ink, true);
+  rrect(760, 68, 250, 58, 29, 'rgba(255,255,255,0.16)');
+  txt((publicModel.isDemo ? 'DEMO · ' : '') + agPad(i + 1) + ' / 12', 786, 108, 30, 200, p.ink, true, 'monospace');
+  g.globalAlpha = 0.3;
+  rect(70, 152, 940, 3, p.ink);
+  g.globalAlpha = 1;
+
+  txt(c.title.toUpperCase(), 70, 228, 32, 560, p.sub, true, 'monospace');
+  txt(publicModel.periodLabel, 680, 228, 30, 330, p.sub, true, 'monospace');
+
+  // Hero stat number
+  const bigStr = String(c.big);
+  const bigSize = bigStr.length > 12 ? 96 : bigStr.length > 8 ? 132 : 204;
+  txt(bigStr, 62, 520, bigSize, 956, p.ink, true);
+  txt(c.sub, 70, 610, 58, 936, p.sub, true);
+
+  // Qualifier pill when present
+  let yStart = 720;
+  if (c.qualifier) {
+    rrect(70, 650, 940, 68, 34, 'rgba(0,0,0,0.18)');
+    txt(c.qualifier, 102, 695, 31, 876, p.ink, true);
+    yStart = 786;
+  }
+
+  // Body lines inside clean translucent panel on list cards
+  if (c.lines.length) {
+    const gap = c.chart ? 70 : (c.lines.length > 7 ? 74 : 98);
+    c.lines.forEach((line, j) => {
+      const y = yStart + j * gap;
+      if (i === 11) {
+        rrect(70, y - 42, 940, 64, 14, 'rgba(0,0,0,0.05)');
+      }
+      txt(line, 82, y, c.chart ? 37 : (c.lines.length > 7 ? 38 : 42), 916, p.ink, false);
+    });
+  }
+
+  // Charts (rounded bars + glowing dual-ring clock)
   if (c.chart?.monthly) {
     const rows = c.chart.monthly.slice().sort((a, b) => a[0].localeCompare(b[0]));
     if (rows.length) {
       const max = Math.max(...rows.map(r => r[1]), 1);
-      const bw = 920 / rows.length;
+      const bw = 900 / rows.length;
       rows.forEach(([d, n], j) => {
-        const h = (180 * n) / max;
-        rect(76 + j * bw, 1500 - h, Math.max(2, bw * 0.8), h, ink);
+        const h = Math.max(12, (200 * n) / max);
+        rrect(90 + j * bw, 1430 - h, Math.max(6, bw * 0.72), h, 8, p.bar);
       });
+    }
+    if (c.chart.daily?.length) {
+      const dMap = new Map(c.chart.daily);
+      const last = agDayNum(c.chart.daily[c.chart.daily.length - 1][0]);
+      const max = Math.max(1, ...dMap.values());
+      txt('DAILY ACTIVITY GRID', 76, 1488, 24, 500, p.sub, true, 'monospace');
+      for (let n = 0; n < 364; n++) {
+        const key = new Date((last - 363 + n) * 86400000).toISOString().slice(0, 10);
+        const v = dMap.get(key) || 0;
+        g.globalAlpha = v ? (0.28 + 0.72 * (v / max)) : 0.1;
+        rrect(76 + Math.floor(n / 7) * 17.8, 1510 + (n % 7) * 18, 13, 13, 3, p.ink);
+      }
+      g.globalAlpha = 1;
     }
   } else if (c.chart?.wm) {
     const rows = c.chart.wm;
     if (rows.length) {
       const max = Math.max(...rows.map(r => r[1]), 1);
-      const bw = 920 / rows.length;
+      const bw = 900 / rows.length;
       rows.forEach(([d, n], j) => {
-        const h = (180 * n) / max;
-        rect(76 + j * bw, 1540 - h, Math.max(2, bw * 0.8), h, ink);
+        const h = Math.max(14, (220 * n) / max);
+        rrect(90 + j * bw, 1590 - h, Math.max(8, bw * 0.7), h, 10, p.bar);
       });
     }
   } else if (c.chart?.hrs) {
     const map = new Map(c.chart.hrs);
     const max = Math.max(...map.values(), 1);
+    g.strokeStyle = 'rgba(255,255,255,0.16)';
+    g.lineWidth = 3;
+    g.beginPath(); g.arc(540, 1340, 150, 0, Math.PI * 2); g.stroke();
+    g.beginPath(); g.arc(540, 1340, 245, 0, Math.PI * 2); g.stroke();
     for (let j = 0; j < 24; j++) {
       const ang = (j * Math.PI) / 6;
-      const r = j < 12 ? 150 : 240;
+      const r = j < 12 ? 150 : 245;
       const x = 540 + Math.sin(ang) * r;
-      const y = 1360 - Math.cos(ang) * r;
+      const y = 1340 - Math.cos(ang) * r;
+      const dotR = 11 + 26 * ((map.get(j) || 0) / max);
       g.beginPath();
-      g.arc(x, y, 12 + 24 * (map.get(j) || 0) / max, 0, Math.PI * 2);
-      g.fillStyle = j < 12 ? accent : '#dcfa89';
+      g.arc(x, y, dotR, 0, Math.PI * 2);
+      g.fillStyle = j < 12 ? p.accent : p.bar;
       g.fill();
+      if (!(j % 3) && j >= 12) {
+        txt(String(j % 12 || 12), 522 + Math.sin(ang) * 316, 1352 - Math.cos(ang) * 316, 32, 80, p.ink, true);
+      }
     }
   }
-  txt(c.note, 74, 1780, 32, 932, ink, false);
-  rect(74, 1835, 932, 3, ink);
-  txt((publicModel.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY · @the.suryaputraa', 74, 1888, 28, 932);
+
+  // Decorative static barcode on Keepsake card (independent of user data)
+  if (i === 11) {
+    const pattern = [4, 2, 6, 3, 2, 5, 4, 2, 3, 7, 2, 4, 5, 2, 3, 6, 2, 4, 3, 5, 2, 6, 4, 3, 2, 5, 4, 2, 3, 6, 4, 2];
+    let bx = 180;
+    for (let k = 0; k < pattern.length && bx < 900; k++) {
+      const w = pattern[k] * 3.4;
+      if (k % 2 === 0) rect(bx, 1525, w, 108, p.ink);
+      bx += w + 6;
+    }
+    txt('THANK YOU FOR SCROLLING  ·  KEEPSAKE RECEIPT', 180, 1672, 24, 720, p.sub, true, 'monospace');
+  }
+
+  // Wrapped footnote
+  const words = String(c.note || '').split(' ');
+  let lineBuf = '', ny = 1756;
+  g.font = '500 30px Arial';
+  for (const w of words) {
+    if (g.measureText(lineBuf + w).width > 932) {
+      txt(lineBuf, 74, ny, 30, 932, p.sub, false);
+      lineBuf = ''; ny += 38;
+    }
+    lineBuf += w + ' ';
+  }
+  if (lineBuf) txt(lineBuf, 74, ny, 30, 932, p.sub, false);
+
+  g.globalAlpha = 0.28;
+  rect(74, 1838, 932, 3, p.ink);
+  g.globalAlpha = 1;
+  txt((publicModel.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY  •  @the.suryaputraa', 74, 1888, 25, 932, p.sub, true, 'monospace');
   g.restore();
   canvas.setAttribute('aria-label', [c.title, c.big, c.sub, c.qualifier || '', ...c.lines, c.note].filter(Boolean).join('. '));
 }
@@ -2124,7 +2311,26 @@ function updateBulk() {
   $('bulk').textContent = n ? `Download ${n} images · ZIP` : 'Select cards to export';
 }
 
-// Story playback driven by single monotonic clock (B4)
+// Story playback driven by single monotonic clock (B4) + 12-segment Spotify-style progress bar
+function initSegBars() {
+  const host = $('segBars');
+  if (!host || host.children.length === 12) return;
+  host.replaceChildren();
+  for (let k = 0; k < 12; k++) {
+    const track = document.createElement('div'); track.className = 'segTrack';
+    const fill = document.createElement('div'); fill.className = 'segFill';
+    track.append(fill); host.append(track);
+  }
+}
+function updateSegBars(progress) {
+  const host = $('segBars');
+  if (!host) return;
+  initSegBars();
+  Array.from(host.children).forEach((track, k) => {
+    const fill = track.firstChild;
+    fill.style.width = k < index ? '100%' : k === index ? `${Math.min(100, Math.max(0, progress * 100)).toFixed(1)}%` : '0%';
+  });
+}
 function stopRaf() {
   if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
 }
@@ -2134,7 +2340,7 @@ function startRaf() {
   const loop = () => {
     if ($('viewer').hidden || !publicModel) return;
     const { cardProgress, shouldAdvance } = clock.tick();
-    $('bar').value = index + cardProgress;
+    updateSegBars(cardProgress);
     if (shouldAdvance) {
       move(1);
       return;
@@ -2151,19 +2357,31 @@ function play(i) {
   returnTo = document.activeElement;
   $('viewer').hidden = false;
   document.body.style.overflow = 'hidden';
+  initSegBars();
   if ($('reduce').checked) clock.pause('manual');
   else clock.resume('manual');
   showCard(i);
   $('pauseBtn').focus();
 }
 function showCard(i) {
+  const dir = i < index ? -1 : 1;
   index = i;
   preparedShare = null;
   $('shareStatus').textContent = 'Preparing preview…';
   document.querySelector('[data-action="move(-1)"]').disabled = i === 0;
-  drawCard($('screenCard'), i);
+  const cv = $('screenCard');
+  drawCard(cv, i);
+  if (!$('reduce').checked && cv.animate) {
+    cv.animate(
+      [
+        { opacity: 0.45, transform: `translateX(${dir * 34}px) scale(0.965)` },
+        { opacity: 1, transform: 'translateX(0) scale(1)' }
+      ],
+      { duration: 340, easing: 'cubic-bezier(.22,1,.36,1)' }
+    );
+  }
   $('pos').textContent = `${i + 1} / 12`;
-  $('bar').value = i;
+  updateSegBars(0);
   clock.startCard();
   syncPauseUi();
   prepareShareFile(i);
@@ -2184,6 +2402,7 @@ function closeStory() {
   preparedShare = null;
   $('viewer').hidden = true;
   document.body.style.overflow = '';
+  $('screenCard').classList.remove('holding');
   $('screenCard').removeAttribute('aria-label');
   if (returnTo && returnTo.focus) returnTo.focus();
 }
@@ -2198,18 +2417,20 @@ let downTime = 0, x0 = 0;
 $('screenCard').onpointerdown = e => {
   clock.pause('holding');
   stopRaf();
+  $('screenCard').classList.add('holding');
   downTime = Date.now();
   x0 = e.clientX;
   e.target.setPointerCapture(e.pointerId);
 };
 $('screenCard').onpointerup = e => {
   const dx = e.clientX - x0;
+  $('screenCard').classList.remove('holding');
   clock.resume('holding');
   if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1);
   else if (Date.now() - downTime < 350) move(x0 < innerWidth / 2 ? -1 : 1);
   else startRaf();
 };
-$('screenCard').onpointercancel = () => { clock.resume('holding'); startRaf(); };
+$('screenCard').onpointercancel = () => { $('screenCard').classList.remove('holding'); clock.resume('holding'); startRaf(); };
 
 document.addEventListener('visibilitychange', () => {
   if (document.hidden && parsed) conceal();

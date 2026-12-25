@@ -1,12 +1,12 @@
 {
   "version": "3.1.0",
-  "buildId": "817716c4358bbc061fb2d6c168dca2f0ff5d5b8e6f5712274c45045cd6fdf5e3",
+  "buildId": "428b00785d780008985b68e79eec47f3a57e5cbd1d2611f59174c8f0629c9383",
   "signed": false,
   "note": "Unsigned build manifest. Same-host checksums cannot prove publisher identity.",
   "artifacts": {
     "Afterglow.html": {
-      "bytes": 104896,
-      "sha256": "8f14e8f81ce92a0250f9c15026490f474c68d15dabd2468e65b57c92735041a6"
+      "bytes": 116467,
+      "sha256": "b25a782f11ef1d2507febdc9dec7d5acef6479421fcf4b88984a221afbc95dc8"
     },
     "app.png": {
       "bytes": 24937,
@@ -21,20 +21,20 @@
       "sha256": "1454e92c51f5edf3f4e3e4f1b666ac6a7e6b55328a1df5407d004ccab9ee9a14"
     },
     "index.html": {
-      "bytes": 105006,
-      "sha256": "22ffbe595e0e0409603ca07df467a4b3eb5067d8e9d0d6ae658b316d4076f374"
+      "bytes": 116577,
+      "sha256": "226479d9480a320a589d9dbbac1f50bbde4a25284a8cf0258c1e9302ea5556d4"
     },
     "iphone/Afterglow.html": {
-      "bytes": 104896,
-      "sha256": "8f14e8f81ce92a0250f9c15026490f474c68d15dabd2468e65b57c92735041a6"
+      "bytes": 116467,
+      "sha256": "b25a782f11ef1d2507febdc9dec7d5acef6479421fcf4b88984a221afbc95dc8"
     },
     "iphone/app.png": {
       "bytes": 24937,
       "sha256": "86637700d8e3d6376d94ab9ae9dfb84ed63e58eabafeb8bd068568ccf3b67b70"
     },
     "iphone/index.html": {
-      "bytes": 105006,
-      "sha256": "22ffbe595e0e0409603ca07df467a4b3eb5067d8e9d0d6ae658b316d4076f374"
+      "bytes": 116577,
+      "sha256": "226479d9480a320a589d9dbbac1f50bbde4a25284a8cf0258c1e9302ea5556d4"
     },
     "iphone/manifest.webmanifest": {
       "bytes": 238,
@@ -45,8 +45,8 @@
       "sha256": "b6a38e9d0c4bad8b2d6d394c927f0a327ae70ede3fd8dbaeb5af0bdc9662340d"
     },
     "iphone/sw.js": {
-      "bytes": 294499,
-      "sha256": "127a699bdf8d7464f3bd9a57d8ff2027235f7f9f1a6eeac3f9f87b0297c40569"
+      "bytes": 318415,
+      "sha256": "2788bcc8d173e5c98a80d61e67e7c3f3f2898cb222d4ece5737bc3e3155a78c4"
     },
     "manifest.webmanifest": {
       "bytes": 238,
@@ -77,8 +77,8 @@
       "sha256": "d51079a11923ec78babbfd6389487d6417f5c653914b2039093ced3e30125942"
     },
     "sw.js": {
-      "bytes": 294499,
-      "sha256": "127a699bdf8d7464f3bd9a57d8ff2027235f7f9f1a6eeac3f9f87b0297c40569"
+      "bytes": 318415,
+      "sha256": "2788bcc8d173e5c98a80d61e67e7c3f3f2898cb222d4ece5737bc3e3155a78c4"
     }
   }
 }
