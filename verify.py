@@ -143,7 +143,7 @@ def main():
     shell = sign_csp(source.replace("'BUILD_ID'", f"'{version}'"))
 
     # Build portable standalone HTML (no service worker, no manifest, no external URLs)
-    local = source.replace('<link rel=manifest href="./manifest.webmanifest">', '').replace('<link rel=icon href="./app.png">', '')
+    local = source.replace('<link rel=manifest href="./manifest.webmanifest">', '').replace('<link rel=icon href="./app.png">', '').replace('<link rel=apple-touch-icon href="./app.png">', '').replace('<link rel=ard href="./.well-known/ard.json">', '').replace('<link rel=canonical href="https://afterglow-recap.vercel.app/">', '').replace('<meta property=og:url content="https://afterglow-recap.vercel.app/">', '')
     local = local.replace("worker-src 'self'; manifest-src 'self'", "worker-src 'none'")
     local = local.replace("img-src 'self'", "img-src")
     local = local.replace('const IS_PORTABLE = false;', 'const IS_PORTABLE = true;')
@@ -166,16 +166,42 @@ def main():
         worker_js += f'\nconst {key} = {json.dumps(val)};'
     worker_js += '\n'
 
-    robots = 'User-agent: *\nAllow: /\n'
+    robots = 'User-agent: *\nAllow: /\nSitemap: https://afterglow-recap.vercel.app/sitemap.xml\n'
+    llms_txt = (
+        '# AfterGlow\n\n'
+        '> An independent, offline-first Instagram recap web app that counts confirmed Total Reels Watched locally in your browser. Zero uploads, zero logins, zero analytics.\n\n'
+        '## Key Pages\n'
+        '- [Home](https://afterglow-recap.vercel.app/): Launch AfterGlow, run the synthetic demo, or import an Instagram JSON export.\n'
+        '- [Export Guide](https://afterglow-recap.vercel.app/export/): Six-step instructions to request your Instagram JSON export.\n'
+        '- [Privacy](https://afterglow-recap.vercel.app/privacy/): Local processing, opt-in private chat metadata handling, and deletion limits.\n'
+        '- [Security](https://afterglow-recap.vercel.app/security/): Content Security Policy (`connect-src \'none\'`), worker isolation, and reporting.\n'
+        '- [Methods](https://afterglow-recap.vercel.app/methods/): Exact rules for Total Reels Watched, inclusive calendar days, and session estimates.\n'
+        '- [FAQ](https://afterglow-recap.vercel.app/faq/): Common questions about offline use and Reel counts.\n'
+    )
+    ard_json = json.dumps({
+        'schemaVersion': '1.0',
+        'name': 'AfterGlow',
+        'description': 'Offline-first Instagram recap counting confirmed Total Reels Watched locally in the browser.',
+        'url': 'https://afterglow-recap.vercel.app/',
+        'resources': [
+            {'type': 'webpage', 'name': 'AfterGlow App', 'url': 'https://afterglow-recap.vercel.app/'},
+            {'type': 'documentation', 'name': 'Export Guide', 'url': 'https://afterglow-recap.vercel.app/export/'},
+            {'type': 'documentation', 'name': 'Privacy', 'url': 'https://afterglow-recap.vercel.app/privacy/'},
+            {'type': 'documentation', 'name': 'Security', 'url': 'https://afterglow-recap.vercel.app/security/'},
+            {'type': 'documentation', 'name': 'Methods', 'url': 'https://afterglow-recap.vercel.app/methods/'},
+            {'type': 'documentation', 'name': 'FAQ', 'url': 'https://afterglow-recap.vercel.app/faq/'},
+            {'type': 'llms-txt', 'name': 'llms.txt', 'url': 'https://afterglow-recap.vercel.app/llms.txt'}
+        ]
+    }, indent=2) + '\n'
     sitemap = (
         '<?xml version="1.0" encoding="UTF-8"?>\n'
         '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
-        '  <url><loc>./</loc></url>\n'
-        '  <url><loc>./export/</loc></url>\n'
-        '  <url><loc>./privacy/</loc></url>\n'
-        '  <url><loc>./security/</loc></url>\n'
-        '  <url><loc>./methods/</loc></url>\n'
-        '  <url><loc>./faq/</loc></url>\n'
+        '  <url><loc>https://afterglow-recap.vercel.app/</loc></url>\n'
+        '  <url><loc>https://afterglow-recap.vercel.app/export/</loc></url>\n'
+        '  <url><loc>https://afterglow-recap.vercel.app/privacy/</loc></url>\n'
+        '  <url><loc>https://afterglow-recap.vercel.app/security/</loc></url>\n'
+        '  <url><loc>https://afterglow-recap.vercel.app/methods/</loc></url>\n'
+        '  <url><loc>https://afterglow-recap.vercel.app/faq/</loc></url>\n'
         '</urlset>\n'
     )
 
@@ -189,6 +215,8 @@ def main():
         outputs[f'{prefix}manifest.webmanifest'] = manifest.encode('utf-8')
 
     outputs['robots.txt'] = robots.encode('utf-8')
+    outputs['llms.txt'] = llms_txt.encode('utf-8')
+    outputs['.well-known/ard.json'] = ard_json.encode('utf-8')
     outputs['sitemap.xml'] = sitemap.encode('utf-8')
     for rel, content in extra_pages.items():
         outputs[rel] = content.encode('utf-8')

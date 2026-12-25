@@ -1,0 +1,43 @@
+{
+  "schemaVersion": "1.0",
+  "name": "AfterGlow",
+  "description": "Offline-first Instagram recap counting confirmed Total Reels Watched locally in the browser.",
+  "url": "https://afterglow-recap.vercel.app/",
+  "resources": [
+    {
+      "type": "webpage",
+      "name": "AfterGlow App",
+      "url": "https://afterglow-recap.vercel.app/"
+    },
+    {
+      "type": "documentation",
+      "name": "Export Guide",
+      "url": "https://afterglow-recap.vercel.app/export/"
+    },
+    {
+      "type": "documentation",
+      "name": "Privacy",
+      "url": "https://afterglow-recap.vercel.app/privacy/"
+    },
+    {
+      "type": "documentation",
+      "name": "Security",
+      "url": "https://afterglow-recap.vercel.app/security/"
+    },
+    {
+      "type": "documentation",
+      "name": "Methods",
+      "url": "https://afterglow-recap.vercel.app/methods/"
+    },
+    {
+      "type": "documentation",
+      "name": "FAQ",
+      "url": "https://afterglow-recap.vercel.app/faq/"
+    },
+    {
+      "type": "llms-txt",
+      "name": "llms.txt",
+      "url": "https://afterglow-recap.vercel.app/llms.txt"
+    }
+  ]
+}

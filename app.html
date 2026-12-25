@@ -1,18 +1,23 @@
-<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
+<!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
 <meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-SCRIPT_HASH'; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
+<meta name=theme-color content="#faf6eb">
+<meta name=apple-mobile-web-app-capable content="yes">
 <meta property=og:type content=website>
 <meta property=og:title content="AfterGlow — Total Reels Watched">
 <meta property=og:description content="Count recorded Reel views from your Instagram JSON export locally in your browser. Zero uploads, zero telemetry, chats off by default.">
+<meta property=og:url content="https://afterglow-recap.vercel.app/">
 <meta name=twitter:card content=summary>
+<link rel=canonical href="https://afterglow-recap.vercel.app/">
+<link rel=ard href="./.well-known/ard.json">
 <title>AfterGlow — Total Reels Watched</title>
-<link rel=manifest href="./manifest.webmanifest"><link rel=icon href="./app.png">
+<link rel=manifest href="./manifest.webmanifest"><link rel=icon href="./app.png"><link rel=apple-touch-icon href="./app.png">
 <style>
 :root{--bg:#faf6eb;--surface:#fffdf7;--ink:#251d1b;--muted:#58504d;--accent:#be3416;--accent-hover:#93230b;--line:#37271e24;--lime:#d4fa77;--lavender:#c1a5fd;--radius:22px;--ease:cubic-bezier(.22,1,.36,1)}
 *{box-sizing:border-box}
-body{margin:auto;background:radial-gradient(ellipse 80% 45% at 78% 14%,#ffd4b055,transparent 65%),radial-gradient(ellipse 65% 40% at 15% 4%,#d9cbff48,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif;max-width:1280px;padding:0 5vw 6vh;overflow-wrap:anywhere}
+body{margin:auto;background:radial-gradient(ellipse 80% 45% at 78% 14%,#ffd4b068,transparent 65%),radial-gradient(ellipse 65% 40% at 15% 4%,#d9cbff58,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif;max-width:1180px;padding:0 max(clamp(22px,6vw,76px),env(safe-area-inset-left)) max(6vh,env(safe-area-inset-bottom)) max(clamp(22px,6vw,76px),env(safe-area-inset-right));overflow-x:hidden;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
 header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);margin-bottom:24px}
 .logo{font-size:24px;font-weight:900;letter-spacing:-1.2px}.logo:before{content:'✳︎ ';color:var(--accent)}
@@ -41,9 +46,32 @@ summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
 .pill.ok:before{content:'';width:7px;height:7px;border-radius:50%;background:#1f7a49}
 .pill.warn{background:#fff0df;color:#7a3e00;border-color:#7a3e0033}
 .stage{text-align:center;min-width:0;padding:16px 0;position:relative}
-#deck{position:relative;width:62%;max-width:290px;aspect-ratio:.62;margin:0 auto 26px;perspective:1100px;touch-action:pan-y;cursor:grab}
+#deck{position:relative;width:62%;max-width:290px;aspect-ratio:.62;margin:0 auto 26px;perspective:1200px;transform-style:preserve-3d;touch-action:pan-y;cursor:grab}
 #deck:active{cursor:grabbing}
-.sample{position:absolute;inset:0;border-radius:26px;padding:22px 20px;overflow:hidden;text-align:left;box-shadow:0 22px 46px #23150f36,inset 0 0 0 1px #ffffff40;font:700 18px/1.1 Arial;letter-spacing:-.03em;transition:transform .6s var(--ease),opacity .45s var(--ease),box-shadow .4s ease;z-index:2;display:flex;flex-direction:column;justify-content:space-between;will-change:transform}
+.deckOrb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(26px);opacity:.48;z-index:0}
+.deckOrb.o1{width:170px;height:170px;background:#ff9468;top:6%;right:6%;animation:orbDrift 8s ease-in-out infinite}
+.deckOrb.o2{width:150px;height:150px;background:#9c82ff;bottom:14%;left:4%;animation:orbDrift 10s ease-in-out infinite reverse}
+@keyframes orbDrift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-14px,0)}}
+.sample{position:absolute;inset:0;border-radius:26px;padding:22px 20px;overflow:hidden;text-align:left;box-shadow:0 24px 48px #23150f38,inset 0 0 0 1px #ffffff44;font:700 18px/1.1 Arial;letter-spacing:-.03em;transition:transform .58s var(--ease),opacity .45s var(--ease),box-shadow .35s ease;z-index:2;display:flex;flex-direction:column;justify-content:space-between;will-change:transform;backface-visibility:hidden}
+.howGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:8px 0 6px}
+.howCard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 6px 20px #251d1b0a;display:flex;flex-direction:column;gap:8px;transition:transform .25s var(--ease)}
+.howCard:hover{transform:translateY(-3px)}
+.howCard svg{width:44px;height:44px;flex:none}
+.howCard b{font-size:16px;letter-spacing:-.02em}
+.howCard p{font-size:14px;margin:0;line-height:1.45}
+.demoFilm{background:linear-gradient(155deg,#1d172e 0%,#0f0c18 100%);color:#fff8ee;border-radius:24px;padding:22px;margin:18px 0;box-shadow:0 20px 52px #170f2836;border:1px solid #ffffff1c}
+.filmStage{min-height:210px;display:grid;place-content:center;text-align:center;gap:12px;padding:20px 14px;border-radius:18px;background:radial-gradient(ellipse at 50% 25%,#46327466,transparent 72%),#ffffff0a;border:1px solid #ffffff14}
+.filmNum{font:900 clamp(44px,8vw,72px)/1 Arial;font-variant-numeric:tabular-nums;color:#d4fa77;letter-spacing:-.05em}
+.filmIcon{width:76px;height:76px;margin:0 auto;border-radius:22px;display:grid;place-content:center;background:linear-gradient(135deg,#ff7849,#be3416);box-shadow:0 14px 32px #ff784944;animation:gentleFloat 3s ease-in-out infinite}
+.filmSteps{display:grid;grid-template-columns:repeat(5,1fr);gap:6px;margin:14px 0 12px}
+.filmStep{height:5px;border-radius:4px;background:#ffffff2a;border:0;padding:0;min-height:5px;overflow:hidden;cursor:pointer}
+.filmStep span{display:block;height:100%;width:0%;background:#d4fa77;border-radius:4px;transition:width .15s linear}
+.filmStep.done span{width:100%}
+.filmControls{display:flex;align-items:center;justify-content:space-between;gap:10px;flex-wrap:wrap}
+.filmControls button{background:#ffffff14;border-color:#ffffff33;color:#fff;min-height:40px;padding:8px 14px}
+.filmControls button:hover{background:#ffffff28}
+.filmCap{font-size:15px;color:#e7e0f5;max-width:56ch;margin:0 auto}
+@media(max-width:760px){.howGrid{grid-template-columns:1fr}.demoFilm{padding:16px}.filmStage{min-height:190px}}
 .sample:before{content:'';position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 80% 78%,#ffffff28,transparent 48%)}
 .sample svg{width:100%;height:auto;display:block;margin:8px 0;pointer-events:none}
 .sample strong{display:block;font-size:clamp(28px,3.2vw,38px);line-height:.98;letter-spacing:-.05em;margin-top:10px;position:relative;z-index:1}
@@ -161,6 +189,8 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       </div>
     </div>
     <div class=stage>
+      <div class="deckOrb o1" aria-hidden="true"></div>
+      <div class="deckOrb o2" aria-hidden="true"></div>
       <div id=deck aria-label="Sample card preview">
         <div class="sample c0">
           <div><small>DEMO · 01</small><strong>Total Reels<br>Watched</strong></div>
@@ -230,6 +260,44 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       </div>
     </div>
   </div>
+  <div class=howGrid aria-label="How AfterGlow works in 3 steps">
+    <div class=howCard>
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ffe6d8"/><path d="M22 12v14m-6-6l6 6 6-6M13 31h18" fill="none" stroke="#be3416" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>1. Export JSON</b>
+      <p>Request your Instagram export in JSON format (low media quality).</p>
+    </div>
+    <div class=howCard>
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#e5f8ec"/><path d="M22 11l9 4v7c0 6-4 9.5-9 11-5-1.5-9-5-9-11v-7l9-4z" fill="none" stroke="#1e5638" stroke-width="2.4" stroke-linejoin="round"/><path d="M18.5 22l2.5 2.5 5-5" fill="none" stroke="#1e5638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
+      <b>2. Stays on your device</b>
+      <p>Drop your ZIP here. Zero uploads, zero logins, chats off by default.</p>
+    </div>
+    <div class=howCard>
+      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ece5ff"/><rect x="12" y="13" width="12" height="18" rx="3" fill="#6b4ce6" fill-opacity=".35"/><rect x="19" y="11" width="13" height="20" rx="3" fill="#211d30"/><path d="M23 18l5 3-5 3z" fill="#d4fa77"/></svg>
+      <b>3. Get 12 story cards</b>
+      <p>See confirmed Reel views, swipe all 12 cards, and save PNGs or ZIP.</p>
+    </div>
+  </div>
+  <section class=demoFilm aria-label="Interactive 20-second demo walkthrough">
+    <div class=row style="margin-bottom:10px">
+      <strong style="letter-spacing:-.02em">▶ Watch how it works (20s interactive demo)</strong>
+      <small id=filmLabel style="color:#d4fa77">Scene 1 / 5</small>
+    </div>
+    <div class=filmStage id=filmStage>
+      <div class=filmIcon id=filmIcon aria-hidden="true"></div>
+      <div id=filmTitle style="font-size:clamp(20px,3vw,26px);font-weight:900;letter-spacing:-.03em"></div>
+      <div class=filmNum id=filmNum hidden></div>
+      <p class=filmCap id=filmCap></p>
+    </div>
+    <div class=filmSteps id=filmSteps role=tablist aria-label="Demo walkthrough scenes"></div>
+    <div class=filmControls>
+      <div style="display:flex;gap:8px;flex-wrap:wrap">
+        <button id=filmPrev aria-label="Previous scene">← Prev</button>
+        <button id=filmPlay aria-label="Play or pause walkthrough">Play demo</button>
+        <button id=filmNext aria-label="Next scene">Next →</button>
+      </div>
+      <button data-action="demo()" style="background:#d4fa77;color:#1f1c24;border:none">Try live demo →</button>
+    </div>
+  </section>
   <section>
     <h3>Import your data</h3>
     <div class=drop id=drop>
@@ -385,6 +453,66 @@ $('prev').onclick = () => rotateDeck(-1);
 $('deck').onpointerdown = e => { dragStart = e.clientX; $('deck').setPointerCapture(e.pointerId); };
 $('deck').onpointerup = e => { if (dragStart !== null && Math.abs(dragStart - e.clientX) > 35) rotateDeck(Math.sign(dragStart - e.clientX)); dragStart = null; };
 $('deck').onpointercancel = () => { dragStart = null; };
+
+// Interactive 3D tilt on active hero card (pointer-tracked, respects reduced-motion)
+$('deck').addEventListener('pointermove', e => {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches || dragStart !== null) return;
+  const active = document.querySelectorAll('.sample')[sample];
+  if (!active) return;
+  const rect = $('deck').getBoundingClientRect();
+  const rx = ((e.clientY - rect.top) / rect.height - 0.5) * -14;
+  const ry = ((e.clientX - rect.left) / rect.width - 0.5) * 16;
+  active.style.transform = `rotateX(${rx.toFixed(1)}deg) rotateY(${ry.toFixed(1)}deg) translateZ(16px)`;
+});
+$('deck').addEventListener('pointerleave', () => {
+  const active = document.querySelectorAll('.sample')[sample];
+  if (active) active.style.transform = '';
+});
+
+// Self-contained 20-second offline demo walkthrough player (zero external video/network)
+const FILM_SCENES = [
+  { title: '1. Export your Instagram data (JSON)', cap: 'Open Instagram → Meta Account → Export your information → choose JSON format & Low media quality. Download every ZIP part.', num: '', icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round" stroke-linejoin="round"><path d="M12 3v12m-5-5l5 5 5-5M4 17v2a2 2 0 002 2h12a2 2 0 002-2v-2"/></svg>' },
+  { title: '2. Drop your ZIP — 0 bytes uploaded', cap: 'Select your ZIP or JSON below. Everything is processed in your browser memory on this device. Private chats stay off by default.', num: '', icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linejoin="round"><path d="M12 3l8 3.5v6c0 5-3.4 8-8 9.5-4.6-1.5-8-4.5-8-9.5v-6L12 3z"/><path d="M9 12l2 2 4-4" stroke-linecap="round"/></svg>' },
+  { title: '3. Total Reels Watched counted accurately', cap: 'Only confirmed Reel views are counted — never inflated with generic videos or saved links. Date range and limits stay right beside the number.', num: '2,841', icon: '' },
+  { title: '4. Swipe all 12 animated story cards', cap: 'Explore Interactions, Calendar heatmap, Inner circle (masked aliases by default), Peak hour 24h dial, Sessions, Memories, and Keepsake receipt.', num: '', icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2"><rect x="4" y="4" width="11" height="16" rx="2"/><rect x="9" y="4" width="11" height="16" rx="2" fill="#d4fa77" fill-opacity=".35"/></svg>' },
+  { title: '5. Save PNG / ZIP or Delete in 1 tap', cap: 'Export crisp 1080×1920 PNGs individually or as a ZIP. Tap Delete my data anytime to clear the active session without reloading.', num: '', icon: '<svg width="36" height="36" viewBox="0 0 24 24" fill="none" stroke="#fff" stroke-width="2.2" stroke-linecap="round"><path d="M5 13l4 4L19 7"/></svg>' }
+];
+let filmIdx = 0, filmPlaying = false, filmTimer = null;
+function renderFilm(i) {
+  filmIdx = (i + FILM_SCENES.length) % FILM_SCENES.length;
+  const sc = FILM_SCENES[filmIdx];
+  $('filmLabel').textContent = `Scene ${filmIdx + 1} / ${FILM_SCENES.length}`;
+  $('filmTitle').textContent = sc.title;
+  $('filmCap').textContent = sc.cap;
+  $('filmNum').hidden = !sc.num;
+  $('filmIcon').hidden = Boolean(sc.num);
+  if (sc.num) $('filmNum').textContent = sc.num + ' (demo)';
+  else $('filmIcon').innerHTML = sc.icon;
+  Array.from($('filmSteps').children).forEach((btn, k) => {
+    btn.classList.toggle('done', k <= filmIdx);
+    btn.setAttribute('aria-selected', String(k === filmIdx));
+  });
+}
+function stopFilm() { filmPlaying = false; clearInterval(filmTimer); filmTimer = null; $('filmPlay').textContent = 'Play demo'; }
+function toggleFilm() {
+  if (filmPlaying) return stopFilm();
+  filmPlaying = true;
+  $('filmPlay').textContent = 'Pause demo';
+  filmTimer = setInterval(() => renderFilm(filmIdx + 1), 4000);
+}
+FILM_SCENES.forEach((sc, k) => {
+  const b = document.createElement('button');
+  b.className = 'filmStep';
+  b.setAttribute('role', 'tab');
+  b.setAttribute('aria-label', sc.title);
+  b.innerHTML = '<span></span>';
+  b.onclick = () => { stopFilm(); renderFilm(k); };
+  $('filmSteps').append(b);
+});
+$('filmPrev').onclick = () => { stopFilm(); renderFilm(filmIdx - 1); };
+$('filmNext').onclick = () => { stopFilm(); renderFilm(filmIdx + 1); };
+$('filmPlay').onclick = toggleFilm;
+renderFilm(0);
 
 // B1 & B2: Separate truthful status indicators & safe update flow
 let swCheckGen = 0;
