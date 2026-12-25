@@ -248,9 +248,10 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       qualifier: reelSummary.qualifier,
       lines: [
         isDemo ? 'DEMO · SAMPLE DATA' : '',
+        `${agFmtNum(actions.length)} likes, saves & reactions`,
+        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} combined video & Reel views` : 'Watch history unavailable',
         `${periodLabel} · ${zone}`,
-        reelSummary.firstDate ? `Watch span: ${reelSummary.firstDate} → ${reelSummary.lastDate}` : 'Watch history unavailable',
-        `${agFmtNum(selected.length)} public records`
+        reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${reelSummary.coverageDays} days)` : ''
       ].filter(Boolean),
       note: isDemo ? 'Synthetic demo dataset. Never represents a personal export.' : 'Made offline on this device. Counts recorded views only.',
       chart: 'burst'

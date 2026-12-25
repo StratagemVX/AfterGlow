@@ -358,7 +358,13 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     const groups = Array.isArray(j)
       ? [['', j]]
       : Object.entries(j).filter(([key, v]) => Array.isArray(v) && !/messages|participants|attachments/.test(key));
-    if (!groups.length) throw new Error('No supported array');
+    if (!groups.length) {
+      if (j && typeof j === 'object' && !Array.isArray(j) && Object.keys(j).length === 0) {
+        state.publicStats.skip++;
+        return;
+      }
+      throw new Error('No supported array');
+    }
 
     const before = state.publicEvents.length;
     for (const [group, rows] of groups) {
@@ -385,6 +391,11 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
           m.Date?.timestamp ?? m.Timestamp?.timestamp ??
           row.timestamp ?? row.creation_timestamp ?? row.media?.[0]?.creation_timestamp ??
           l.timestamp ?? values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
+        if (time == null || time === '') {
+          // Header-only or undated metadata rows (e.g. collection headers) are skipped, not counted as corrupt
+          state.publicStats.skip++;
+          continue;
+        }
         const t = agNormalizeTimestamp(time);
         if (!Number.isFinite(t)) {
           state.publicStats.bad++;
