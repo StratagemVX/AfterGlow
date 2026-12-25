@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-LiLIpbjy6MV0bfdE7n/RW0VifchiMQw086pGZG0Lo0Y='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-8oB4IIsEKiQPitYTSImfxE2AVYl3LOU2NDiHlgdKJUM='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -509,7 +509,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = true;
-const BUILD_ID = 'a37dbfe80a648682332cf9c795b128688cb0dc2ba158133cebbca53bb042abd4';
+const BUILD_ID = '31c00e762750f4a7e45a345ea829a1a6aa45de340112af1d8d913358cdcdc89f';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -1776,6 +1776,7 @@ if (IS_PORTABLE || location.protocol === 'file:') {
   setStatusPill('statusOffline', 'Offline not yet verified', 'warn');
   if ('serviceWorker' in navigator) {
     let waitingWorker = null;
+    let userRequestedUpdate = false;
     const verifyController = () => {
       const gen = ++swCheckGen;
       const controller = navigator.serviceWorker.controller;
@@ -1814,6 +1815,10 @@ if (IS_PORTABLE || location.protocol === 'file:') {
     };
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       setStatusPill('statusOffline', 'Controller changed · rechecking', 'warn');
+      if (userRequestedUpdate && !working && !parsed) {
+        location.reload();
+        return;
+      }
       verifyController();
     });
     navigator.serviceWorker.register('./sw.js').then(reg => {
@@ -1838,7 +1843,8 @@ if (IS_PORTABLE || location.protocol === 'file:') {
         $('notice').textContent = 'Finish or clear your session before applying the update.';
         return;
       }
-      waitingWorker?.postMessage({ type: 'apply-update', version: BUILD_ID });
+      userRequestedUpdate = true;
+      waitingWorker?.postMessage({ type: 'apply-update' });
     };
   }
 }

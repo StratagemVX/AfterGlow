@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "buildId": "a37dbfe80a648682332cf9c795b128688cb0dc2ba158133cebbca53bb042abd4",
+  "buildId": "31c00e762750f4a7e45a345ea829a1a6aa45de340112af1d8d913358cdcdc89f",
   "signed": false,
   "note": "Unsigned build manifest. Same-host checksums cannot prove publisher identity.",
   "artifacts": {
@@ -9,8 +9,8 @@
       "sha256": "2542052691646ec3989fc373ccf899fd916ba394e54d6b6d7a36da0a85af40e6"
     },
     "Afterglow.html": {
-      "bytes": 148924,
-      "sha256": "dcfd077882e824fd5c689b2dddce9e7e7bb7119aa5ce0896987c8081ed7897fc"
+      "bytes": 149083,
+      "sha256": "9ed6b35742d1d4ab8e3e02c38b50e4efa7faafa05a71f0671209a7ba69732fd1"
     },
     "app.png": {
       "bytes": 24937,
@@ -25,20 +25,20 @@
       "sha256": "1454e92c51f5edf3f4e3e4f1b666ac6a7e6b55328a1df5407d004ccab9ee9a14"
     },
     "index.html": {
-      "bytes": 149754,
-      "sha256": "ce4d970d65ea632fda92dce97e2ba27ffe53c787a0dcacbcc778873e6aa42a88"
+      "bytes": 149913,
+      "sha256": "65718602db8de510f136f4215a865042b8b92450e891c822581bd3288a944127"
     },
     "iphone/Afterglow.html": {
-      "bytes": 148924,
-      "sha256": "dcfd077882e824fd5c689b2dddce9e7e7bb7119aa5ce0896987c8081ed7897fc"
+      "bytes": 149083,
+      "sha256": "9ed6b35742d1d4ab8e3e02c38b50e4efa7faafa05a71f0671209a7ba69732fd1"
     },
     "iphone/app.png": {
       "bytes": 24937,
       "sha256": "86637700d8e3d6376d94ab9ae9dfb84ed63e58eabafeb8bd068568ccf3b67b70"
     },
     "iphone/index.html": {
-      "bytes": 149754,
-      "sha256": "ce4d970d65ea632fda92dce97e2ba27ffe53c787a0dcacbcc778873e6aa42a88"
+      "bytes": 149913,
+      "sha256": "65718602db8de510f136f4215a865042b8b92450e891c822581bd3288a944127"
     },
     "iphone/manifest.webmanifest": {
       "bytes": 238,
@@ -49,8 +49,8 @@
       "sha256": "bdaf534d720d5c7d6102910693f9b8ae16a19262d64f9ab2a4cbfaeb8bc7eef5"
     },
     "iphone/sw.js": {
-      "bytes": 394803,
-      "sha256": "45e2a7c24f523c104f4fc8edbc1fa08df8ffc5ecc64b01b434971d8636d68c4f"
+      "bytes": 395106,
+      "sha256": "6bdf69667a11d81b92075720c918f11ee0831115361b60dcaeb2f0dc0bef9cce"
     },
     "llms.txt": {
       "bytes": 963,
@@ -89,8 +89,8 @@
       "sha256": "2f16167721ec2c8a5677c6727f4a266a940c8cf5e8708a66e8ce63c1c924c4a5"
     },
     "sw.js": {
-      "bytes": 394803,
-      "sha256": "45e2a7c24f523c104f4fc8edbc1fa08df8ffc5ecc64b01b434971d8636d68c4f"
+      "bytes": 395106,
+      "sha256": "6bdf69667a11d81b92075720c918f11ee0831115361b60dcaeb2f0dc0bef9cce"
     }
   }
 }

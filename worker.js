@@ -19,7 +19,7 @@ self.addEventListener('message', (event) => {
     });
     return;
   }
-  if (msg && msg.type === 'apply-update' && msg.version === version) {
+  if (msg && msg.type === 'apply-update') {
     self.skipWaiting();
   }
 });

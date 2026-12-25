@@ -672,6 +672,7 @@ if (IS_PORTABLE || location.protocol === 'file:') {
   setStatusPill('statusOffline', 'Offline not yet verified', 'warn');
   if ('serviceWorker' in navigator) {
     let waitingWorker = null;
+    let userRequestedUpdate = false;
     const verifyController = () => {
       const gen = ++swCheckGen;
       const controller = navigator.serviceWorker.controller;
@@ -710,6 +711,10 @@ if (IS_PORTABLE || location.protocol === 'file:') {
     };
     navigator.serviceWorker.addEventListener('controllerchange', () => {
       setStatusPill('statusOffline', 'Controller changed · rechecking', 'warn');
+      if (userRequestedUpdate && !working && !parsed) {
+        location.reload();
+        return;
+      }
       verifyController();
     });
     navigator.serviceWorker.register('./sw.js').then(reg => {
@@ -734,7 +739,8 @@ if (IS_PORTABLE || location.protocol === 'file:') {
         $('notice').textContent = 'Finish or clear your session before applying the update.';
         return;
       }
-      waitingWorker?.postMessage({ type: 'apply-update', version: BUILD_ID });
+      userRequestedUpdate = true;
+      waitingWorker?.postMessage({ type: 'apply-update' });
     };
   }
 }
