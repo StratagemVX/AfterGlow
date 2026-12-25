@@ -405,6 +405,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <button id=clearSelBtn>Clear selection</button>
     <button data-action="configure()">Change period</button>
     <button data-action="detail()">Explore details</button>
+    <button data-action="pick.click()">Upload real export</button>
   </nav>
   <label><input type=checkbox checked id=mask> Replace usernames with numbered aliases</label>
   <label><input type=checkbox id=reduce> Reduce motion</label>
@@ -835,7 +836,7 @@ function acceptParsedResult(result, demoFlag) {
   if (!parsed.publicEvents.length && !parsed.privateEvents.length) {
     $('notice').textContent = parsed.publicStats.inflateError
       ? 'This browser lacks compressed ZIP support. Extract locally and select JSON files.'
-      : 'No supported dated records found.';
+      : `No supported dated records found (read ${parsed.publicStats.files} files, skipped ${parsed.publicStats.skip}, unreadable ${parsed.publicStats.bad}). Make sure you chose JSON format in Instagram.`;
     parsed = null;
     return;
   }
@@ -859,7 +860,11 @@ function acceptParsedResult(result, demoFlag) {
 }
 
 async function importFiles(files) {
-  if (working || !files.length || $('home').hidden) return;
+  if (working || !files.length) return;
+  if (!$('home').hidden) {
+    // Switching directly from demo or prior recap to a real upload clears old session first
+    wipe();
+  }
   if (files.length > 256) { $('notice').textContent = 'Choose up to 256 parts at once.'; return; }
   const currentSession = ++session;
   const jobId = ++activeJobId;
@@ -901,10 +906,8 @@ async function importFiles(files) {
         if (currentSession !== session || jobId !== activeJobId) return;
         worker.terminate();
         activeWorker = null;
-        working = false;
-        $('cancel').hidden = true;
-        $('chats').disabled = false;
-        $('notice').textContent = 'Parser worker stopped unexpectedly. Retry with fresh file selection.';
+        // Fallback to bounded main-thread parser if worker fails to load
+        runMainThreadImport(files, allowChats, currentSession);
       };
       worker.postMessage({ v: 1, jobId, op: 'parse', files, allowChats });
       return;
@@ -912,8 +915,11 @@ async function importFiles(files) {
       activeWorker = null;
     }
   }
+  await runMainThreadImport(files, allowChats, currentSession);
+}
 
-  // Bounded yielded fallback for portable file:// mode
+async function runMainThreadImport(files, allowChats, currentSession) {
+  // Bounded yielded fallback for portable file:// mode or worker errors
   const state = agCreateState(allowChats);
   try {
     for (let i = 0; i < files.length; i++) {
@@ -962,7 +968,7 @@ async function importFiles(files) {
 $('pick').onchange = e => importFiles([...e.target.files]);
 document.ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
 document.ondragleave = () => $('drop').classList.remove('over');
-document.ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); if ($('home').hidden === false) importFiles([...e.dataTransfer.files]); };
+document.ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); importFiles([...e.dataTransfer.files]); };
 
 function demo() {
   if (working) return;
@@ -1049,7 +1055,7 @@ function configure() {
   });
   $('audit').innerHTML =
     '<section class=stat>' +
-    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div><br>' : '') +
+    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#1e5638">YOUR EXPORT · REAL DATA</div>') + '<br>' +
     '<small>Total Reels Watched</small>' +
     '<div class=reelHero>' + rs.displayValue + '</div>' +
     '<strong>' + rs.qualifier + '</strong><br>' +
@@ -1109,7 +1115,7 @@ function build(replay = true) {
   const rs = publicModel.reelSummary;
   $('headline').innerHTML =
     '<section class=stat>' +
-    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div><br>' : '') +
+    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#1e5638">YOUR EXPORT · REAL DATA</div>') + '<br>' +
     '<small>Total Reels Watched</small>' +
     '<div class=reelHero id=headlineCounter aria-hidden=true>' + rs.displayValue + '</div>' +
     '<strong>' + rs.qualifier + '</strong><br>' +

@@ -42,13 +42,15 @@ def run_app_flow(page, is_file=False):
     page.click('[data-action="wipe()"]')
     assert page.is_visible('#home')
     assert not page.inner_text('#audit')
-    # P4/P5: Upload ZIP with 2 confirmed Reels + malformed chat (chats OFF)
+    # P4/P5: Upload real multi-file Instagram-style ZIP directly while on #pack (switches from demo -> real!)
     buf = BytesIO()
     with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
-        z.writestr('reels_watched.json', '[{"timestamp":1767225600},{"timestamp":1767225800}]')
+        z.writestr('ads_information/ads_and_topics/reels_watched.json', '[{"timestamp":1767225600},{"timestamp":1767225800}]')
+        z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_a","string_list_data":[{"timestamp":1767226000}]}]}')
         z.writestr('messages/inbox/secret_1/message_1.json', '{invalid')
-    page.set_input_files('#pick', {'name': 'sample.zip', 'mimeType': 'application/zip', 'buffer': buf.getvalue()})
+    page.set_input_files('#pick', {'name': 'instagram-real-export.zip', 'mimeType': 'application/zip', 'buffer': buf.getvalue()})
     page.wait_for_selector('#audit .reelHero')
+    assert 'YOUR EXPORT · REAL DATA' in page.inner_text('#audit')
     assert page.inner_text('#audit .reelHero') == '2'
     assert 'Partial public' not in page.inner_text('#audit')
     assert not page.is_checked('#dm') and page.is_checked('#mask')

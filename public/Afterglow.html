@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-cLErBRqiQ0mA1+r1ehXX1AzbUGmFotqt4qLW8C3ae2Q='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-SCVWrkbfm+evijxtGRj9CKkHGrih17nrOiNRqneA9so='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -405,6 +405,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <button id=clearSelBtn>Clear selection</button>
     <button data-action="configure()">Change period</button>
     <button data-action="detail()">Explore details</button>
+    <button data-action="pick.click()">Upload real export</button>
   </nav>
   <label><input type=checkbox checked id=mask> Replace usernames with numbered aliases</label>
   <label><input type=checkbox id=reduce> Reduce motion</label>
@@ -451,7 +452,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = true;
-const BUILD_ID = '6bea41b4e5b35d39dd122bbf89c4810528844f52c817e12c0f6458a8e5187700';
+const BUILD_ID = '9c4814fba592c116fea33da9c78cce1aaad0cd1ef1a36a13a38e9bf75e00d765';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -799,7 +800,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     }
     state.seenPublicFiles.add(fileKey);
 
-    const raw = new TextDecoder('utf-8', { fatal: true }).decode(data);
+    const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
     const j = JSON.parse(raw);
     if (j && typeof j === 'object' && !Array.isArray(j)) {
       if (j.account_username) agRecordAccountId(state, j.account_username);
@@ -835,7 +836,8 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
           state.publicStats.bad++;
           continue;
         }
-        const time = m.Time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
+        const time = m.Time?.timestamp ?? m.time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
+          m.Date?.timestamp ?? m.Timestamp?.timestamp ??
           row.timestamp ?? row.creation_timestamp ?? row.media?.[0]?.creation_timestamp ??
           l.timestamp ?? values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
         const t = agNormalizeTimestamp(time);
@@ -1938,7 +1940,7 @@ function acceptParsedResult(result, demoFlag) {
   if (!parsed.publicEvents.length && !parsed.privateEvents.length) {
     $('notice').textContent = parsed.publicStats.inflateError
       ? 'This browser lacks compressed ZIP support. Extract locally and select JSON files.'
-      : 'No supported dated records found.';
+      : `No supported dated records found (read ${parsed.publicStats.files} files, skipped ${parsed.publicStats.skip}, unreadable ${parsed.publicStats.bad}). Make sure you chose JSON format in Instagram.`;
     parsed = null;
     return;
   }
@@ -1962,7 +1964,11 @@ function acceptParsedResult(result, demoFlag) {
 }
 
 async function importFiles(files) {
-  if (working || !files.length || $('home').hidden) return;
+  if (working || !files.length) return;
+  if (!$('home').hidden) {
+    // Switching directly from demo or prior recap to a real upload clears old session first
+    wipe();
+  }
   if (files.length > 256) { $('notice').textContent = 'Choose up to 256 parts at once.'; return; }
   const currentSession = ++session;
   const jobId = ++activeJobId;
@@ -2004,10 +2010,8 @@ async function importFiles(files) {
         if (currentSession !== session || jobId !== activeJobId) return;
         worker.terminate();
         activeWorker = null;
-        working = false;
-        $('cancel').hidden = true;
-        $('chats').disabled = false;
-        $('notice').textContent = 'Parser worker stopped unexpectedly. Retry with fresh file selection.';
+        // Fallback to bounded main-thread parser if worker fails to load
+        runMainThreadImport(files, allowChats, currentSession);
       };
       worker.postMessage({ v: 1, jobId, op: 'parse', files, allowChats });
       return;
@@ -2015,8 +2019,11 @@ async function importFiles(files) {
       activeWorker = null;
     }
   }
+  await runMainThreadImport(files, allowChats, currentSession);
+}
 
-  // Bounded yielded fallback for portable file:// mode
+async function runMainThreadImport(files, allowChats, currentSession) {
+  // Bounded yielded fallback for portable file:// mode or worker errors
   const state = agCreateState(allowChats);
   try {
     for (let i = 0; i < files.length; i++) {
@@ -2065,7 +2072,7 @@ async function importFiles(files) {
 $('pick').onchange = e => importFiles([...e.target.files]);
 document.ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
 document.ondragleave = () => $('drop').classList.remove('over');
-document.ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); if ($('home').hidden === false) importFiles([...e.dataTransfer.files]); };
+document.ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); importFiles([...e.dataTransfer.files]); };
 
 function demo() {
   if (working) return;
@@ -2152,7 +2159,7 @@ function configure() {
   });
   $('audit').innerHTML =
     '<section class=stat>' +
-    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div><br>' : '') +
+    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#1e5638">YOUR EXPORT · REAL DATA</div>') + '<br>' +
     '<small>Total Reels Watched</small>' +
     '<div class=reelHero>' + rs.displayValue + '</div>' +
     '<strong>' + rs.qualifier + '</strong><br>' +
@@ -2212,7 +2219,7 @@ function build(replay = true) {
   const rs = publicModel.reelSummary;
   $('headline').innerHTML =
     '<section class=stat>' +
-    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div><br>' : '') +
+    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#1e5638">YOUR EXPORT · REAL DATA</div>') + '<br>' +
     '<small>Total Reels Watched</small>' +
     '<div class=reelHero id=headlineCounter aria-hidden=true>' + rs.displayValue + '</div>' +
     '<strong>' + rs.qualifier + '</strong><br>' +
