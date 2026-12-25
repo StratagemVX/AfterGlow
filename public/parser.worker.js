@@ -14,7 +14,7 @@ const AG_PATTERNS = [
   /^saved_(posts|collections_posts)$/,
   /^following$/,
   /^followers$/,
-  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
+  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|emoji_story_reactions|avatar_story_reactions|story_emoji_reactions|story_avatar_reactions|quick_reactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
   /^(recent_searches|.*_searches|search_history|searches)$/,
   /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
   /^(posts_viewed|posts_you.ve_seen|posts_seen)$/,
@@ -256,6 +256,9 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
   const base = name.replace(/(_\d+)?\.json$/, '');
   const isChatPath = /(^|\/)messages\//i.test(path) || base === 'message';
   let kind = AG_PATTERNS.findIndex(r => r.test(base));
+  if (kind < 0 && /(^|\/)(story_interactions|story_activities)\//i.test(path) && !/^(stories|your_stories)$/.test(base)) {
+    kind = 6;
+  }
   if (isChatPath) {
     if (!state.allow || !/\/inbox\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
       // Rejected BEFORE decompression when chats are off or not a 1:1 inbox file
@@ -389,7 +392,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
         }
         const mapTime = m.Time?.timestamp ?? m.time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
           m.Date?.timestamp ?? m.Timestamp?.timestamp ??
-          row.timestamp ?? row.creation_timestamp ?? row.media?.[0]?.creation_timestamp ??
+          row.timestamp ?? row.creation_timestamp ?? row.taken_at ?? row.created_at ?? row.media?.[0]?.creation_timestamp ??
           values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
 
         // Expand multi-item string_list_data entries when timestamps live inside string_list_data

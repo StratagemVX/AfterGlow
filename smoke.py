@@ -21,7 +21,7 @@ def run_app_flow(page, is_file=False):
     page.get_by_text('Self-test passed', exact=False).wait_for()
     # Demo flow
     page.locator('[data-action="demo()"]').first.click()
-    assert 'DEMO' in page.inner_text('#audit')
+    assert 'DEMO' in page.inner_text('#auditHero')
     page.click('#unwrap')
     page.wait_for_selector('#viewer:not([hidden])')
     for _ in range(11):
@@ -39,7 +39,7 @@ def run_app_flow(page, is_file=False):
     # Delete my data clears without reload
     page.click('[data-action="wipe()"]')
     assert page.is_visible('#home')
-    assert not page.inner_text('#audit')
+    assert not page.inner_text('#audit') and not page.inner_text('#auditHero')
     # P4/P5: Upload real multi-file Instagram-style ZIP directly while on #pack (switches from demo -> real!)
     buf = BytesIO()
     with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
@@ -47,10 +47,10 @@ def run_app_flow(page, is_file=False):
         z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_a","string_list_data":[{"timestamp":1767226000}]}]}')
         z.writestr('messages/inbox/secret_1/message_1.json', '{invalid')
     page.set_input_files('#pick', {'name': 'instagram-real-export.zip', 'mimeType': 'application/zip', 'buffer': buf.getvalue()})
-    page.wait_for_selector('#audit .reelHero')
-    assert 'YOUR EXPORT · REAL DATA' in page.inner_text('#audit')
-    assert page.inner_text('#audit .reelHero') == '2'
-    assert 'Partial public' not in page.inner_text('#audit')
+    page.wait_for_selector('#auditHero .reelHero')
+    assert 'YOUR EXPORT · REAL DATA' in page.inner_text('#auditHero')
+    assert page.inner_text('#auditHero .reelHero') == '2'
+    assert 'Partial public' not in page.inner_text('#auditHero')
     assert not page.is_checked('#dm') and page.is_checked('#mask')
     page.click('[data-action="wipe()"]')
     assert page.is_visible('#home')
