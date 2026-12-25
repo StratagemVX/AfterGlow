@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-AHA0Xv5di5OSo3jfzqvtU6Gy2Huy2KUwmyo9r2lOWco='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-z/5l+FLRvR2+BrhRdZxjQtOhqWZhWQ5XxBTpwD4S3Ro='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -71,7 +71,25 @@ summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
 .filmControls button{background:#ffffff14;border-color:#ffffff33;color:#fff;min-height:40px;padding:8px 14px}
 .filmControls button:hover{background:#ffffff28}
 .filmCap{font-size:15px;color:#e7e0f5;max-width:56ch;margin:0 auto}
-@media(max-width:760px){.howGrid{grid-template-columns:1fr}.demoFilm{padding:16px}.filmStage{min-height:190px}}
+.ticker{overflow:hidden;border-top:1px solid var(--line);border-bottom:1px solid var(--line);padding:12px 0;margin:8px 0 22px;mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent);-webkit-mask-image:linear-gradient(90deg,transparent,#000 8%,#000 92%,transparent)}
+.tickerTrack{display:flex;gap:32px;width:max-content;white-space:nowrap;font:700 12px/1 monospace;letter-spacing:.08em;text-transform:uppercase;color:var(--muted);animation:marquee 28s linear infinite}
+.ticker:hover .tickerTrack{animation-play-state:paused}
+@keyframes marquee{from{transform:translateX(0)}to{transform:translateX(-50%)}}
+.honestGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:14px 0}
+.honestCard{background:var(--surface);border:1px solid var(--line);border-radius:18px;padding:16px}
+.tagBadge{display:inline-block;padding:3px 9px;border-radius:20px;font:700 10px/1.3 monospace;letter-spacing:.08em;text-transform:uppercase;margin-bottom:8px}
+.tagBadge.counted{background:#e3f6e9;color:#1e5638}
+.tagBadge.estimated{background:#fff0df;color:#7a3e00}
+.tagBadge.playful{background:#ece5ff;color:#4a2fa6}
+.miniBarRow{display:grid;grid-template-columns:92px 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #ece5dc;font-size:14px}
+.miniBarTrack{height:10px;border-radius:6px;background:#ece5dc;overflow:hidden}
+.miniBarFill{height:100%;border-radius:6px;background:var(--accent)}
+.deckRing{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed #251d1b18;pointer-events:none;z-index:0}
+.deckRing.r1{width:320px;height:320px;animation:slowSpin 38s linear infinite}
+.deckRing.r2{width:410px;height:410px;animation:slowSpin 52s linear infinite reverse}
+@keyframes slowSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
+@media(max-width:760px){.howGrid,.honestGrid{grid-template-columns:1fr}.demoFilm{padding:16px}.filmStage{min-height:190px}.deckRing.r2{display:none}}
+@media(prefers-reduced-motion:reduce){.tickerTrack,.deckRing,.deckOrb,.filmIcon{animation:none!important}}
 .sample:before{content:'';position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 80% 78%,#ffffff28,transparent 48%)}
 .sample svg{width:100%;height:auto;display:block;margin:8px 0;pointer-events:none}
 .sample strong{display:block;font-size:clamp(28px,3.2vw,38px);line-height:.98;letter-spacing:-.05em;margin-top:10px;position:relative;z-index:1}
@@ -191,6 +209,8 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <div class=stage>
       <div class="deckOrb o1" aria-hidden="true"></div>
       <div class="deckOrb o2" aria-hidden="true"></div>
+      <div class="deckRing r1" aria-hidden="true"></div>
+      <div class="deckRing r2" aria-hidden="true"></div>
       <div id=deck aria-label="Sample card preview">
         <div class="sample c0">
           <div><small>DEMO · 01</small><strong>Total Reels<br>Watched</strong></div>
@@ -258,6 +278,12 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
         <small id=count aria-live=polite>Sample 01 / 12</small>
         <button id=next aria-label="Next sample">→</button>
       </div>
+    </div>
+  </div>
+  <div class=ticker aria-hidden="true">
+    <div class=tickerTrack>
+      <span>Total Reels Watched</span><span>✳</span><span>Confirmed views only</span><span>✳</span><span>12 animated story cards</span><span>✳</span><span>Dual-ring 24h peak clock</span><span>✳</span><span>364-day activity heatmap</span><span>✳</span><span>Masked aliases by default</span><span>✳</span><span>Zero uploads · 100% offline</span><span>✳</span>
+      <span>Total Reels Watched</span><span>✳</span><span>Confirmed views only</span><span>✳</span><span>12 animated story cards</span><span>✳</span><span>Dual-ring 24h peak clock</span><span>✳</span><span>364-day activity heatmap</span><span>✳</span><span>Masked aliases by default</span><span>✳</span><span>Zero uploads · 100% offline</span><span>✳</span>
     </div>
   </div>
   <div class=howGrid aria-label="How AfterGlow works in 3 steps">
@@ -330,6 +356,11 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <p>Requesting an export requires internet. Download every ZIP part and keep them on local storage. <a href="./export/">Full export guide</a></p>
     <button data-action="remind()">Calendar reminder (.ics)</button>
   </details>
+  <div class=honestGrid aria-label="How metrics are labeled">
+    <div class=honestCard><span class="tagBadge counted">Counted</span><p style="margin:0;font-size:14px">Exact counts from your export: likes, comments, saves, story reactions, and confirmed Reel views.</p></div>
+    <div class=honestCard><span class="tagBadge estimated">Estimated</span><p style="margin:0;font-size:14px">Scroll sessions, quiet-gap breaks, and app-time minutes derived from timestamps — never claimed as exact screen time.</p></div>
+    <div class=honestCard><span class="tagBadge playful">Playful</span><p style="margin:0;font-size:14px">Deterministic personality labels (like Night Owl or Collector) based on simple transparent rules.</p></div>
+  </div>
   <details><summary>What’s in the 12 cards?</summary><ol id=chapters></ol></details>
 </main>
 
@@ -420,7 +451,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '4c6ab9075219d4d057496f0c65010780376ad4714c8b722cce309d81749b4ea9';
+const BUILD_ID = '6bea41b4e5b35d39dd122bbf89c4810528844f52c817e12c0f6458a8e5187700';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -2352,6 +2383,24 @@ function drawCard(canvas, i) {
       const y = yStart + j * gap;
       if (i === 11) {
         rrect(70, y - 42, 940, 64, 14, 'rgba(0,0,0,0.05)');
+      } else if (i === 10) {
+        // Vertical timeline connector for Memories card
+        if (j < c.lines.length - 1) rect(94, y - 10, 4, gap, 'rgba(31,28,36,0.22)');
+        g.beginPath(); g.arc(96, y - 12, 11, 0, Math.PI * 2); g.fillStyle = p.accent; g.fill();
+        txt(line, 128, y, 39, 870, p.ink, false);
+        return;
+      } else if (i === 1) {
+        // Proportional horizontal breakdown bar for Interactions card
+        const numMatch = String(line).match(/([\d,]+)\s*$/);
+        const val = numMatch ? Number(numMatch[1].replace(/,/g, '')) : 0;
+        const maxVal = Math.max(1, ...c.lines.map(l => {
+          const m = String(l).match(/([\d,]+)\s*$/);
+          return m ? Number(m[1].replace(/,/g, '')) : 0;
+        }));
+        txt(line, 82, y, 38, 916, p.ink, true);
+        rrect(82, y + 18, 916, 20, 10, 'rgba(255,255,255,0.24)');
+        rrect(82, y + 18, Math.max(18, (916 * val) / maxVal), 20, 10, p.bar);
+        return;
       }
       txt(line, 82, y, c.chart ? 37 : (c.lines.length > 7 ? 38 : 42), 916, p.ink, false);
     });
@@ -2561,6 +2610,8 @@ function showCard(i) {
   $('shareStatus').textContent = 'Preparing preview…';
   document.querySelector('[data-action="move(-1)"]').disabled = i === 0;
   const cv = $('screenCard');
+  const p = PALETTES[i] || PALETTES[0];
+  $('viewer').style.background = `radial-gradient(ellipse at 50% 28%, ${p.bg1}66 0%, #0e0d14 72%)`;
   drawCard(cv, i);
   if (!$('reduce').checked && cv.animate) {
     cv.animate(
@@ -2735,7 +2786,7 @@ function detail(section = 'Overview') {
   if (!publicModel) return;
   clock.pause('inspecting');
   syncPauseUi();
-  const sections = ['Overview', 'Creators', 'Watch history'];
+  const sections = ['Overview', 'Months', 'Creators', 'Hours', 'Watch history'];
   if ($('dm').checked && parsed?.privateEvents?.length) sections.push('Private chats');
   if (!sections.includes(section)) section = 'Overview';
   $('tabs').replaceChildren();
@@ -2748,26 +2799,57 @@ function detail(section = 'Overview') {
   }
   const box = $('insights');
   box.replaceChildren();
-  const addRow = (k, v) => {
+  const addRow = (k, v, badge) => {
     const d = document.createElement('div'); d.className = 'line';
+    const top = document.createElement('div'); top.style.display = 'flex'; top.style.alignItems = 'center'; top.style.gap = '8px';
     const b = document.createElement('b'); b.textContent = k;
+    top.append(b);
+    if (badge) {
+      const tg = document.createElement('span');
+      tg.className = 'tagBadge ' + badge;
+      tg.style.margin = '0';
+      tg.textContent = badge;
+      top.append(tg);
+    }
     const s = document.createElement('span'); s.textContent = v;
-    d.append(b, s); box.append(d);
+    d.append(top, s); box.append(d);
+  };
+  const addBarRow = (label, value, maxVal) => {
+    const r = document.createElement('div'); r.className = 'miniBarRow';
+    const l = document.createElement('strong'); l.textContent = label;
+    const t = document.createElement('div'); t.className = 'miniBarTrack';
+    const f = document.createElement('div'); f.className = 'miniBarFill';
+    f.style.width = `${Math.max(2, Math.round((value * 100) / Math.max(1, maxVal)))}%`;
+    t.append(f);
+    const n = document.createElement('span'); n.textContent = N(value);
+    r.append(l, t, n); box.append(r);
   };
   if (section === 'Overview') {
-    addRow('Total Reels Watched', `${publicModel.reelSummary.displayValue} · ${publicModel.reelSummary.qualifier}`);
+    addRow('Total Reels Watched', `${publicModel.reelSummary.displayValue} · ${publicModel.reelSummary.qualifier}`, 'counted');
     addRow('Period & Time zone', `${publicModel.periodLabel} · ${publicModel.zone}`);
-    addRow('Watch span', `${publicModel.explore.watchSpan} (${publicModel.explore.coverageDays} days)`);
-    addRow('Personality', publicModel.persona);
-    addRow('Strongest streak', `${publicModel.bestStreak} days`);
+    addRow('Watch span', `${publicModel.explore.watchSpan} (${publicModel.explore.coverageDays} inclusive days)`, 'counted');
+    addRow('Personality', publicModel.persona, 'playful');
+    addRow('Strongest streak', `${publicModel.bestStreak} days`, 'counted');
+  } else if (section === 'Months') {
+    const rows = publicModel.explore.monthly;
+    const maxM = Math.max(1, ...rows.map(r => r[1]));
+    if (!rows.length) addRow('Months', 'No dated interactions in this period.');
+    rows.forEach(([m, n]) => addBarRow(m, n, maxM));
   } else if (section === 'Creators') {
-    publicModel.explore.topCreators.forEach(c => addRow(c.label, `${N(c.pts)} points`));
+    const maxC = Math.max(1, ...publicModel.explore.topCreators.map(c => c.pts));
+    publicModel.explore.topCreators.forEach(c => addBarRow(c.label, c.pts, maxC));
+  } else if (section === 'Hours') {
+    const hrs = publicModel.explore.hrs;
+    const maxH = Math.max(1, ...hrs.map(h => h[1]));
+    hrs.forEach(([h, n]) => addBarRow(agHourLabel(h), n, maxH));
   } else if (section === 'Watch history') {
     const rs = publicModel.reelSummary;
-    addRow('Confirmed Reels', N(rs.confirmed));
-    addRow('Known non-Reel videos', N(rs.nonReelVideos));
-    addRow('Unclassified / ambiguous', N(rs.unclassified));
-    addRow('Combined video views', N(rs.combined));
+    addRow('Confirmed Reels', N(rs.confirmed), 'counted');
+    addRow('Known non-Reel videos', N(rs.nonReelVideos), 'counted');
+    addRow('Unclassified / ambiguous', N(rs.unclassified), 'counted');
+    addRow('Combined video views', N(rs.combined), 'counted');
+    const maxW = Math.max(1, ...rs.monthly.map(m => m[1].confirmed + m[1].nonReel + m[1].unclassified));
+    rs.monthly.forEach(([m, b]) => addBarRow(m, b.confirmed, maxW));
   } else if (section === 'Private chats') {
     const self = $('sender').value;
     const byThread = new Map();
