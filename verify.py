@@ -1,39 +1,244 @@
-"""Build static releases with --build, or check the committed outputs."""
+"""Build deterministic LF-normalized static releases with --build, or verify committed outputs."""
 import base64
 import hashlib
 import json
 import sys
 from pathlib import Path
 
-def encode(data):
-    return base64.b64encode(data).decode()
 
-def sign(html):
-    script = html.split('<script>')[1].split('</script>')[0]
-    return html.replace('SCRIPT_HASH', encode(hashlib.sha256(script.encode()).digest()))
+def read_lf(path: Path) -> str:
+    return path.read_text(encoding='utf-8').replace('\r\n', '\n')
 
-source = Path('app.html').read_text()
-worker = Path('worker.js').read_text()
-icon = Path('public/iphone/app.png').read_bytes()
-manifest = json.dumps(dict(name='Afterglow', short_name='Afterglow', start_url='./',
-    scope='./', display='standalone', theme_color='#faf6eb', background_color='#faf6eb',
-    icons=[dict(src='./app.png', sizes='512x512', type='image/png')]))
-version = hashlib.sha256((source+worker+manifest).encode()+icon).hexdigest()
-shell = sign(source.replace('BUILD_ID',version))
-local = source[:source.index('<link rel=manifest')] + source[source.index('<style>'):]
-local = local.replace("worker-src 'self'; manifest-src 'self'", "worker-src 'none'").replace("img-src 'self'", "img-src")
-local = local[:local.index("if(location.protocol===")] + "offlineReady()\n$('portable').remove()\n" + local[local.index('let step=-1'):]
-portable = sign(local)
-assert 'serviceWorker' not in portable and 'https://' not in portable
-for key,value in dict(shell=shell, portable=portable, manifest=manifest, icon=encode(icon), version=version).items():
-    worker += 'const '+key+'='+json.dumps(value)+'\n'
-for directory in [Path('public'),Path('public/iphone')]:
-    for name,data in [('app.png',icon), ('index.html',shell.encode()), ('sw.js',worker.encode()),
-                      ('Afterglow.html',portable.encode()), ('manifest.webmanifest',manifest.encode())]:
-        path = directory/name
-        if '--build' in sys.argv:
-            path.write_bytes(data)
-        if path.read_bytes()!=data:
-            sys.exit(f'Stale output {path}')
-assert not list(Path('public').rglob('*.apk'))
-print('Verified static release',version[:12])
+
+def sha256_b64(text: str) -> str:
+    return base64.b64encode(hashlib.sha256(text.encode('utf-8')).digest()).decode('ascii')
+
+
+def sha256_hex(data: bytes) -> str:
+    return hashlib.sha256(data).hexdigest()
+
+
+def sign_csp(html: str) -> str:
+    assert '<script>' in html and '</script>' in html
+    script = html.split('<script>', 1)[1].split('</script>', 1)[0]
+    return html.replace('SCRIPT_HASH', sha256_b64(script))
+
+
+def make_info_page(title: str, desc: str, body_html: str) -> str:
+    return (
+        '<!doctype html><html lang="en"><meta charset="utf-8">'
+        '<meta name="viewport" content="width=device-width,initial-scale=1">'
+        '<meta http-equiv="Content-Security-Policy" content="default-src \'none\'; connect-src \'none\'; style-src \'unsafe-inline\'; img-src \'self\' data:; base-uri \'none\'; form-action \'none\'; object-src \'none\'">'
+        '<meta name="referrer" content="no-referrer">'
+        f'<meta name="description" content="{desc}">'
+        '<meta name="robots" content="index, follow">'
+        f'<title>{title} | AfterGlow</title>'
+        '<link rel="icon" href="../app.png">'
+        '<style>'
+        '*{box-sizing:border-box}body{margin:auto;max-width:860px;padding:32px 5vw 64px;background:#faf6eb;color:#251d1b;font:16px/1.6 Arial,sans-serif}'
+        'header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #37271e29;margin-bottom:28px;flex-wrap:wrap}'
+        '.logo{font-size:22px;font-weight:900;letter-spacing:-1px;text-decoration:none;color:inherit}.logo:before{content:"✳︎ ";color:#c23618}'
+        '.author{font-size:14px;font-weight:700}h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.04em;margin:0 0 16px}'
+        'h2{font-size:22px;margin:28px 0 10px}p,li{color:#4a4340;max-width:68ch}section{background:#fffdf7;border:1px solid #251d1b22;border-radius:18px;padding:20px;margin:16px 0}'
+        'a.btn{display:inline-block;padding:10px 18px;border-radius:40px;background:#be3416;color:#fff;text-decoration:none;font-weight:700;font-size:14px}'
+        'nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}nav a{color:#251d1b;text-decoration:underline;text-underline-offset:4px;font-size:14px}'
+        '.device{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}'
+        '.step{background:#f4f1e9;border-radius:12px;padding:12px 14px;margin:8px 0}.step b{background:#ddfa8c;padding:2px 5px;border-radius:4px}'
+        'footer{margin-top:40px;padding-top:16px;border-top:1px solid #37271e29;font-size:13px;color:#524d60}'
+        '@media print{body{background:#fff}}'
+        '</style>'
+        '<header><a class="logo" href="../">afterglow</a><span class="author">@the.suryaputraa</span></header>'
+        f'<main><h1>{title}</h1>{body_html}'
+        '<nav><a class="btn" href="../">Open AfterGlow</a><a href="../export/">Export Guide</a><a href="../privacy/">Privacy</a><a href="../security/">Security</a><a href="../methods/">Methods</a><a href="../faq/">FAQ</a></nav>'
+        '</main>'
+        '<footer>AfterGlow is an independent tool for analysing your own Instagram export. It is not affiliated with or endorsed by Instagram or Meta.</footer></html>\n'
+    )
+
+
+def build_extra_pages() -> dict[str, str]:
+    export_html = (
+        '<p>Request your Instagram export in <strong>JSON format</strong> so AfterGlow can read it locally on your device. Requesting the export requires internet; analysing it does not.</p>'
+        '<section><h2>Six steps (Android, iPhone &amp; Web)</h2>'
+        '<div class="device">'
+        '<div class="step"><strong>Android</strong><br>Profile → ☰ → <b>Meta Account</b></div>'
+        '<div class="step"><strong>iPhone</strong><br>Profile → ☰ → <b>Accounts Center</b></div>'
+        '<div class="step"><strong>Web</strong><br>More → Settings → <b>Accounts Center</b></div>'
+        '</div>'
+        '<div class="step">01 · Open <b>Your information and permissions</b> → <b>Export your information</b></div>'
+        '<div class="step">02 · Tap <b>Create export</b> → choose your Instagram profile → <b>Export to device</b></div>'
+        '<div class="step">03 · Select <b>All available information</b> (or Likes, Comments, Saves, Connections, Content, Story activity, Searches, and Ads information for watch history)</div>'
+        '<div class="step">04 · Set Date range to <b>All time</b>, Format to <b>JSON</b>, Media quality to <b>Low</b>, and start export</div>'
+        '<div class="step">05 · Download <b>every ZIP part</b> when Meta notifies you (links expire after a few days)</div>'
+        '<div class="step">06 · Keep the files locally (Files / Downloads, not cloud-only placeholders) and open them in AfterGlow</div>'
+        '</section>'
+    )
+    privacy_html = (
+        '<section><h2>Local-only processing</h2><p>AfterGlow processes your selected Instagram export in browser session memory with no login, no server upload, no analytics, no cookies, and no external fonts or CDNs. The static host may still observe ordinary web requests for public HTML/JS assets.</p></section>'
+        '<section><h2>Private conversations</h2><p>One-to-one chat analysis is <strong>off by default</strong>. When off, message entries are rejected before decompression. When opted in, raw bytes are scanned locally for participant names, senders, and dates only; message text is discarded and never displayed or exported to cards.</p></section>'
+        '<section><h2>Deletion &amp; sharing limits</h2><p>Use <strong>Delete my data</strong> to clear the active session without reloading. Original ZIPs, saved PNGs/ZIPs, and items handed to other apps remain outside AfterGlow’s control and may sync via OS cloud backups.</p></section>'
+    )
+    security_html = (
+        '<section><h2>Content Security Policy &amp; Worker Isolation</h2><p>Documents and the dedicated parser worker enforce <code>connect-src \'none\'</code>, script hash pinning, and no inline event handlers. Heavy ZIP/JSON parsing runs in a terminable worker with strict allowlists and hard bounds.</p></section>'
+        '<section><h2>Reporting a vulnerability</h2><p>Report security issues privately via GitHub private vulnerability reporting on the repository. Never include real Instagram exports, signing keys, passwords, or private screenshots.</p></section>'
+    )
+    methods_html = (
+        '<section><h2>Total Reels Watched</h2><p>Counts confirmed recorded Reel views only: dedicated Reel-watch files, explicit Reel/Clips type markers, or validated Instagram Reel URLs. Generic video views without a Reel marker are tracked separately and never inflate the confirmed Reel count. Rewatches at distinct timestamps count again.</p></section>'
+        '<section><h2>Coverage &amp; Estimates</h2><ul>'
+        '<li><strong>Day spans</strong> use inclusive local calendar dates (e.g., Oct 22 through Dec 4 = 44 days).</li>'
+        '<li><strong>Inner circle</strong> scores: like/reaction +1, save +2, comment +3.</li>'
+        '<li><strong>Scroll sessions</strong> split after the chosen quiet gap (default 5 min). Long scroll = 10+ views, or 5+ views spanning ≥20 min.</li>'
+        '<li><strong>App time</strong> groups non-chat events with a 10-min break plus 60 s per session (estimate only, not actual screen time).</li>'
+        '<li><strong>Personality</strong> uses deterministic rules and requires confirmed Reel evidence for <em>Reels Regular</em>; otherwise labels high video volume as <em>Video Regular</em>.</li>'
+        '</ul></section>'
+    )
+    faq_html = (
+        '<section><h2>Does AfterGlow upload my data?</h2><p>No. Processing happens locally in your browser. Even the portable HTML works offline via <code>file://</code>.</p></section>'
+        '<section><h2>Why does it say "Confirmed views only · Total unknown"?</h2><p>When your watch history contains generic video records without explicit Reel markers, or when some records are missing/skipped, AfterGlow refuses to guess the full Reel total.</p></section>'
+        '<section><h2>Do I need to install an APK?</h2><p>No. APK distribution was removed due to an unresolved Android WebView crash. Use a modern mobile or desktop browser, or save the offline HTML file.</p></section>'
+        '<section><h2>Are screenshots prevented?</h2><p>No. Web apps cannot block OS screenshots or browser extensions. Always review cards before saving or sharing.</p></section>'
+    )
+    return {
+        'export/index.html': make_info_page('Export Guide', 'Step-by-step instructions to export your Instagram data in JSON format for AfterGlow.', export_html),
+        'privacy/index.html': make_info_page('Privacy', 'How AfterGlow protects your Instagram export locally with zero telemetry and opt-in chats.', privacy_html),
+        'security/index.html': make_info_page('Security', 'Content Security Policy, worker isolation, input limits, and vulnerability reporting for AfterGlow.', security_html),
+        'methods/index.html': make_info_page('Methods & Calculations', 'Exact rules for Total Reels Watched, inclusive dates, scoring, sessions, and personality labels.', methods_html),
+        'faq/index.html': make_info_page('FAQ', 'Frequently asked questions about AfterGlow offline Instagram recap.', faq_html),
+    }
+
+
+def main():
+    root = Path(__file__).resolve().parent
+    build_mode = '--build' in sys.argv
+    app_template = read_lf(root / 'app.html')
+    parser_src = read_lf(root / 'src' / 'parser.js')
+    worker_parser_src = read_lf(root / 'src' / 'worker-parser.js')
+    model_src = read_lf(root / 'src' / 'model.js')
+    motion_src = read_lf(root / 'src' / 'motion.js')
+    sw_template = read_lf(root / 'worker.js')
+    icon = (root / 'public' / 'iphone' / 'app.png').read_bytes()
+
+    # Inline pure JS modules into app template deterministically
+    inlined_js = '\n'.join([parser_src, model_src, motion_src])
+    source = app_template.replace('/*__MODULES__*/', inlined_js)
+    parser_worker_bundle = parser_src + '\n' + worker_parser_src + '\n'
+
+    manifest = json.dumps({
+        'name': 'AfterGlow',
+        'short_name': 'AfterGlow',
+        'start_url': './',
+        'scope': './',
+        'display': 'standalone',
+        'theme_color': '#faf6eb',
+        'background_color': '#faf6eb',
+        'icons': [{'src': './app.png', 'sizes': '512x512', 'type': 'image/png'}]
+    })
+
+    extra_pages = build_extra_pages()
+    version_hash = hashlib.sha256()
+    for part in [source, parser_worker_bundle, sw_template, manifest, json.dumps(extra_pages, sort_keys=True)]:
+        version_hash.update(part.encode('utf-8'))
+    version_hash.update(icon)
+    version = version_hash.hexdigest()
+
+    shell = sign_csp(source.replace("'BUILD_ID'", f"'{version}'"))
+
+    # Build portable standalone HTML (no service worker, no manifest, no external URLs)
+    local = source.replace('<link rel=manifest href="./manifest.webmanifest">', '').replace('<link rel=icon href="./app.png">', '')
+    local = local.replace("worker-src 'self'; manifest-src 'self'", "worker-src 'none'")
+    local = local.replace("img-src 'self'", "img-src")
+    local = local.replace('const IS_PORTABLE = false;', 'const IS_PORTABLE = true;')
+    local = local.replace("'BUILD_ID'", f"'{version}'")
+    portable = sign_csp(local)
+    assert 'navigator.serviceWorker' not in portable or 'IS_PORTABLE' in portable
+    assert 'https://' not in portable, 'Portable HTML must not contain external HTTPS links'
+
+    # Compose service worker with embedded immutable public assets
+    worker_js = sw_template
+    for key, val in {
+        'shell': shell,
+        'portable': portable,
+        'parserWorker': parser_worker_bundle,
+        'manifest': manifest,
+        'icon': base64.b64encode(icon).decode('ascii'),
+        'extraPages': extra_pages,
+        'version': version
+    }.items():
+        worker_js += f'\nconst {key} = {json.dumps(val)};'
+    worker_js += '\n'
+
+    robots = 'User-agent: *\nAllow: /\n'
+    sitemap = (
+        '<?xml version="1.0" encoding="UTF-8"?>\n'
+        '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9">\n'
+        '  <url><loc>./</loc></url>\n'
+        '  <url><loc>./export/</loc></url>\n'
+        '  <url><loc>./privacy/</loc></url>\n'
+        '  <url><loc>./security/</loc></url>\n'
+        '  <url><loc>./methods/</loc></url>\n'
+        '  <url><loc>./faq/</loc></url>\n'
+        '</urlset>\n'
+    )
+
+    outputs: dict[str, bytes] = {}
+    for prefix in ['', 'iphone/']:
+        outputs[f'{prefix}app.png'] = icon
+        outputs[f'{prefix}index.html'] = shell.encode('utf-8')
+        outputs[f'{prefix}Afterglow.html'] = portable.encode('utf-8')
+        outputs[f'{prefix}sw.js'] = worker_js.encode('utf-8')
+        outputs[f'{prefix}parser.worker.js'] = parser_worker_bundle.encode('utf-8')
+        outputs[f'{prefix}manifest.webmanifest'] = manifest.encode('utf-8')
+
+    outputs['robots.txt'] = robots.encode('utf-8')
+    outputs['sitemap.xml'] = sitemap.encode('utf-8')
+    for rel, content in extra_pages.items():
+        outputs[rel] = content.encode('utf-8')
+
+    pub = root / 'public'
+    stale = []
+    for rel, data in sorted(outputs.items()):
+        target = pub / rel
+        if build_mode:
+            target.parent.mkdir(parents=True, exist_ok=True)
+            target.write_bytes(data)
+        elif not target.exists() or target.read_bytes() != data:
+            stale.append(str(target.relative_to(root)))
+
+    # Write unsigned deterministic release manifest
+    release_manifest = {
+        'version': '3.1.0',
+        'buildId': version,
+        'signed': False,
+        'note': 'Unsigned build manifest. Same-host checksums cannot prove publisher identity.',
+        'artifacts': {
+            rel: {'bytes': len(data), 'sha256': sha256_hex(data)}
+            for rel, data in sorted(outputs.items())
+        }
+    }
+    manifest_bytes = (json.dumps(release_manifest, indent=2) + '\n').encode('utf-8')
+    manifest_path = root / 'release-manifest.json'
+    if build_mode:
+        manifest_path.write_bytes(manifest_bytes)
+    elif not manifest_path.exists() or manifest_path.read_bytes() != manifest_bytes:
+        stale.append('release-manifest.json')
+
+    if stale:
+        sys.exit('Stale outputs: ' + ', '.join(stale))
+
+    # Enforce no APK binaries in public/
+    apks = list(pub.rglob('*.apk'))
+    assert not apks, f'APK files forbidden in public/: {apks}'
+
+    # Enforce valid CSP script hashes and connect-src 'none' on all HTML outputs
+    for html_file in pub.rglob('*.html'):
+        raw = html_file.read_bytes().decode('utf-8')
+        assert "connect-src 'none'" in raw, f"Missing connect-src 'none' in {html_file}"
+        if '<script>' in raw:
+            script = raw.split('<script>', 1)[1].split('</script>', 1)[0]
+            expected = f"script-src 'sha256-{sha256_b64(script)}'"
+            assert expected in raw, f"CSP script hash mismatch in {html_file}"
+
+    print(f'Verified deterministic release {version[:12]} ({len(outputs)} artifacts, unsigned)')
+
+
+if __name__ == '__main__':
+    main()

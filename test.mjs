@@ -1,84 +1,200 @@
-import {readFileSync} from 'node:fs'
-import assert from 'node:assert/strict'
-import vm from 'node:vm'
-const read=name=>readFileSync('public/'+name,'utf8')
-const html=read('index.html')
-const script=html.split('<script>')[1].split('</script>')[0]
-new vm.Script(script)
-new vm.Script(read('Afterglow.html').split('<script>')[1].split('</script>')[0])
-const parser=script.slice(script.indexOf('const names='),script.indexOf('async function importFiles'))
-const fixture=script.match(/let f=new Blob.*$/m)[0]
-const seq=n=>Array.from({length:n},(_,i)=>i)
-const $=()=>({checked:false})
-const run=new Function('seq','$','assert',`
-const N=String;return (async()=>{
-${parser}
-reset()
-${fixture}
-await zip(f)
-assert.equal(events.length,2)
-assert.equal(events[0].r,true)
-assert.equal(stats.bad,0)
-assert.equal(stats.skip,1)
-assert.equal(stats.media,1)
-assert.equal(duplicates[8],1)
-await zip(f)
-assert.equal(events.length,2)
-reset()
-let reads=0
-for(const path of ['messages/inbox/name/message_1.json','contacts/liked_posts.json','../reels.json','media.mp4']){
- await ingest(path,30,()=>reads++)
+import { readFileSync } from 'node:fs';
+import { createHash } from 'node:crypto';
+import assert from 'node:assert/strict';
+import vm from 'node:vm';
+import { createRequire } from 'node:module';
+
+const require = createRequire(import.meta.url);
+const { agCreateState, agIngestEntry, agReadZip, agIsReelUrl } = require('./src/parser.js');
+const { agInclusiveDays, agComputeReelSummary, agBuildPublicModel, agLocalizeEvents } = require('./src/model.js');
+const { AgPlaybackClock } = require('./src/motion.js');
+
+const read = name => readFileSync('public/' + name, 'utf8');
+
+// 1. Validate scripts parse cleanly
+new vm.Script(read('index.html').split('<script>')[1].split('</script>')[0]);
+new vm.Script(read('Afterglow.html').split('<script>')[1].split('</script>')[0]);
+new vm.Script(read('parser.worker.js'));
+
+// 2. B9: No filename handle inference in app.html
+assert.equal(/files\[0\]\.name\.match\(\/\^instagram-/.test(readFileSync('app.html', 'utf8')), false, 'B9: filename handle inference must be removed');
+
+// 3. D1: Inclusive day span (Oct 22 through Dec 4 = 44 days)
+assert.equal(agInclusiveDays('2026-10-22', '2026-12-04'), 44);
+
+// 4. D1 / R2: Timezone boundary (2026-01-01 00:15 UTC)
+const tzEvt = [{ t: Date.UTC(2026, 0, 1, 0, 15), k: 8, a: 'c1', r: true, watchClass: 'reel' }];
+assert.equal(agLocalizeEvents(tzEvt, 'UTC')[0].d, '2026-01-01');
+assert.equal(agLocalizeEvents(tzEvt, 'America/Los_Angeles')[0].d, '2025-12-31');
+
+// 5. Section 6A / R2: 100 reconciled watch events (72 Reel, 8 non-Reel video, 20 ambiguous)
+const mixWatch = [
+  ...Array.from({ length: 72 }, (_, i) => ({ t: Date.UTC(2026, 9, 22) + i * 60000, d: '2026-10-22', k: 8, r: true, watchClass: 'reel' })),
+  ...Array.from({ length: 8 }, (_, i) => ({ t: Date.UTC(2026, 9, 22) + i * 60000, d: '2026-10-22', k: 8, r: false, watchClass: 'video' })),
+  ...Array.from({ length: 20 }, (_, i) => ({ t: Date.UTC(2026, 9, 22) + i * 60000, d: '2026-10-22', k: 8, r: false, watchClass: 'ambiguous' }))
+];
+const mixRes = agComputeReelSummary(mixWatch);
+assert.equal(mixRes.confirmed, 72);
+assert.equal(mixRes.nonReelVideos, 8);
+assert.equal(mixRes.unclassified, 20);
+assert.equal(mixRes.combined, 100);
+assert.equal(mixRes.status, 'confirmed-only');
+assert.equal(mixRes.qualifier, 'Confirmed views only · Total unknown');
+
+// 6. R2: 35 unclassified views + 9 saved Reel links -> Unknown, never 35 or 9
+const unclassOnly = Array.from({ length: 35 }, (_, i) => ({ t: Date.UTC(2026, 5, 1) + i * 60000, d: '2026-06-01', k: 8, r: false, watchClass: 'unclassified' }));
+const unclassRes = agComputeReelSummary(unclassOnly);
+assert.equal(unclassRes.status, 'unknown');
+assert.equal(unclassRes.displayValue, 'Unknown');
+assert.equal(unclassRes.numericTarget, null);
+
+// 7. R2: Missing watch history vs explicitly verified zero
+assert.equal(agComputeReelSummary([]).status, 'unknown');
+const zeroRes = agComputeReelSummary([], { hasVerifiedWatchCoverage: true });
+assert.equal(zeroRes.status, 'verified-zero');
+assert.equal(zeroRes.displayValue, '0');
+assert.equal(zeroRes.numericTarget, 0);
+
+// 8. S1 / R2: View-event ID dedup across reversed part order + reject chats before decompression
+{
+  const enc = s => new TextEncoder().encode(s);
+  const partA = enc(JSON.stringify([{ view_event_id: 'ev1', timestamp: 1767225600, href: 'https://www.instagram.com/reel/abc/' }]));
+  const partB = enc(JSON.stringify([
+    { view_event_id: 'ev1', timestamp: 1767225600, type: 'video' },
+    { view_event_id: 'ev2', timestamp: 1767225900, href: 'https://www.instagram.com/reel/abc/' }
+  ]));
+  const s1 = agCreateState(false);
+  await agIngestEntry(s1, 'videos_watched.json', partA.length, async () => partA);
+  await agIngestEntry(s1, 'reels_watched.json', partB.length, async () => partB);
+  assert.equal(s1.publicEvents.length, 2, 'Two distinct view events preserved across overlap');
+  assert.equal(s1.publicEvents.filter(e => e.watchClass === 'reel').length, 2);
+
+  // Reject chats before decompression when allowChats=false, path traversal, contacts, media, >96MB
+  let reads = 0;
+  const s2 = agCreateState(false);
+  for (const p of ['messages/inbox/t1/message_1.json', 'contacts/liked_posts.json', '../reels.json', 'media/a.mp4']) {
+    await agIngestEntry(s2, p, 30, async () => { reads++; return new Uint8Array(0); });
+  }
+  await agIngestEntry(s2, 'liked_posts.json', 97000000, async () => { reads++; return new Uint8Array(0); });
+  assert.equal(reads, 0, 'Forbidden entries must never trigger readFn');
+  assert.equal(s2.publicStats.bad, 1);
+
+  // Reel URL validation (never follows links, strict instagram.com host)
+  assert.equal(agIsReelUrl('https://www.instagram.com/reel/XYZ123/'), true);
+  assert.equal(agIsReelUrl('https://evil.example/reel/XYZ123/'), false);
+  assert.equal(agIsReelUrl('/reels/ABC/'), true);
 }
-await ingest('liked_posts.json',97000000,()=>reads++)
-assert.equal(reads,0)
-assert.equal(stats.bad,1)
-const bytes=new TextEncoder().encode('[{"timestamp":1767225600},{"timestamp":1767225800}]')
-await ingest('reels_watched.json',bytes.length,()=>bytes)
-assert.equal(events.length,2)
-assert.ok(events.every(e=>e.r))
-})()`)
-await run(seq,$,assert)
-for(const scope of ['https://example.invalid/','https://example.invalid/iphone/']){
- const handlers={}
- const self={registration:{scope},addEventListener:(type,fn)=>handlers[type]=fn}
- vm.runInNewContext(read('sw.js'),{self,URL,Response,atob})
- let id
- handlers.message({data:'check-offline',ports:[{postMessage:v=>id=v}]})
- assert.ok(id && script.includes(id))
- for(const [path,expected] of [['',html],['index.html',html],['Afterglow.html',read('Afterglow.html')],['manifest.webmanifest',read('manifest.webmanifest')],['private.zip',undefined]]){
-   let response
-   handlers.fetch({request:{method:'GET',url:scope+path},respondWith:r=>response=r})
-   assert.equal(await response?.text(),expected)
- }
+
+// 9. B8 / P5: Malformed private chat never alters public stats, model, or partial flag
+{
+  const enc = s => new TextEncoder().encode(s);
+  const s = agCreateState(true);
+  const pub = enc(JSON.stringify([{ timestamp: 1767225600, type: 'reel' }]));
+  await agIngestEntry(s, 'reels_watched.json', pub.length, async () => pub);
+  await agIngestEntry(s, 'messages/inbox/secret_dir/message_1.json', 10, async () => enc('{broken'));
+  assert.equal(s.publicStats.bad, 0);
+  assert.equal(s.privateStats.bad, 1);
+  const model = agBuildPublicModel({
+    publicEvents: s.publicEvents, publicFound: s.publicFound, publicStats: s.publicStats,
+    duplicates: s.duplicates, period: '2026', since: '2026-01-01', until: '2026-12-31',
+    zone: 'UTC', ownerHandle: '', mask: true, gapMin: 5, nightStart: 0, nightEnd: 5,
+    isDemo: false, hasVerifiedWatchCoverage: false
+  });
+  assert.equal(model.partial, false);
+  assert.equal(model.reelSummary.confirmed, 1);
 }
-console.log('Importer and offline worker checks passed')
-// Exercise story logic with inert controls. Actual layout and saving need smoke.py.
-const noop=()=>{}
-const paint=new Proxy({measureText:()=>({width:0})},{get:(t,k)=>t[k]??noop})
-const element=()=>({value:'',children:[],style:{},classList:{toggle:noop},setAttribute:noop,
- removeAttribute:noop,remove:noop,focus:noop,close:noop,replaceChildren:noop,append:noop,
- add:noop,querySelector:element,getContext:()=>paint})
-const controls=new Map([...html.matchAll(/\bid=([\w-]+)/g)].map(m=>[m[1],element()]))
-const document={getElementById:id=>controls.get(id),querySelector:element,querySelectorAll:()=>[],
- createElement:element,addEventListener:noop,body:element()}
-const context={document,window:{},navigator:{userAgent:''},matchMedia:()=>({matches:true}),
- scrollTo:noop,setTimeout,clearTimeout,Option:class{},TextDecoder,assert}
-const standalone=read('Afterglow.html').split('<script>')[1].split('</script>')[0]
-vm.runInNewContext(standalone+`
-$('zone').value='UTC'
-$('night').value='0'
-$('period').value='2026'
-$('gap').value='5'
-demo()
-build()
-assert.equal(cards.length,12)
-assert.equal(cards[7].big,'2,841')
-for(let i=1;i<12;i++)move(1)
-assert.equal(index,11)
-wipe()
-assert.equal(cards,null)
-assert.equal(events,null)
-assert.equal($('mask').checked,true)
-assert.equal($('chats').checked,false)
-`,context)
-console.log('12-card logic and reset checks passed')
+
+// 10. Account conflict detection stops merge
+{
+  const enc = s => new TextEncoder().encode(s);
+  const s = agCreateState(false);
+  const a1 = enc(JSON.stringify({ account_username: 'alice', liked_posts: [{ timestamp: 1767225600 }] }));
+  const a2 = enc(JSON.stringify({ account_username: 'bob', liked_posts: [{ timestamp: 1767225900 }] }));
+  await agIngestEntry(s, 'liked_posts_1.json', a1.length, async () => a1);
+  await agIngestEntry(s, 'liked_posts_2.json', a2.length, async () => a2);
+  assert.equal(s.accountConflict, true);
+}
+
+// 11. B5: Oldest save is selected-period only & generic video does not trigger Reels Regular
+{
+  const pub = [
+    { k: 3, t: Date.UTC(2024, 0, 10), a: 'old_creator', r: false },
+    { k: 3, t: Date.UTC(2026, 2, 15), a: 'new_creator', r: false },
+    ...Array.from({ length: 50 }, (_, i) => ({ k: 8, t: Date.UTC(2026, 5, 1) + i * 60000, a: 'v1', r: false, watchClass: 'unclassified' }))
+  ];
+  const m = agBuildPublicModel({
+    publicEvents: pub, publicFound: new Set([3, 8]),
+    publicStats: { bad: 0, budgetExceeded: false }, duplicates: Array(14).fill(0),
+    period: '2026', since: '2026-01-01', until: '2026-12-31', zone: 'UTC',
+    ownerHandle: '', mask: true, gapMin: 5, nightStart: 0, nightEnd: 5,
+    isDemo: false, hasVerifiedWatchCoverage: false
+  });
+  assert.equal(m.persona, 'Video Regular', 'B5: generic videos must not be labeled Reels Regular');
+  assert.ok(m.cards[4].lines.some(l => l.includes('2026-03-15')), 'B5: oldest save must come from selected period');
+  assert.ok(!m.cards[4].lines.some(l => l.includes('2024-01-10')));
+}
+
+// 12. B4 / M3 / M4: Controllable monotonic clock, simultaneous pause reasons, counter targets
+{
+  let t = 0;
+  const clk = new AgPlaybackClock({ cardDurationMs: 8500, counterDurationMs: 1200, now: () => t });
+  clk.startCard();
+  clk.startCounter();
+  assert.equal(clk.counterValue(12345678), 0);
+  t = 300; // 25% of counter
+  clk.tick();
+  const mid = clk.counterValue(12345678);
+  assert.ok(mid > 0 && mid < 12345678);
+  clk.pause('manual');
+  clk.pause('inspecting');
+  t = 30300; // hidden for 30s
+  clk.resume('inspecting');
+  assert.equal(clk.pauseReasons.has('manual'), true, 'Closing modal must not override manual pause');
+  assert.equal(clk.tick().shouldAdvance, false);
+  clk.resume('manual');
+  t += 900; // remaining 900ms of counter
+  clk.tick();
+  assert.equal(clk.counterValue(12345678), 12345678);
+  for (const tgt of [0, 1, 999, 1000, 12345678]) {
+    assert.equal(clk.counterValue(tgt), tgt);
+  }
+  clk.setReducedMotion(true);
+  assert.equal(clk.counterValue(999), 999);
+}
+
+// 13. B2: Service worker scopes, no auto skipWaiting/clients.claim, inventory check
+for (const scope of ['https://example.invalid/', 'https://example.invalid/iphone/']) {
+  const handlers = {};
+  let skipped = false, claimed = false;
+  const self = {
+    registration: { scope },
+    skipWaiting: () => { skipped = true; },
+    clients: { claim: () => { claimed = true; } },
+    addEventListener: (type, fn) => { handlers[type] = fn; }
+  };
+  vm.runInNewContext(read('sw.js'), { self, URL, Response, atob });
+  handlers.install?.({ waitUntil: p => p });
+  handlers.activate?.({ waitUntil: p => p });
+  assert.equal(skipped, false, 'B2: must not skipWaiting automatically on install');
+  assert.equal(claimed, false, 'B2: must not clients.claim automatically on activate');
+  let reply;
+  handlers.message({ data: { type: 'check-offline' }, ports: [{ postMessage: v => { reply = v; } }] });
+  assert.ok(reply && reply.buildId && reply.scope === scope && Array.isArray(reply.assets));
+  let res;
+  handlers.fetch({ request: { method: 'GET', url: scope + 'index.html' }, respondWith: r => { res = r; } });
+  assert.equal(await res.text(), read('index.html'));
+  let blocked;
+  handlers.fetch({ request: { method: 'GET', url: scope + 'index.html?x=1' }, respondWith: r => { blocked = r; } });
+  assert.equal(blocked, undefined, 'Query strings must never be served from SW cache');
+}
+
+// 14. C1: Verify release-manifest.json hashes
+const manifest = JSON.parse(readFileSync('release-manifest.json', 'utf8'));
+assert.equal(manifest.signed, false);
+for (const [rel, meta] of Object.entries(manifest.artifacts)) {
+  const data = readFileSync('public/' + rel);
+  assert.equal(data.length, meta.bytes);
+  assert.equal(createHash('sha256').update(data).digest('hex'), meta.sha256);
+}
+
+console.log('ALL UNIT & CONTRACT CHECKS PASSED (14 suites, 0 failed)');

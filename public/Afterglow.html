@@ -1,571 +1,2440 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-N7KKqjs9n+b3D/IqdnCErrlJVoECWnaywR/2+oSd07k='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
-<meta name=referrer content=no-referrer><title>Afterglow • Instagram recap</title>
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-4XhkZbSKAy48Vn9BzlPqEBX4AaKE5RiTdJ4sFrM+Dw4='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta name=referrer content=no-referrer>
+<meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
+<meta name=robots content="index, follow">
+<meta property=og:type content=website>
+<meta property=og:title content="AfterGlow — Total Reels Watched">
+<meta property=og:description content="Count recorded Reel views from your Instagram JSON export locally in your browser. Zero uploads, zero telemetry, chats off by default.">
+<meta name=twitter:card content=summary>
+<title>AfterGlow — Total Reels Watched</title>
+
 <style>
-*{box-sizing:border-box}body{margin:auto;background:#f7f5ec;color:#201e27;font:16px/1.5 Arial,sans-serif;max-width:1200px;padding:0 5vw 6vh}header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}header{padding:23px 0;border-bottom:1px solid #25223030;margin-bottom:32px}.logo{font-size:24px;font-weight:900;letter-spacing:-1.5px}.logo:before{content:'✳︎';color:#f44024;margin-right:7px}small,.tag{font:bold 12px/1.5 monospace;letter-spacing:1px;text-transform:uppercase}.tag{color:#524d60}h1,h2,h3,p{margin:0 0 18px}h1,h2{font-size:clamp(44px,6vw,86px);line-height:.99;letter-spacing:-.068em}h2{font-size:clamp(34px,4vw,55px)}h3{font-size:22px;letter-spacing:-.7px}em{font-family:Georgia;color:#e83b21;font-weight:400}p{color:#57535c;max-width:54ch}button,select,input,a{font:inherit;accent-color:#ed452d}button,a{display:inline-block;cursor:pointer;color:inherit;text-decoration:none;border:1px solid #211e2933;background:transparent;font-size:14px;font-weight:bold;padding:12px 17px;border-radius:40px}button:hover,a:hover{background:#e7e2d8;color:#191923}.go{background:#211e29;color:white;border:none;padding:16px 22px}.go:hover{background:#df3820;color:white}button:disabled{opacity:.4;cursor:default}nav{justify-content:flex-start;margin:15px 0}section,details{padding:22px;background:#fffdf7;border:1px solid #201e2726;border-radius:22px;margin:16px 0}summary{cursor:pointer;font-weight:bold}details[open] summary{margin-bottom:18px}.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:32px;align-items:center;padding:3vh 0 6vh}.art{position:relative;margin:auto;width:85%;max-width:350px;transform:rotate(5deg);background:#b9a1fc;border-radius:26px;box-shadow:-12px 12px #201e27;overflow:hidden}.art svg{display:block;width:100%}.art small{position:absolute;top:5%;left:8%;font-size:clamp(8px,2vw,12px);white-space:nowrap}.hero h1{margin:24px 0}.hero p{font-size:18px}.drop{border:2px dashed #928d9e;padding:26px;text-align:center;border-radius:18px;margin:12px 0}.over{background:#d6f692}input:not([type=checkbox]),select{max-width:100%;padding:10px;border:1px solid #ccc;border-radius:12px;background:white}label{display:inline-block;margin:6px 6px 6px 0;font-size:14px}input[type=checkbox]{width:18px;height:18px;vertical-align:middle}.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,260px),1fr));gap:18px}.item{min-width:0}.poster,canvas{display:block;width:100%;padding:0;border:none;border-radius:18px}.item .row{margin-top:7px}.item button:not(.poster){padding:8px 12px}.stat{background:#d3f871}.muted{color:#666175;font-size:14px}.line{border-bottom:1px solid #ddd;padding:9px 0}.line small{letter-spacing:0}#viewer{position:fixed;inset:0;z-index:3;background:#131218fa;color:white;display:grid;justify-items:center;align-content:center;gap:8px}#viewer[hidden],[hidden]{display:none!important}#viewer canvas{width:min(94vw,calc((100dvh - 155px)*.5625));touch-action:none;cursor:pointer}#viewer button{border-color:#ffffff52;padding:8px 12px}#viewer nav{margin:0;justify-content:center;gap:5px}progress{accent-color:#c5f473;width:min(88vw,370px);height:6px}#notice{color:#b22f18;font-weight:bold}li{margin:10px 0}footer{margin-top:36px}.tabs button[aria-pressed=true]{background:#bfa9ff}.steps{counter-reset:num}.steps div{padding:14px;margin:8px 0;background:#f4f1e9;border-radius:14px}.steps div:before{counter-increment:num;content:'0' counter(num);margin-right:14px;color:#bd351d;font:bold 14px monospace}.steps b{background:#ddfa8c;padding:3px}
-@media(max-width:700px){.hero{grid-template-columns:1fr}.art{width:61%}header{margin-bottom:10px}.hero h1{font-size:14vw}.hero p{font-size:16px}section,details{padding:16px}.logo{font-size:21px}header button{padding:9px}.drop{padding:13px}.hero{padding-bottom:30px}.hero nav{gap:7px}}
-dialog{border:none;border-radius:20px;width:min(92vw,740px);max-height:83dvh;background:#fffdf7;color:inherit;padding:20px;overflow-wrap:anywhere}dialog::backdrop{background:#16121acf}dialog h3{margin:0}dialog nav{gap:6px}dialog button{padding:10px}dialog .line{display:grid;gap:4px}dialog .line span{color:#524d60}#viewer canvas{width:min(94vw,calc((100dvh - 190px)*.5625))}#viewer nav button{padding:9px}#viewer nav{max-width:98vw}button:focus-visible,select:focus-visible,a:focus-visible{outline:3px solid #7760ed;outline-offset:3px}body{overflow-wrap:anywhere}#steps div.current{border:2px solid #46396c;background:#eee7ff}#steps div[hidden]{display:none}#steps b{line-height:1.85}#notice{margin-top:10px}#me{max-width:100%}label{max-width:100%}#gallery canvas:focus{outline:2px solid}
-#walk{margin:auto;max-width:380px;text-align:center}#illustration{background:white;border:5px solid #25232e;margin:10px auto;border-radius:24px;text-align:left;padding:18px}#illustration span,#illustration b{display:block;padding:9px;border-bottom:1px solid #eee}#illustration b{background:#dcfa89;border-radius:10px}#illustration b:after{content:"  ←";color:#6843ae}#checks{white-space:pre-line;line-height:1.7;margin:12px 0}button{min-height:42px}#viewer{overflow:auto;padding:6px 0}#viewer canvas{width:min(94vw,calc((100dvh - 194px)*.5625))}#viewer nav button{min-height:38px}#viewer nav{gap:4px}#viewer small{font-size:10px}
-@media(max-height:510px) and (orientation:landscape){#viewer{grid-template-columns:1fr auto 1fr;grid-template-rows:auto auto;align-items:center;gap:6px}#viewer progress{grid-column:1/-1}#viewer canvas{width:calc((100dvh - 52px)*.5625)}#viewer nav{flex-direction:column;gap:4px}#viewer small{display:none}}
-@media(max-height:340px){#viewer nav button{min-height:30px;padding:5px 9px}}
-header{display:grid;grid-template-columns:auto 1fr auto;align-items:center}#actions{justify-self:end}.author{letter-spacing:-.4px;font-size:16px;font-weight:700;justify-self:end;white-space:nowrap}.author::before{display:inline-block;content:"";width:8px;height:8px;margin:0 7px 1px 0;border-radius:100%;background:#ff5836}#actions button{padding:9px 14px;min-height:36px}
-@media(max-width:660px){header{grid-template-columns:auto auto;gap:8px;padding:14px 0 9px}.author{grid-row:1;grid-column:2;font-size:14px}#actions{grid-row:2;grid-column:1/-1;justify-self:start}#actions button{font-size:13px;padding:7px 12px}.hero{padding-top:5px}}
-@media(max-width:350px){.author{font-size:12px}.author::before{display:none}.logo{font-size:19px}}
-#privacyOpen{font-size:.93rem;margin-top:12px;background:none;color:inherit;border:0;border-radius:0;padding:8px 0;text-decoration:underline;text-underline-offset:4px}
-#privacyCenter{width:min(92vw,560px);max-height:84vh;overflow:auto;padding:0 22px 20px;background:#fffdf6;color:#201e27;border:0;border-radius:24px;line-height:1.5}
-#privacyCenter .row{position:sticky;top:0;background:inherit;padding:14px 0;border-bottom:1px solid #211e2926}
-#privacyCenter h3{font-size:1.2rem;margin:0}#privacyCenter p{margin:16px 0;font-size:1rem}#privacyCenter::backdrop{background:#201e2799}
-#privacyCenter aside{padding:16px;background:#e8e1ff;border-radius:16px}#privacyCenter aside p{margin:6px 0}
-body{background:#faf6eb;color:#251d1b;max-width:1340px}
-header{margin-bottom:0;border-color:#37271e29}
-.logo:before,em{color:#c23618}
-.hero{grid-template-columns:1fr 1fr;padding:clamp(42px,6vw,92px) 0 48px;gap:1vw}
-.hero h1{font-size:clamp(48px,7.4vw,103px);letter-spacing:-.075em;line-height:.94}
-.hero p{max-width:42ch;line-height:1.55}
-.hero nav{margin:26px 0 16px}
-.hero nav button{padding:16px 24px}
-.go{background:#be3416}
-.go:hover{background:#93230b}
-#status{display:inline-flex;align-items:center;gap:9px;letter-spacing:.06em}
-#status:before{content:'';width:9px;height:9px;border-radius:50%;background:#cb5c14}
-#status.ready:before{background:#347451;box-shadow:0 0 0 4px #3474511a}
-.stage{text-align:center;min-width:0;background:radial-gradient(ellipse,#ffc27b70,transparent 69%)}
-#deck{position:relative;width:52%;max-width:288px;aspect-ratio: .65;margin:18px auto 36px;perspective:950px;container-type:inline-size;touch-action:pan-y}
-.sample{position:absolute;inset:0;border-radius:7cqw;padding:9cqw 7cqw;overflow:hidden;text-align:left;box-shadow:0 15px 30px #30150d36,inset 0 0 0 1px #ffffff54;font:bold 8cqw/1 Arial;letter-spacing:-.05em;transition:transform .62s cubic-bezier(.2,.82,.23,1),opacity .4s;transform:rotate(3deg);z-index:2}
-.sample small,.sample footer{display:block;font:bold 4cqw monospace;letter-spacing:.05em}
-.sample strong{display:block;font-size:22cqw;letter-spacing:-.085em;line-height:.9;margin:12cqw 0 4cqw}
-.sample footer{position:absolute;bottom:8cqw;left:7cqw;right:7cqw;border-top:1px solid;padding-top:4cqw}
-.cover{background:radial-gradient(ellipse at 100% 90%,#ff8342,transparent 46%),linear-gradient(145deg,#7150ff,#201535 54%,#602449);color:#fff3db}
-.planet,.moon,.spokes{position:absolute;width:55%;aspect-ratio:1;border-radius:50%;left:22%;top:47%;background:linear-gradient(#ffdc74,#ff5225 65%,#751d45);box-shadow:0 0 45px #ff6163}
-.planet:after,.planet:before{content:"";position:absolute;inset:35% -36%;border-radius:100%;border:1.2cqw solid #fff4d4;transform:rotate(-22deg);border-top-color:transparent}
-.planet:before{transform:rotate(-32deg);border-width:.5cqw}
-.pink{background:#f8b1d7}
-.moon{background:none;box-shadow:inset 10cqw -5cqw #341e4c;left:40%;top:46%;transform:rotate(-25deg)}
-.orange{background:#ff572c}
-.spokes{background:repeating-conic-gradient(#ffe498 0 8deg,transparent 8deg 15deg);width:69%;left:15%;top:39%;box-shadow:none}
-.sample.left,.sample.right{z-index:1}
-.left{transform:translate(-41%,5%) rotate(-15deg) scale(.86)}
-.right{transform:translate(41%,4%) rotate(17deg) scale(.86)}
-.pager{display:flex;align-items:center;gap:16px;justify-content:center}
-.pager button{width:42px;padding:0;font-size:20px}
-.ribbon{position:absolute;inset:0;z-index:4;pointer-events:none;background:linear-gradient(transparent 48%,tomato 48% 53%,transparent 53%),linear-gradient(90deg,transparent 47%,tomato 47% 54%,transparent 54%);transform:rotate(3deg);opacity:0}
-.ribbon:after{content:"∞";position:absolute;top:50%;left:50%;transform:translate(-50%,-56%);font: bold 46cqw Arial;color:#ffac77;text-shadow:0 4px 9px #96190077}
-@keyframes unwrap{0%,55%{opacity:1}100%{opacity:0;transform:rotate(-8deg) scale(1.17)}}
-@keyframes fan{0%,40%{transform:rotate(3deg) scale(.94)}}
-@keyframes rise{from{opacity:.2;transform:translateY(12px) rotate(-1deg)}}
-@media(prefers-reduced-motion:no-preference){
-.ribbon{animation:unwrap 1.1s both}
-.sample{animation:fan 1.5s ease-out}
-#illustration b,main:not(#home),.item{animation:rise .35s ease-out}
-}
+:root{--bg:#faf6eb;--surface:#fffdf7;--ink:#251d1b;--muted:#58504d;--accent:#be3416;--accent-hover:#93230b;--line:#37271e29;--lime:#d4fa77;--lavender:#c1a5fd;--radius:20px;--space:4px}
+*{box-sizing:border-box}
+body{margin:auto;background:var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif;max-width:1280px;padding:0 5vw 6vh;overflow-wrap:anywhere}
+header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
+header{display:grid;grid-template-columns:auto 1fr auto;align-items:center;padding:20px 0;border-bottom:1px solid var(--line);margin-bottom:24px}
+.logo{font-size:24px;font-weight:900;letter-spacing:-1.2px}.logo:before{content:'✳︎ ';color:var(--accent)}
+.author{font-size:15px;font-weight:700;justify-self:end;white-space:nowrap}
+#actions{justify-self:end;display:flex;gap:8px;flex-wrap:wrap}
+small,.tag{font:700 12px/1.5 monospace;letter-spacing:.06em;text-transform:uppercase}.tag{color:var(--muted)}
+h1,h2,h3,p{margin:0 0 16px}
+h1{font-size:clamp(40px,6.8vw,88px);line-height:.96;letter-spacing:-.06em}
+h2{font-size:clamp(28px,4vw,48px);line-height:1.04;letter-spacing:-.04em}
+h3{font-size:20px;letter-spacing:-.02em}
+p{color:var(--muted);max-width:56ch}
+button,select,input,a{font:inherit;accent-color:var(--accent)}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:42px;cursor:pointer;color:inherit;text-decoration:none;border:1px solid #211e2938;background:transparent;font-size:14px;font-weight:700;padding:10px 16px;border-radius:40px}
+button:hover,a.btn:hover{background:#e7e2d8}
+.go{background:var(--accent);color:#fff;border:none;padding:14px 22px}.go:hover{background:var(--accent-hover);color:#fff}
+button:disabled{opacity:.45;cursor:default}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #6b4ce6;outline-offset:3px}
+nav{justify-content:flex-start;margin:14px 0}
+section,details{padding:20px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:16px 0}
+summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
+.hero{display:grid;grid-template-columns:1.25fr 1fr;gap:28px;align-items:center;padding:24px 0 28px}
+.badges{display:flex;gap:8px;flex-wrap:wrap;margin-bottom:16px}
+.pill{display:inline-flex;align-items:center;gap:6px;padding:4px 10px;border-radius:20px;border:1px solid var(--line);font:700 11px/1.4 monospace;text-transform:uppercase;color:var(--muted)}
+.pill.ok{background:#e3f6e9;color:#1e5638;border-color:#1e563833}
+.pill.warn{background:#fff0df;color:#7a3e00;border-color:#7a3e0033}
+.stage{text-align:center;min-width:0;padding:12px 0}
+#deck{position:relative;width:62%;max-width:270px;aspect-ratio:.64;margin:0 auto 20px;perspective:900px;touch-action:pan-y}
+.sample{position:absolute;inset:0;border-radius:20px;padding:20px 18px;overflow:hidden;text-align:left;box-shadow:0 12px 26px #30150d2e;font:700 18px/1.1 Arial;letter-spacing:-.03em;transition:transform .42s ease,opacity .3s;z-index:2;display:flex;flex-direction:column;justify-content:space-between}
+.sample strong{display:block;font-size:clamp(26px,3.2vw,38px);line-height:1;letter-spacing:-.04em;margin-top:12px}
+.sample.cover{background:#211d30;color:#fff8ea}
+.sample.pink{background:#f8c4df;color:#251d1b}
+.sample.orange{background:#ff6b42;color:#251d1b}
+.sample.left{transform:translate(-34%,4%) rotate(-12deg) scale(.86);z-index:1}
+.sample.right{transform:translate(34%,4%) rotate(12deg) scale(.86);z-index:1}
+.pager{display:flex;align-items:center;gap:12px;justify-content:center}
+.drop{border:2px dashed #8a7f7a;padding:24px;text-align:center;border-radius:16px;margin:12px 0}
+.drop.over{background:var(--lime)}
+input:not([type=checkbox]),select{max-width:100%;padding:10px;border:1px solid #bbb3ae;border-radius:12px;background:#fff}
+label{display:inline-flex;align-items:center;gap:8px;margin:6px 12px 6px 0;font-size:14px}
+input[type=checkbox]{width:18px;height:18px}
+.stat{background:var(--lime);border-color:#251d1b26}
+.reelHero{font-size:clamp(44px,9vw,92px);font-weight:900;line-height:1;letter-spacing:-.05em;font-variant-numeric:tabular-nums;margin:8px 0}
+.demoBadge{display:inline-block;background:#251d1b;color:#fff;padding:3px 9px;border-radius:6px;font:700 11px monospace;letter-spacing:.06em;margin-bottom:8px}
+.grid{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,250px),1fr));gap:18px}
+.item{min-width:0}
+.poster,canvas{display:block;width:100%;padding:0;border:none;border-radius:16px}
+.muted{color:var(--muted);font-size:14px}
+.line{display:grid;gap:3px;border-bottom:1px solid #e4ddd5;padding:9px 0}
+#notice{color:#9d240b;font-weight:700;margin-top:10px}
+#viewer{position:fixed;inset:0;z-index:20;background:#131218fa;color:#fff;display:grid;justify-items:center;align-content:center;gap:8px;padding:10px;overflow:auto}
+#viewer[hidden],[hidden]{display:none!important}
+#viewer canvas{width:min(94vw,calc((100dvh - 205px)*.5625));touch-action:none;cursor:pointer}
+#viewer button{border-color:#ffffff52;padding:8px 12px;color:#fff}
+#viewer nav{margin:0;justify-content:center;gap:6px}
+progress{accent-color:#c5f473;width:min(88vw,380px);height:6px}
+dialog{border:none;border-radius:20px;width:min(92vw,720px);max-height:84dvh;background:var(--surface);color:inherit;padding:20px;overflow:auto}
+dialog::backdrop{background:#16121acf}
+.tabs button[aria-pressed=true]{background:var(--lavender)}
+.steps div{padding:12px 14px;margin:8px 0;background:#f4f1e9;border-radius:12px}.steps b{background:#ddfa8c;padding:2px 5px;border-radius:4px}
+.steps div.current{border:2px solid #46396c;background:#eee7ff}
+#walk{margin:auto;max-width:380px;text-align:center}
+#illustration{background:#fff;border:4px solid #25232e;margin:10px auto;border-radius:20px;text-align:left;padding:16px}
+#illustration span,#illustration b{display:block;padding:8px;border-bottom:1px solid #eee}
+#illustration b{background:#dcfa89;border-radius:8px}
+#concealed{position:fixed;inset:0;z-index:50;background:var(--bg);color:var(--ink);display:grid;place-content:center;text-align:center;padding:24px}
+#printNote{display:none}
+.exportBar{position:sticky;top:0;z-index:5;background:var(--bg);padding:8px 0;border-bottom:1px solid var(--line);display:flex;gap:8px;flex-wrap:wrap;align-items:center}
+footer{margin-top:36px;padding-top:16px;border-top:1px solid var(--line);display:flex;justify-content:space-between;flex-wrap:wrap;gap:12px;font-size:13px;color:var(--muted)}
+footer nav{margin:0;gap:12px}
+footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
+@media(max-width:760px){.hero{grid-template-columns:1fr}.hero nav button{padding:12px 16px}#deck{max-width:210px}header{grid-template-columns:auto auto}.author{grid-row:1;grid-column:2}#actions{grid-row:2;grid-column:1/-1;justify-self:start}}
 @media(prefers-reduced-motion:reduce){.sample{transition:none}}
-@media(max-width:760px){
-.hero{grid-template-columns:1fr;gap:24px;padding:30px 0}
-.hero h1{font-size:min(15vw,80px);margin:18px 0}
-.hero nav button{padding:14px 15px}
-.hero nav{margin:16px 0 12px}
-#deck{max-width:220px}
-#status{font-size:11px}
-}
+@media print{header,main,footer,#viewer,dialog,#concealed{display:none!important}#printNote{display:block!important;padding:40px;font:16px Arial,sans-serif}}
 </style>
-<header><div class=logo>afterglow</div><div id=actions></div><span class=author>@the.suryaputraa</span></header>
-<main id=home><noscript>Open this downloaded HTML file in a browser with JavaScript enabled. A document preview may disable interactive features.</noscript>
-<div class=hero>
-<div><small id=status role=status>On-device · Checking offline access</small>
-<h1>Your year in<br><em>double taps.</em></h1>
-<p>Turn your Instagram export into 12 story cards. See who you kept coming back to, what you saved and when you stayed up scrolling.</p>
-<nav><button class=go data-action="pick.click()">Choose export ↗</button><button data-action="demo()">Try the demo ▷</button></nav>
-<div class=muted>No login &nbsp; · &nbsp; No uploads &nbsp; · &nbsp; No analytics</div>
-<button id=privacyOpen aria-haspopup=dialog>How your data stays private</button>
+<div id=printNote>AfterGlow keeps personal Instagram recap data out of print output. Use explicit Save PNG inside the app to export reviewed cards.</div>
+<header>
+  <div class=logo>afterglow</div>
+  <div id=actions></div>
+  <span class=author>@the.suryaputraa</span>
+</header>
+<div id=concealed hidden role=dialog aria-modal=true aria-label="Recap hidden">
+  <h2>Recap hidden</h2>
+  <p>Your session is concealed while inactive or hidden.</p>
+  <nav style="justify-content:center">
+    <button class=go id=resumeBtn>Resume recap</button>
+    <button id=concealWipe>Delete my data</button>
+  </nav>
 </div>
-<div class=stage>
-<div id=deck aria-label="Sample cards">
-<div class="sample cover"><small>✳ afterglow　 /　 01</small><strong>My year<br>in focus.</strong><div class=planet></div><footer>2026　✴　RECAP</footer></div>
-<div class="sample pink"><small>✳ afterglow　 /　 06</small><strong>The<br>Night<br>Owl.</strong><div class=moon></div><footer>AFTER HOURS　☾</footer></div>
-<div class="sample orange"><small>✳ afterglow　 /　 08</small><strong>2,841</strong>Reels watched<div class=spokes></div><footer>WATCH HISTORY　↗</footer></div>
-<div class=ribbon></div>
-</div>
-<div class=pager><button id=prev aria-label="Previous sample">←</button><small id=count aria-live=polite>Sample 01 / 03</small><button id=next aria-label="Next sample">→</button></div>
-</div></div>
-<details id=diagnostics><summary>Check this device offline</summary>
-<p>Wait for “Ready for aeroplane mode” or save the offline HTML. Keep your export in local storage on your device. Switch on aeroplane mode, turn off Wi-Fi and reopen the file. Run the check before choosing a personal export. It uses a tiny synthetic archive.</p>
-<a id=portable href="./Afterglow.html" download>Save offline HTML</a> <button id=checkDevice>Run device check</button><div role=status id=checks></div>
-<p class=muted>Network status comes from the browser. This test cannot read radio settings, verify your operating system’s share sheet or confirm a physical file was saved.</p></details>
-<section><h3>Import your data</h3><div class=drop id=drop>Drop all ZIP parts from one export here<br><p style="margin:8px auto">Choose JSON format in Instagram. Photos and videos are skipped.</p><button data-action="pick.click()">Select ZIP or JSON</button> <button data-action="demo()">Use demo data</button></div>
-<label><input id=chats type=checkbox autocomplete=off> Count one-to-one chats</label>
-<p class=muted>Off by default. If enabled, chat files are decompressed locally. Participant names, sender labels and dates support private counts. Chat bodies are skipped by the metadata reader. Message text is never displayed or used for rankings. Private chat results stay out of images.</p>
-<input id=pick hidden type=file multiple accept=".json,.zip"><button hidden id=cancel data-action="wipe()">Cancel and clear</button><div id=notice role=status></div></section>
-<details id=guide><summary>How to get your Instagram export</summary><nav class=tabs id=devices></nav><div id=walk hidden><small>Illustrated guide · labels may vary</small><div id=illustration></div></div><div class=steps id=steps></div><nav><button id=backStep>Previous</button><button id=nextStep>Walk through steps</button><button id=allSteps>Show all</button></nav>
-<p>Include likes, comments, saves, connections, content, story activity, searches and ads information for watch and view history. Messages are optional. Download every ZIP part when Meta notifies you. Keep the files on your device for offline use.</p>
-<button data-action="remind()">Calendar reminder for tomorrow (.ics)</button></details>
-<details><summary>What’s in the 12 cards?</summary><ol id=chapters></ol></details>
-<details><summary>Privacy and offline use</summary>Save this HTML file and your export locally. Open the file in a current browser with JavaScript enabled. You can disconnect before opening it. Requesting the export requires internet. Your browser can remove offline access if site data is cleared. The host may log requests for the app itself. The recap runs in memory with no analytics or saved recap data. Clear it with Delete my data or close this tab. Saved files remain on your device. Original ZIPs and downloaded images are never removed. Sharing hands a PNG to another app. Your browser and extensions remain outside this app’s control. Only use exports you trust. This independent tool is unaffiliated with Meta.</details></main>
-<main id=setup hidden><h2>Inside your export</h2><div id=audit></div>
-<section><h3>Choose your recap</h3><label>Period <select id=period></select></label><div id=dates hidden><label>From <input type=date id=since></label><label>To <input type=date id=until></label></div>
-<label>Time zone <select id=zone></select></label><br><label>Exclude your username <input id=me placeholder="@username" autocomplete=off autocorrect=off autocapitalize=none spellcheck=false></label><br>
-<label><input id=dm type=checkbox> Include private chat counts</label><div id=identity hidden><label>Your chat display name <select id=sender></select></label><p class=muted>Optional. Pick your own name to show the percentage you sent. Identical names can be ambiguous.</p></div><button hidden id=forget>Erase chat data now</button><div id=dmHelp class=muted></div>
-<details><summary>Fine-tune estimates</summary><label>Scroll break <input type=range min=1 max=30 value=5 id=gap><output id=minutes>5</output> min</label><br><label>Late night from <select id=night></select></label><label> until <select id=dawn></select></label></details>
-<label><input type=checkbox id=still> Manual story playback</label><div id=ready aria-live=polite></div><button class=go id=unwrap data-action="build()">Play my recap →</button></section></main>
-<main id=pack hidden><h2>Your share pack</h2><div id=headline></div><nav><button class=go data-action="play(0)">Replay story</button><button id=bulk data-action="bundle()">Save selected</button><button data-action="configure()">Change period</button></nav>
-<label><input type=checkbox checked id=mask> Replace usernames with numbered aliases</label><label><input type=checkbox id=reduce> Reduce motion</label>
-<button data-action="detail()">Explore the numbers ↗︎</button><details><summary>How we calculated this</summary><div id=methods></div></details>
-<p class=muted>Tap a card to open. PNGs are 1080 × 1920. Private chats are excluded. Review before sharing.</p><div id=gallery class=grid></div></main>
+<main id=home>
+  <noscript>Open this HTML file in a browser with JavaScript enabled. Document previews may disable scripts.</noscript>
+  <div class=hero>
+    <div>
+      <div class=badges>
+        <span class=pill id=statusLocal role=status>Waiting</span>
+        <span class=pill id=statusOffline role=status>Checking offline files…</span>
+        <span class=pill id=statusTest role=status>Self-test not run</span>
+      </div>
+      <h1>Total Reels Watched</h1>
+      <p>Choose your Instagram export to count recorded Reel views on this device.</p>
+      <nav>
+        <button class=go data-action="pick.click()">Choose export</button>
+        <button data-action="demo()">Try the demo</button>
+      </nav>
+      <div class=muted>No login · No uploads · No analytics · Chats off by default</div>
+      <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
+        <button id=privacyOpen aria-haspopup=dialog style="border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px">Privacy &amp; concerns</button>
+        <button id=updateBtn hidden>Update app (between sessions)</button>
+      </div>
+    </div>
+    <div class=stage>
+      <div id=deck aria-label="Sample card preview">
+        <div class="sample cover"><small>DEMO · 01</small><strong>Total Reels Watched</strong><small>Recorded views only</small></div>
+        <div class="sample pink"><small>DEMO · 06</small><strong>Night Owl</strong><small>Deterministic rule</small></div>
+        <div class="sample orange"><small>DEMO · 08</small><strong>Reels Report</strong><small>Confirmed vs video</small></div>
+      </div>
+      <div class=pager>
+        <button id=prev aria-label="Previous sample">←</button>
+        <small id=count aria-live=polite>Sample 01 / 03</small>
+        <button id=next aria-label="Next sample">→</button>
+      </div>
+    </div>
+  </div>
+  <section>
+    <h3>Import your data</h3>
+    <div class=drop id=drop>
+      Drop all ZIP parts from one export here<br>
+      <p style="margin:8px auto">Choose JSON format in Instagram. Photos and videos are skipped.</p>
+      <button data-action="pick.click()">Select ZIP or JSON</button>
+      <button data-action="demo()">Use demo data</button>
+    </div>
+    <label><input id=chats type=checkbox autocomplete=off> Count one-to-one chats (optional)</label>
+    <p class=muted>Off by default. When off, message files are rejected before decompression. When enabled, raw chat bytes pass through the local reader solely to count participant metadata; message text is discarded and never appears on cards.</p>
+    <input id=pick hidden type=file multiple accept=".json,.zip">
+    <button hidden id=cancel data-action="cancelImport()">Cancel import</button>
+    <div id=notice role=status aria-live=polite></div>
+  </section>
+  <details id=diagnostics>
+    <summary>Offline readiness &amp; device self-test</summary>
+    <p>Save the portable offline HTML for use without a server or keep the hosted app prepared in this browser. The self-test uses a tiny synthetic archive in memory.</p>
+    <a class=btn id=portable href="./Afterglow.html" download>Save offline HTML</a>
+    <button id=checkDevice>Run device check</button>
+    <button id=removeOffline>Remove offline app cache</button>
+    <div id=checks role=status aria-live=polite></div>
+    <p class=muted>Browser online status is only a hint. This check cannot verify physical radios, saved files, or future cold launches.</p>
+  </details>
+  <details id=guide>
+    <summary>How to get your Instagram export</summary>
+    <nav class=tabs id=devices></nav>
+    <div id=walk hidden><small>Original schematic guide · labels may vary</small><div id=illustration></div></div>
+    <div class=steps id=steps></div>
+    <nav><button id=backStep>Previous</button><button id=nextStep>Walk through steps</button><button id=allSteps>Show all</button></nav>
+    <p>Requesting an export requires internet. Download every ZIP part and keep them on local storage. <a href="./export/">Full export guide</a></p>
+    <button data-action="remind()">Calendar reminder (.ics)</button>
+  </details>
+  <details><summary>What’s in the 12 cards?</summary><ol id=chapters></ol></details>
+</main>
+
+<main id=setup hidden>
+  <div id=audit></div>
+  <section>
+    <h3>Configure your recap</h3>
+    <div id=ownershipNote class=muted></div>
+    <label>Period <select id=period></select></label>
+    <div id=dates hidden><label>From <input type=date id=since></label><label>To <input type=date id=until></label></div>
+    <label>Time zone <select id=zone></select></label>
+    <label>Exclude your username (optional) <input id=me placeholder="@username" autocomplete=off autocorrect=off autocapitalize=none spellcheck=false></label>
+    <label>Auto-clear if idle <select id=idleLimit><option value="0">Off</option><option value="300000">5 min</option><option value="900000">15 min</option><option value="1800000">30 min</option></select></label>
+    <br>
+    <label><input id=dm type=checkbox> Include private chat counts in Explore</label>
+    <div id=identity hidden><label>Your chat display name <select id=sender></select></label></div>
+    <button hidden id=forget>Erase chat data now</button>
+    <div id=dmHelp class=muted></div>
+    <details><summary>Fine-tune estimates</summary>
+      <label>Scroll break <input type=range min=1 max=30 value=5 id=gap><output id=minutes>5</output> min</label>
+      <label>Late night from <select id=night></select></label>
+      <label>until <select id=dawn></select></label>
+    </details>
+    <label><input type=checkbox id=still> Manual story playback</label>
+    <div id=ready aria-live=polite></div>
+    <button class=go id=unwrap data-action="build()">Play my recap →</button>
+  </section>
+</main>
+
+<main id=pack hidden>
+  <div id=exportBar class=exportBar hidden>
+    <span id=exportProgress role=status></span>
+    <button id=cancelExportBtn>Cancel export</button>
+    <button id=deleteDuringExport data-action="wipe()">Delete my data</button>
+  </div>
+  <div id=headline></div>
+  <div id=reelAnnounce class=muted aria-live=polite style="position:absolute;width:1px;height:1px;overflow:hidden;clip-path:inset(50%)"></div>
+  <nav>
+    <button class=go data-action="play(0)">Replay story</button>
+    <button id=bulk data-action="bundle()">Download ZIP</button>
+    <button id=selectAllBtn>Select all</button>
+    <button id=clearSelBtn>Clear selection</button>
+    <button data-action="configure()">Change period</button>
+    <button data-action="detail()">Explore details</button>
+  </nav>
+  <label><input type=checkbox checked id=mask> Replace usernames with numbered aliases</label>
+  <label><input type=checkbox id=reduce> Reduce motion</label>
+  <details><summary>How we counted &amp; calculated this</summary><div id=methods></div></details>
+  <p class=muted>PNGs are 1080 × 1920. Private chats are excluded from all cards and exports. Review every image before sharing.</p>
+  <div id=gallery class=grid></div>
+</main>
+
 <dialog id=privacyCenter aria-labelledby=privacyHeading>
-<div class=row><h3 id=privacyHeading>Privacy &amp; concerns</h3><button id=privacyClose autofocus>Close</button></div>
-<p><b>Before you import</b><br>Keep this file and your export on your device. Open in a browser with JavaScript enabled. A cloud file provider may need a connection.</p>
-<p><b>What stays here</b><br>Afterglow reads your selected ZIP or JSON on this device. It has no analytics and does not upload your export. It never needs your Instagram password.</p>
-<p><b>Private conversations</b><br>Chat counts start off. If you opt in, chat files are decompressed locally. The reader uses participant names, senders and dates for counts and skips message text. Chat results stay out of cards.</p>
-<p><b>Check before sharing</b><br>Aliases hide usernames by default. Dates and activity can still identify you. Saved cards, ZIPs and reminders can sync through other apps. Review the destination first.</p>
-<p><b>End your session</b><br>Use Delete my data after import to clear the recap. Your original export, downloaded files, calendar entries and copies already shared remain. Remove those separately.</p>
-<aside><b>Have a privacy concern?</b><p>Stop sharing and clear your recap. If you contact @the.suryaputraa separately, describe the issue and mention version 3.0. Never send an export, screenshot, password or private message.</p></aside>
+  <div class=row><h3 id=privacyHeading>Privacy &amp; concerns</h3><button id=privacyClose autofocus>Close</button></div>
+  <p><strong>Local processing</strong> — AfterGlow reads your selected ZIP or JSON in session memory. It has no login, no server uploads, no analytics, and no cookies. Static hosts may still log ordinary page requests.</p>
+  <p><strong>Private chats</strong> — Off by default. When opted in, message entries are scanned locally for metadata only; text bodies are discarded and never appear in cards or exports.</p>
+  <p><strong>Deletion &amp; sharing</strong> — Delete my data clears the active session without reloading. Original files, downloads, and shared copies stay on disk or with the receiving app.</p>
+  <p><strong>Limits</strong> — Browser extensions, OS screenshots, and cloud-synced download folders remain outside AfterGlow’s control. Never send exports or screenshots when reporting a concern to @the.suryaputraa.</p>
 </dialog>
 <dialog id=explore aria-label="Recap details"><div class=row><h3>Explore your recap</h3><button id=done>Close</button></div><nav id=tabs class=tabs></nav><div id=insights></div></dialog>
-<div id=viewer aria-modal=true hidden role=dialog aria-label="Story"><progress id=bar max=12></progress><nav><button data-action="move(-1)">←</button><span id=pos aria-live=polite></span><button id=pauseBtn data-action="toggle()"></button><button data-action="move(1)">→</button><button data-action="closeStory()">Close</button></nav><canvas width=1080 height=1920 id=screenCard></canvas><nav><button data-action="detail()">Details</button><button data-action="saveOne(index)">Save PNG</button><button data-action="share()">Share card</button></nav><small>Tap sides · Hold to pause · Swipe</small></div>
-<footer class=tag>Afterglow &nbsp; / &nbsp; Local processing only</footer>
+<div id=viewer aria-modal=true hidden role=dialog aria-label="Story">
+  <progress id=bar max=12 value=1></progress>
+  <nav>
+    <button data-action="move(-1)">←</button>
+    <span id=pos aria-live=polite></span>
+    <button id=pauseBtn data-action="toggle()">Pause</button>
+    <button data-action="move(1)">→</button>
+    <button data-action="closeStory()">Close</button>
+  </nav>
+  <canvas width=1080 height=1920 id=screenCard></canvas>
+  <nav>
+    <button data-action="detail()">Details</button>
+    <button data-action="saveOne(index)">Save PNG</button>
+    <button id=shareBtn data-action="share()">Share card</button>
+  </nav>
+  <small id=shareStatus role=status aria-live=polite>Tap sides · Hold to pause · Swipe</small>
+</div>
+<footer>
+  <span>AfterGlow is an independent tool for analysing your own Instagram export. It is not affiliated with or endorsed by Instagram or Meta.</span>
+  <nav>
+    <a href="./export/">Export Guide</a>
+    <a href="./privacy/">Privacy</a>
+    <a href="./security/">Security</a>
+    <a href="./methods/">Methods</a>
+    <a href="./faq/">FAQ</a>
+  </nav>
+</footer>
 <script>
-'use strict'
-const $=id=>document.getElementById(id),N=x=>x.toLocaleString('en-US'),pad=x=>String(x).padStart(2,'0'),hour=x=>(x%12||12)+(x<12?' AM':' PM'),seq=n=>Array.from({length:n},(_,i)=>i)
-const titles=['Cover','The big number','Year in activity','Inner circle','Saved-content era','Your personality','Peak hour','The Reels report','Doomscroll report','Time on Instagram','Digital memories','Summary']
-$('chapters').innerHTML=titles.map(x=>'<li>'+x+'</li>').join('')
-let sample=0, dragStart
-function rotateDeck(delta){
- sample=(sample+delta+3)%3
- document.querySelectorAll('.sample').forEach((card,i)=>{
-   card.classList.toggle('left',i===(sample+2)%3)
-   card.classList.toggle('right',i===(sample+1)%3)
-   card.setAttribute('aria-hidden',i!==sample)
- })
- $('count').textContent='Sample '+pad(sample+1)+' / 03'
-}
-rotateDeck(0)
-$('next').onclick=()=>rotateDeck(1)
-$('prev').onclick=()=>rotateDeck(-1)
-$('deck').onpointerdown=e=>{dragStart=e.clientX;$('deck').setPointerCapture(e.pointerId)}
-$('deck').onpointerup=e=>{if(Math.abs(dragStart-e.clientX)>35)rotateDeck(Math.sign(dragStart-e.clientX))}
-function offlineReady(){
- $('status').className='ready'
- $('status').textContent='Ready for aeroplane mode'
-}
-offlineReady()
-$('portable').remove()
-let step=-1
-let deviceChoice=0
-function stepTo(i){step=i;$('walk').hidden=i<0
-if(i>=0){let pages=[[[ 'Profile  ☰','Profile  ☰','More → Settings'][deviceChoice],deviceChoice===0?'Meta Account':'Accounts Center','Saved','Activity'],['Accounts Center','Your information and permissions','Personal details','Password and security'],['Export your information','Create export','Choose Instagram profile','Export to device'],['Confirm export','Date range → All time','All available information','Media quality'],['Confirm export','Format → JSON','Low media quality','Start export'],['Available downloads','Download ZIP',['Files → Downloads','Save to Files','Downloads folder'][deviceChoice]]]
-$('illustration').innerHTML=pages[i].map((x,n)=>n===0?'<h3>'+x+'</h3>':n===1?'<b>'+x+'</b>':'<span>'+x+'</span>').join('')}
-Array.from($('steps').children).forEach((e,n)=>{e.hidden=i!==-1&&n!==i;e.classList.toggle('current',n===i)})
-$('steps').style.counterReset='num '+Math.max(i,0);$('backStep').disabled=i<=0;$('nextStep').textContent=i===-1?'Walk through steps':i===5?'Finish':'Next · '+(i+1)+' / 6'}
-$('nextStep').onclick=()=>stepTo(step===5?-1:step+1)
-$('allSteps').onclick=()=>stepTo(-1)
-$('backStep').onclick=()=>stepTo(step-1)
-function guide(i){deviceChoice=i;
-$('devices').innerHTML=['Android','iPhone','Web'].map((x,j)=>'<button aria-pressed="'+(j===i)+'" data-action="guide('+j+')">'+x+'</button>').join('')
-$('steps').innerHTML=[['Instagram → Profile → ☰ → <b>Meta Account</b>','Instagram → Profile → ☰ → <b>Accounts Center</b>','Instagram.com → More → Settings → <b>Accounts Center</b>'][i],'Your information and permissions → <b>Export your information</b>','Create export → Instagram profile → <b>Export to device</b>','All available information → date range → <b>All time</b>','Format → <b>JSON</b> → Low media quality → Start export','Available downloads → Download → '+['Files / Downloads','Save to Files','Downloads folder'][i]].map(x=>'<div>'+x+'</div>').join('');stepTo(-1)}
-guide(/iPhone|iPad/.test(navigator.userAgent)?1:/Android/.test(navigator.userAgent)?0:2)
-const tomorrow=new Date();tomorrow.setDate(tomorrow.getDate()+1)
-const stamp=d=>d.toISOString().replace(/[-:]/g,'').slice(0,15)+'Z',start=stamp(tomorrow),end=stamp(new Date(+tomorrow+900000))
+'use strict';
+const IS_PORTABLE = true;
+const BUILD_ID = '817716c4358bbc061fb2d6c168dca2f0ff5d5b8e6f5712274c45045cd6fdf5e3';
+// AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
+'use strict';
 
-function download(blob,name){let a=document.createElement('a');a.href=URL.createObjectURL(blob);a.download=name;document.body.append(a);a.click();a.remove();setTimeout(()=>URL.revokeObjectURL(a.href),5000)}
-function remind(){download(new Blob([['BEGIN:VCALENDAR','VERSION:2.0','PRODID:-//Afterglow//EN','BEGIN:VEVENT','UID:'+start+'@afterglow','DTSTAMP:'+stamp(new Date()),'DTSTART:'+start,'DTEND:'+end,'SUMMARY:Download Instagram export','BEGIN:VALARM','TRIGGER:-PT5M','ACTION:DISPLAY','DESCRIPTION:Check export','END:VALARM','END:VEVENT','END:VCALENDAR',''].join('\r\n')],{type:'text/calendar'}),'Reminder.ics')}
-const names=['Liked posts','Liked comments','Comments','Saved posts','Following','Followers','Story reactions','Searches','Videos & Reels watched','Posts viewed','Your posts','Your Reels','Your stories','Private chats']
-const patterns=[/^liked_posts$/, /^liked_comments$/, /^(post_comments|reels_comments|reel_comments|comments|post_and_reel_comments)$/, /^saved_(posts|collections_posts)$/, /^following$/, /^followers$/, /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/, /^(recent_searches|.*_searches|search_history|searches)$/, /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/, /^(posts_viewed|posts_you.ve_seen|posts_seen)$/, /^(posts|your_posts)$/, /^(reels|your_reels)$/, /^(stories|your_stories)$/]
-function supportsDeflate(){try{new DecompressionStream('deflate-raw');return true}catch{return false}}
-let cancelled=false,session=0
-let processed=0,sourceLabels=[],signatures,duplicates,chatNames,panels=[],events,found,stats,allow,seen,selected,preview=false,working=false
-function reset(){processed=0;sourceLabels=[];signatures=new Set;duplicates=names.map(()=>0);chatNames=new Set;events=[];found=new Set;seen=new Set;stats={files:0,skip:0,media:0,bad:0,dup:0,bytes:0};allow=$('chats').checked;preview=false}
-const crcTable=seq(256).map(x=>{for(let i=0;i<8;i++)x=x&1?0xedb88320^(x>>>1):x>>>1;return x})
-function crc(data){let x=-1;for(let b of data)x=crcTable[(x^b)&255]^(x>>>8);return (~x)>>>0}
-const utf=new TextDecoder(),view=async(f,p,n)=>new DataView(await f.slice(p,p+n).arrayBuffer()),u=(v,p)=>v.getUint32(p,true),s=(v,p)=>v.getUint16(p,true),big=(v,p)=>Number(v.getBigUint64(p,true))
-async function zip(f){
-if(f.size<22)throw Error();let off=Math.max(0,f.size-65557),v=await view(f,off,f.size),p=v.byteLength-22
-while(p>=0&&u(v,p)!==0x06054b50)p--
-if(p<0||p+22+s(v,p+20)!==v.byteLength||s(v,p+4)||s(v,p+6))throw Error()
-let size=u(v,p+12),at=u(v,p+16)
-if(size===4294967295||at===4294967295||s(v,p+10)===65535){
-let loc=await view(f,off+p-20,20)
-if(u(loc,0)===0x07064b50){let z=await view(f,big(loc,8),56);if(u(z,0)!==0x06064b50)throw Error();size=big(z,40);at=big(z,48)}}
-if(!Number.isSafeInteger(size)||!Number.isSafeInteger(at)||size>32e6||at+size>f.size)throw Error()
-v=await view(f,at,size)
-for(p=0;p<size;){
-if(cancelled)throw Error()
-if((stats.entries=(stats.entries||0)+1)>180000)throw Error();if(u(v,p)!==0x02014b50)throw Error()
-let method=s(v,p+10),check=u(v,p+16),packed=u(v,p+20),len=u(v,p+24),pos=u(v,p+42),a=p+46,b=a+s(v,p+28),e=b+s(v,p+30),name=utf.decode(new Uint8Array(v.buffer,a,b-a)),encrypted=s(v,p+8)&1
-for(let j=b;j+4<=e;j+=4+s(v,j+2))if(s(v,j)===1){let k=j+4;if(len===4294967295){len=big(v,k);k+=8}if(packed===4294967295){packed=big(v,k);k+=8}if(pos===4294967295)pos=big(v,k)}
-p=e+s(v,p+32)
-await ingest(name,len,async()=>{
-if(!Number.isSafeInteger(pos)||pos<0||!Number.isSafeInteger(len)||!Number.isSafeInteger(packed)||encrypted||![0,8].includes(method)||packed>100e6)throw Error()
-let h=await view(f,pos,30),q=pos+30+s(h,26)+s(h,28)
-if(u(h,0)!==0x04034b50||s(h,6)&1||s(h,8)!==method||q+packed>at||s(h,26)>2048)throw Error()
-if(utf.decode(await f.slice(pos+30,pos+30+s(h,26)).arrayBuffer())!==name)throw Error()
-let stream=f.slice(q,q+packed).stream()
-if(method&&!supportsDeflate()){stats.inflateError=true;throw Error()}
-if(method)stream=stream.pipeThrough(new DecompressionStream('deflate-raw'))
-let reader=stream.getReader(),buf=new Uint8Array(len),n=0
-while(true){let {value,done}=await reader.read();if(cancelled){await reader.cancel();throw Error()}if(done)break;if(n+value.length>len){await reader.cancel();throw Error()}buf.set(value,n);n+=value.length}
-if(n!==len||crc(buf)!==check)throw Error()
-return buf})
-}}
-function handle(x){return typeof x==='string'&&/^@?[\w.]{1,30}$/.test(x)&&!/^@?\d{7,}$/.test(x)?x.replace(/^@/,'').toLowerCase():''}
-// Walk JSON tokens, decoding only structural keys and selected metadata.
-function metadata(raw){
-let p=0,rows=[],pair=[]
-const ws=()=>{while(p<raw.length&&/\s/.test(raw[p]))p++}
-function take(c){ws();if(raw[p++]!==c)throw Error()}
-function string(keep){
-let start=p;take('"')
-while(p<raw.length){let c=raw[p++];if(c==='"')return keep&&p-start<512?JSON.parse(raw.slice(start,p)):'';if(c==='\\')p++}
-throw Error()}
-function read(mode,depth=0){
-if(depth>64)throw Error()
-ws()
-if(raw[p]==='"')return string(mode==='keep')
-if(raw[p]==='{'){
-p++;ws();let tmp={}
-if(raw[p]!=='}')while(true){ws();let key=string(mode!=='skip')
-take(':')
-let child=mode==='root'&&['participants','messages'].includes(key)?key:
-mode==='participant'&&key==='name'||mode==='message'&&['sender_name','timestamp_ms'].includes(key)?'keep':'skip'
-let val=read(child,depth+1)
-if(child==='keep'&&['string','number'].includes(typeof val))tmp[key]=val
-ws();if(raw[p]!==',')break;p++}
-take('}')
-if(mode==='participant'){if(!tmp.name)throw Error();pair.push(tmp.name)}
-if(mode==='message'){if(rows.length>=800000)throw Error();rows.push(tmp)}
-return}
-if(raw[p]==='['){p++;ws()
-if(raw[p]!==']')while(true){read(mode==='messages'?'message':mode==='participants'?'participant':'skip',depth+1);ws();if(raw[p]!==',')break;p++}
-take(']');return}
-let start=p;while(p<raw.length&&!/[\s,\]}]/.test(raw[p]))p++
-if(start===p||p-start>50)throw Error()
-if(mode==='keep')return Number(raw.slice(start,p))}
-read('root');ws();if(p!==raw.length)throw Error()
-return {rows,pair}}
-async function ingest(path,len,read){
-if(path.startsWith('/')||path.includes('\\')||path.includes('\0')||path.split('/').includes('..')||path.length>2048){stats.skip++;return}
-let name=path.toLowerCase().split('/').pop()
-if(!name.endsWith('.json')){if(/\.(jpe?g|png|mp4|webp|mov|aac|m4a)$/.test(name))stats.media++;return}
-if(/(^|[/])(security_and_login_information|personal_information|payment_information|contacts|passwords|login_and_account_creation|device_information)([/]|$)/i.test(path)){stats.skip++;return}
-let base=name.replace(/(_\d+)?\.json$/,''),kind=patterns.findIndex(r=>r.test(base))
-if(/(^|\/)messages\//i.test(path)||base==='message')kind=allow&&/\/inbox\/[^/]+\/message_\d+\.json$/i.test('/'+path)?13:-1
-if(kind<0){stats.skip++;return}
-try{
-if(len>96e6||(stats.bytes+=len)>450e6||events.length>=800000)throw Error()
-let data=await read(),key=kind+'_'+(kind===8&&/^(reels_watched|watched_reels|reels_watch_history)$/.test(base)?'dedicated_':'')+(kind===13?path.split('/').at(-2):'')+'_'+len+'_'+(globalThis.crypto?.subtle?new Uint8Array(await crypto.subtle.digest('SHA-256',data)).join('.') : crc(data))
-if(cancelled)return
-if(seen.has(key)){stats.dup++;return}
-seen.add(key)
-let raw=new TextDecoder('utf-8',{fatal:true}).decode(data),before=events.length
-function add(t,a,r=false,sender="",pair=null){
-if(typeof t!=='number'&&typeof t!=='string'){stats.bad++;return}let x=Number(t);if(!Number.isFinite(x)&&typeof t==='string'&&/^\d{4}-\d\d-\d\d/.test(t))x=Date.parse(t)
-if(x<1e11)x*=1000
-if(!(x>=Date.UTC(2010,0)&&x<Date.UTC(2100,0))){stats.bad++;return}
-if(events.length>=800000)throw Error()
-events.push({t:x,k:kind,a,r,sender,pair})}
-if(kind===13){
-let parsed=metadata(raw)
-if(parsed.pair.length!==2){stats.skip++;return}
-let thread=path.split('/').at(-2),pair=parsed.pair
-pair.forEach(x=>chatNames.add(x))
-for(let m of parsed.rows){
-if(++processed>1000000)throw Error()
-let sig=JSON.stringify([13,thread,m.timestamp_ms,m.sender_name])
-if(signatures.has(sig)){duplicates[13]++;continue}
-signatures.add(sig);add(m.timestamp_ms,thread,false,m.sender_name||'',pair)}
-}else{
-let j=JSON.parse(raw),groups=Array.isArray(j)?[['',j]]:Object.entries(j).filter(([key,v])=>Array.isArray(v)&&!/messages|participants|attachments/.test(key))
-if(!groups.length)throw Error()
-for(let [group,rows] of groups)for(let row of rows){
-if(++processed%4096===0){$('notice').textContent=N(processed)+' records checked on device…';await new Promise(resolve=>setTimeout(resolve,0))}
-if(cancelled||processed>1000000)throw Error()
-if(!row||typeof row!=='object'||Array.isArray(row)){stats.bad++;continue}
-let m=row.string_map_data||{},l=row.string_list_data?.[0]||{},values=Object.values(m);if(values.length>512){stats.bad++;continue}
-let time=m.Time?.timestamp??m['Time Watched']?.timestamp??m['Saved on']?.timestamp??row.timestamp??row.creation_timestamp??row.media?.[0]?.creation_timestamp??l.timestamp??values.find(v=>v?.timestamp)?.timestamp??row.timestamp_ms
-let a=[m.Author?.value,m['Account Name']?.value,m['Media Owner']?.value,m['Media owner']?.value,m['Owner']?.value,m.Username?.value,row.author,row.username,kind===5?l.value:null,[0,1,3,4,6,8].includes(kind)?row.title:null].map(handle).find(Boolean)||''
-let reel=kind===8&&(/^(reels_watched|watched_reels|reels_watch_history)$/.test(base)||/reels?_watched$/.test(group)&&!group.includes('video')||[row.product_type,row.media_product_type,row.type,row.media_type,m['Media Type']?.value,m['Product Type']?.value,m.Type?.value,m['Content Type']?.value].some(x=>/^(reels?|clips)$/i.test(x))||[row.href,row.url,l.href,...values.map(x=>x?.href)].some(x=>/^(?:https?:\/\/(?:www\.)?instagram\.com)?\/reels?\/[^/]+/i.test(x)))
-let signature=JSON.stringify([kind,reel,row],(key,obj)=>obj&&typeof obj==='object'&&!Array.isArray(obj)?Object.fromEntries(Object.keys(obj).sort().map(k=>[k,obj[k]])):obj)
-if(signatures.has(signature)){duplicates[kind]++;continue}
-signatures.add(signature)
-add(time,a,reel)
-}}
-if(events.length>before)found.add(kind)
-sourceLabels.push([names[kind],N(events.length-before)+' records · '+Math.ceil(len/1024)+' KB']);stats.files++
-}catch{stats.bad++}}
-async function importFiles(files){
-if(working||!files.length||!$('home').hidden)return
-if(files.length>256){$('notice').textContent='Choose up to 256 parts at once.';return}
-cancelled=false;working=true;reset();$('cancel').hidden=false;$('chats').disabled=true;$('notice').textContent='Reading locally…';$('pick').value=''
-for(let f of files)try{if(cancelled)break;$('notice').textContent='Reading part '+(files.indexOf(f)+1)+' of '+files.length+' locally…';if(/\.json$/i.test(f.name))await ingest(f.name,f.size,async()=>new Uint8Array(await f.arrayBuffer()));else await zip(f)}catch{stats.bad++}
-working=false;$('cancel').hidden=true;$('chats').disabled=false;signatures.clear();seen.clear()
-if(cancelled){cancelled=false;wipe();return}
-if(!events.length){$('notice').textContent=stats.inflateError?'This browser lacks compressed ZIP support. Extract the ZIP locally and choose the JSON files.':'No supported dated records. Choose a JSON-format Instagram ZIP, check the archive or try smaller exports.';reset();return}
-$('me').value=handle(files[0].name.match(/^instagram-(.+?)-\d{4}-/i)?.[1]);finish()}
-$('pick').onchange=e=>importFiles([...e.target.files])
-document.ondragover=e=>{e.preventDefault();$('drop').classList.add('over')}
-document.ondragleave=()=>$('drop').classList.remove('over')
-document.ondrop=e=>{e.preventDefault();$('drop').classList.remove('over');if(!$('home').hidden)importFiles([...e.dataTransfer.files])}
-function demo(){
-if(working)return
-reset();preview=allow=true;let seed=71,rand=()=>((seed=seed*16807%2147483647)/2147483647),creators=['mira.jpg','daily_dosa','tinyplanet','studio.nova','softfocus','wildtracks','coffeelab','orbit','filmclub']
-;[3100,285,411,632,95,302,416,82,3180,890,31,15,149,2400].forEach((n,k)=>{
-found.add(k)
-for(let i=0;i<n;i++){let watch=k===8||k===9,day=watch?283+Math.floor(i/60):Math.floor(rand()*700)-365
-let t=Date.UTC(2026,0,1+day,watch?8+Math.floor(i%60/15)*4:Math.floor(rand()*15)+3,watch?0:Math.floor(rand()*60),watch?i%15*24:0)
-let creator=creators[Math.floor(rand()**2*9)]
-events.push({k,t,a:creator,r:k===8&&i<2841,...(k===13?{pair:['Me',creator],sender:rand()>.5?'Me':creator}:{})})}})
-finish()}
-function page(x){for(let el of document.querySelectorAll('main'))el.hidden=el.id!==x
-$('actions').innerHTML='<button data-action="wipe()">Delete my data</button>';scrollTo(0,0)}
-$('privacyOpen').onclick=()=>$('privacyCenter').showModal()
-$('privacyClose').onclick=()=>$('privacyCenter').close()
-function wipe(){
-if(working){cancelled=true;$('notice').textContent='Stopping import…';return}
-session++
-returnTo=null
-reset()
-allow=false
-privateView=false
-periodLabel=''
-include=[]
-$('period').replaceChildren()
-$('since').value=$('until').value=''
-$('dm').checked=false
-$('notice').textContent='Session cleared.'
-$('home').hidden=false
-$('pack').hidden=$('setup').hidden=true
-$('actions').innerHTML='<button data-action="openGuide()">Export guide ↘︎</button>'
-signatures?.clear();seen?.clear();sourceLabels=[];$('mask').checked=true;closeStory();$('explore').close();$('sender').replaceChildren();$('insights').replaceChildren();panels=[];chatNames?.clear();events=selected=cards=null;$('pick').value='';$('me').value='';$('chats').checked=false;for(let id of ['gallery','audit','methods','headline','ready'])$(id).replaceChildren();scrollTo(0,0);$('privacyOpen').focus({preventScroll:true})}
-window.onpagehide=()=>{clearTimeout(timer);document.onvisibilitychange=null;if(events){events=selected=cards=null;panels=[];chatNames?.clear();signatures?.clear();document.body.replaceChildren()}}
-window.onpageshow=e=>{if(e.persisted){location.reload();return}if(!events){$('chats').checked=false;$('mask').checked=true;$('pick').value='';$('me').value=''}}
-const options=a=>a.map(x=>'<option>'+x+'</option>').join('')
-$('zone').innerHTML=options([...new Set([Intl.DateTimeFormat().resolvedOptions().timeZone,'UTC',...(Intl.supportedValuesOf?.('timeZone')||[])])])
-for(let id of ['night','dawn'])$(id).innerHTML=seq(24).map(i=>'<option value='+i+'>'+hour(i)+'</option>').join('')
-$('dawn').value=5;$('reduce').checked=matchMedia('(prefers-reduced-motion: reduce)').matches
-$('forget').onclick=()=>{
-events=events.filter(e=>e.k!==13);selected=null;chatNames.clear();$('sender').replaceChildren();$('chats').checked=false;allow=false;found.delete(13);duplicates[13]=0
-sourceLabels=sourceLabels.filter(x=>x[0]!==names[13]);stats.files=sourceLabels.length
-if(!events.length)return wipe()
-let previousPeriod=$('period').value,oldStart=$('since').value,oldEnd=$('until').value;finish();if([...$('period').options].some(o=>o.value===previousPeriod)){$('period').value=previousPeriod;$('since').value=oldStart;$('until').value=oldEnd;filter()}}
-function finish(){$('forget').hidden=!found.has(13);
-if(preview&&found.has(13))chatNames.add('Me')
-$('sender').replaceChildren(new Option('Choose your name',''))
-for(let x of chatNames)$('sender').add(new Option(x,x))
-if(preview)$('sender').value='Me'
-$('still').checked=$('reduce').checked
-$('mask').checked=true;
-events.sort((a,b)=>a.t-b.t);$('dm').checked=found.has(13);$('dm').disabled=!found.has(13);$('dmHelp').textContent=found.has(13)?'Private details are visible only in Explore. They never appear in images.':'No chats counted. To opt in, start over and enable chats before import.'
-localize();configure()}
-const span=a=>a.length?a[0].d+' → '+a.at(-1).d:'Unavailable',dayNum=d=>Date.parse(d)/86400000,days=a=>a.length?dayNum(a.at(-1).d)-dayNum(a[0].d)+1:0
-function localize(){
-let fmt=new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn',{timeZone:$('zone').value,year:'numeric',month:'2-digit',day:'2-digit',hour:'2-digit',minute:'2-digit',hourCycle:'h23'})
-let minute=-1,parts,day,time
-for(let e of events){let m=Math.floor(e.t/60000);if(m!==minute){minute=m;parts=Object.fromEntries(fmt.formatToParts(e.t).map(x=>[x.type,x.value]));day=parts.year+'-'+parts.month+'-'+parts.day;time=parts.hour+':'+parts.minute}
-e.d=day;e.h=+parts.hour;e.time=time}
-$('period').innerHTML=options([...new Set(events.filter(e=>e.k!==13||$('dm').checked).map(e=>e.d.slice(0,4)))].reverse().concat('All time','Custom'))
-$('since').value=events[0].d;$('until').value=events.at(-1).d}
-function watchText(w){let r=w.filter(x=>x.r).length
-return '<small>Total Reels watched · '+(r===w.length&&r?'recorded':'confirmed only')+'</small><h2>'+(r?N(r):'Unknown')+'</h2>'+(w.length?N(w.length)+' video & Reel views · '+span(w)+'<br>'+(w.length-r?N(w.length-r)+' views lack a Reel marker. The exact total is unknown.':'Includes recorded rewatches.'):'Watch history unavailable.')}
-function configure(){$('mask').checked=true;panels=[];$('viewer').querySelector('canvas').removeAttribute('aria-label');$('gallery').replaceChildren();$('insights').replaceChildren();$('methods').replaceChildren();$('headline').replaceChildren();cards=null;
-page('setup');let w=events.filter(e=>e.k===8)
-$('audit').innerHTML='<section class=stat>'+(preview?'<b>DEMO · Synthetic data</b><br>':'')+watchText(w)+'</section><details><summary>'+N(events.length)+' records · '+span(events)+' · Data report</summary><p>'+[...found].filter(k=>k!==13).length+' / 13 public categories · '+duplicates.reduce((a,b)=>a+b,0)+' repeated rows removed</p>'+names.map((x,i)=>{let a=events.filter(e=>e.k===i);return '<div class="row line"><b>'+x+'</b><small>'+(a.length?N(a.length)+' · '+span(a)+(duplicates[i]?' · '+duplicates[i]+' repeats':''):'Unavailable')+'</small></div>'}).join('')+(preview?'Sample dataset':'<p>'+stats.files+' data files read · '+stats.media+' media and '+stats.skip+' other JSON files skipped · '+stats.dup+' repeated files ignored</p>')+'</details>'+(stats.bad?'<b>Partial results. '+N(stats.bad)+' records or files unreadable, oversized or missing dates.</b>':'')
-filter()}
-function filter(){
-$('identity').hidden=!$('dm').checked;let p=$('period').value;$('dates').hidden=p!=='Custom';$('minutes').value=$('gap').value
-selected=events.filter(e=>(e.k!==13||$('dm').checked)&&(p==='All time'||(p==='Custom'?e.d>=$('since').value&&e.d<=$('until').value:e.d.startsWith(p))))
-$('ready').innerHTML='<p>'+N(selected.length)+' dated records in this period</p>'
-let err=p==='Custom'&&(!$('since').value||!$('until').value||$('since').value>$('until').value)?'Choose valid start and end dates.':!selected.length?'No dated records here. Try another period.':$('night').value===$('dawn').value?'Choose different night start and end hours.':''
-if(err)$('ready').textContent=err
-else if(!selected.some(e=>e.k!==13))$('ready').textContent='Only private chat records in this period. Open Details to see counts. Public cards will have no data.'
-$('unwrap').disabled=!!err}
-$('setup').onchange=e=>{if(e.target===$('zone')){let prev=$('period').value,lo=$('since').value,hi=$('until').value;localize();if([...$('period').options].some(o=>o.value===prev))$('period').value=prev;if(prev==='Custom'){$('since').value=lo;$('until').value=hi}configure()}else filter()}
-$('gap').oninput=()=>$('minutes').value=$('gap').value
-function rank(a,fn,weight=()=>1){let m=new Map;for(let e of a){let k=fn(e);if(k!==''&&k!=null)m.set(k,(m.get(k)||0)+weight(e))}return [...m].sort((a,b)=>b[1]-a[1])}
-function sessions(a,gap,tail){let out=[],s;for(let e of a){if(!s||(gap===10&&tail===60?e.t-s.end>=gap*60000:e.t-s.end>gap*60000)){s={start:e,end:e.t,n:0};out.push(s)}s.end=e.t;s.n++;s.span=(s.end-s.start.t)/1000;s.sec=s.span+(tail===60?60:s.n===1?20:Math.min(45,s.span/(s.n-1)))}return out}
-const sum=a=>a.reduce((s,x)=>s+x.sec,0),mins=x=>Math.round(x/60)+' min',weekday=e=>new Date(e.d).getUTCDay(),week=['Sun','Mon','Tue','Wed','Thu','Fri','Sat'],months='Jan Feb Mar Apr May Jun Jul Aug Sep Oct Nov Dec'.split(' '),month=d=>months[+d.slice(5,7)-1]+' '+d.slice(0,4)
-let cards,index=0,timer,paused,include,privateView=false,periodLabel
-function build(replay=true){filter();if($('unwrap').disabled)return;
-let a=selected.filter(e=>e.k!==13),by=k=>a.filter(e=>e.k===k),actions=a.filter(e=>[0,1,2,3,6].includes(e.k)),w=by(8),r=w.filter(e=>e.r),saves=by(3),ch=selected.filter(e=>e.k===13),base=actions
-let owner=handle($('me').value),who=e=>e.a!==owner?e.a:'',top=rank(actions,who,e=>[1,1,3,2,0,0,1][e.k]),saved=rank(saves,who),watched=rank(w,who),privateList=rank(ch,who)
-const aliases=new Map()
-function alias(x){if(!x)return 'Unavailable';if(!$('mask').checked)return '@'+x
-if(!aliases.has(x))aliases.set(x,'Creator '+(aliases.size+1))
-return aliases.get(x)}
-let list=(q,n=4)=>q.slice(0,n).map(([x,y],i)=>(i+1)+'   '+alias(x)+'   ·   '+N(y))
-let reelMonth=new Map(rank(r,e=>e.d.slice(0,7)));let monthly=rank(base,e=>e.d.slice(0,7)),daily=rank(base,e=>e.d).sort(),hrs=rank(base,e=>e.h),wd=rank(base,weekday),best=0,prev=-2,run=0
-for(let [d] of daily){let n=dayNum(d);run=n===prev+1?run+1:1;best=Math.max(best,run);prev=n}
-let start=+$('night').value,end=+$('dawn').value,late=e=>start<=end?e.h>=start&&e.h<end:e.h>=start||e.h<end,nightRate=base.filter(late).length/(base.length||1),weekends=base.filter(e=>[0,6].includes(weekday(e))).length
-let scroll=sessions(w,+$('gap').value,20),longest=scroll.reduce((x,y)=>!x||y.span>x.span?y:x,null),binge=scroll.filter(s=>s.n>=10||s.n>=5&&s.span>=1200),app=sessions(a,10,60),peak=hrs.length?hour(hrs[0][0]):'Unknown',busy=monthly.length?month(monthly[0][0]):'Unknown'
-let beforeWatch=w.length?a.filter(e=>e.d<w[0].d):[]
-let appMonthly=rank(app,s=>s.start.d.slice(0,7),s=>s.sec/60).sort()
-let persona=!a.length?'Unknown':w.length/days(w)>=40?'Reels Regular':!base.length?'Unknown':nightRate>=.25?'Night Owl':saves.length>=actions.length*.2&&saves.length?'Collector':by(2).length>by(0).length?'Conversationalist':'Explorer'
-let count=k=>found.has(k)?N(by(k).length):'—',watchDays=rank(w,e=>e.d),wm=rank(w,e=>e.d.slice(0,7)).sort(),old=events.find(e=>e.k===3),key=$('period').value
-periodLabel=key==='Custom'?$('since').value+' – '+$('until').value:key
-let memory=e=>e?[e.d+'  ·  '+e.time,names[e.k]+(who(e)?'   '+alias(who(e)):'')]:['Unavailable']
-let active=new Set(a.map(e=>e.d)).size,wt=sum(scroll),total=sum(app),reelVal=r.length?N(r.length):'Unknown'
-cards=[]
-function card(big,sub,lines,note,chart){cards.push({big,sub,lines,note,chart})}
-card(key==='Custom'?'My recap':key,'My Instagram story',[N(a.length)+' non-chat records',span(a),$('zone').value],'Made offline on this device. Tap right to continue.','burst')
-card(actions.length?N(actions.length):'—','interactions',[0,6,3,1,2].map(k=>names[k]+'    '+count(k)),'Based on exported interactions. A dash means unavailable.')
-card(busy,'busiest month',[N(monthly[0]?.[1]||0)+' activities that month',N(daily.length)+' active days',best+' days in a row',top.length+' creators reached'],'Based on dated likes, comments, saves and story responses.',{daily,monthly})
-card(top.length?alias(top[0][0]):'Unknown','your inner circle',list(top,10),'Like or reaction +1, save +2, comment +3. Private chats never appear in exports.')
-card(count(3),'posts saved for later',[...list(saved,3),'Top month · '+(saves.length?month(rank(saves,e=>e.d.slice(0,7))[0][0]):'—'),'Oldest in file · '+(old?.d||'—'),saves.length?(saves.length/days(saves)).toFixed(1)+' daily · one every '+(24*days(saves)/saves.length).toFixed(1)+' h':''],'Only saves present at export time are counted.')
-card(persona,'your scroll personality',[Math.round(100*nightRate)+'% late at night',w.length?(w.length/days(w)).toFixed(1)+' videos per day':'Watch rate unavailable',count(3)+' saves'],'Playful label based on your recorded activity.','burst')
-card(peak,'your peak hour',[wd.length?week[wd[0][0]]+' was busiest':'No time data',Math.round(nightRate*100)+'% between '+hour(start)+' and '+hour(end),weekends<base.length?(weekends*5/(2*(base.length-weekends))).toFixed(1)+'× weekend vs weekday rate':'No weekday baseline'],'Local time in '+$('zone').value+'. Inner ring AM, outer PM.',{hrs})
-card(reelVal,'total Reels watched',[w.length?N(w.length)+' video & Reel views':'No watch history',w.length!==r.length?N(w.length-r.length)+' without Reel markers':'',span(w),w.length?'Peak · '+watchDays[0].join('  /  '):'',watched.length?'Most watched · '+alias(watched[0][0]):'',wm.length?(w.length/wm.length).toFixed(1)+' views per active month':''],w.length!==r.length?'Confirmed Reels only. Exact total unknown. Replays count.':'Only recorded watches, including repeats. History may be incomplete.',{wm})
-card(w.length?N(binge.length):'—','doomscrolls · estimate',w.length?[scroll.length+' scrolling sessions',scroll.filter(x=>late(x.start)).length+' started late at night','Longest · '+mins(longest.span)+' / '+longest.n+' views','Most in one go · '+scroll.reduce((n,s)=>Math.max(n,s.n),0),mins(wt/days(w))+' daily average',mins(wt)+' across '+days(w)+' days','≈ '+mins(wt*365/days(w))+' at this pace per year']:['Watch history unavailable'],'Includes all watched videos. Break after '+$('gap').value+' min. Annual projection assumes the same daily rate.')
-card(a.length?N(Math.round(total/60)):'—','minutes · estimate',a.length?[N(app.length)+' sessions on '+active+' days',mins(total/active)+' per active day',mins(app.reduce((n,s)=>Math.max(n,s.sec),0))+' longest session',(app.length/active).toFixed(1)+' sessions per active day',w.length?mins(sum(sessions(a.filter(e=>e.d>=w[0].d&&e.d<=w.at(-1).d),10,60))/days(w))+' daily in watch window':'',beforeWatch.length?mins(sum(sessions(beforeWatch,10,60))/days(beforeWatch))+' daily before watch history':'']:['Activity unavailable'],'Estimated from timestamps with a 10-minute break. Actual screen time is unknown.',{wm:appMonthly})
-card('Memories','first and latest activity',['FIRST',...memory(a[0]),'LATEST',...memory(a.at(-1))],'Uses dated non-chat records in '+$('zone').value+'.')
-card(actions.length?N(actions.length):'—','interactions',[daily.length+' active days  /  '+busy,'Likes '+count(0)+'   ·   Comments '+count(2),'Saves '+count(3)+'   ·   Stories reacted '+count(6),'Top creator   '+alias(top[0]?.[0]),peak+'   /   '+persona,'Reels confirmed   '+reelVal,'App time ≈ '+(a.length?mins(total):'—')],'Only the selected period is included. Estimates are approximate.')
-if(stats.bad)cards[0].note='Partial import. See the data report for skipped records.'
-if(!actions.length){
-for(let i of [2,6])cards[i]={big:'Unavailable',sub:titles[i],lines:['No dated interactions here.'],note:'Likes, comments, story reactions or saves are needed.'}
-cards[11].lines[0]='Interaction days unavailable';cards[11].lines[4]=persona
+const AG_NAMES = [
+  'Liked posts', 'Liked comments', 'Comments', 'Saved posts', 'Following',
+  'Followers', 'Story reactions', 'Searches', 'Videos & Reels watched',
+  'Posts viewed', 'Your posts', 'Your Reels', 'Your stories', 'Private chats'
+];
+
+const AG_PATTERNS = [
+  /^liked_posts$/,
+  /^liked_comments$/,
+  /^(post_comments|reels_comments|reel_comments|comments|post_and_reel_comments)$/,
+  /^saved_(posts|collections_posts)$/,
+  /^following$/,
+  /^followers$/,
+  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
+  /^(recent_searches|.*_searches|search_history|searches)$/,
+  /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
+  /^(posts_viewed|posts_you.ve_seen|posts_seen)$/,
+  /^(posts|your_posts)$/,
+  /^(reels|your_reels)$/,
+  /^(stories|your_stories)$/
+];
+
+const AG_DEDICATED_REEL_FILE = /^(reels_watched|watched_reels|reels_watch_history)$/;
+const AG_EXCLUDED_DIR = /(^|[/])(security_and_login_information|personal_information|payment_information|contacts|passwords|login_and_account_creation|device_information)([/]|$)/i;
+const AG_MEDIA_EXT = /\.(jpe?g|png|mp4|webp|mov|aac|m4a|gif|heic)$/i;
+const AG_MAX_JSON = 96e6;
+const AG_MAX_TOTAL_BYTES = 450e6;
+const AG_MAX_PRIVATE_BYTES = 120e6;
+const AG_MAX_ROWS = 800000;
+const AG_MAX_PRIVATE_ROWS = 250000;
+const AG_MAX_CD_BYTES = 32e6;
+const AG_MAX_ENTRIES = 180000;
+const AG_MAX_PROCESSED = 1000000;
+const AG_MAX_FILES = 256;
+
+const AG_CRC_TABLE = Array.from({ length: 256 }, (_, x) => {
+  for (let i = 0; i < 8; i++) x = (x & 1) ? (0xedb88320 ^ (x >>> 1)) : (x >>> 1);
+  return x >>> 0;
+});
+
+function agCrc32(data) {
+  let x = -1;
+  for (let i = 0; i < data.length; i++) {
+    x = AG_CRC_TABLE[(x ^ data[i]) & 255] ^ (x >>> 8);
+  }
+  return (~x) >>> 0;
 }
-if(!w.length)cards[7].note='No dated watch records in this period. Try another range or include watch history in your export.'
-if(!a.length){cards[5].lines=['No non-chat activity'];cards[5].chart=null}
-if(replay){$('reduce').checked=$('still').checked;include=titles.map(()=>true);page('pack');privateView=false}
-$('headline').innerHTML='<section class=stat>'+watchText(w)+'</section>'+(stats.bad?'Partial export · some records skipped':'')
-$('methods').innerHTML='<p>Activity includes post and comment likes, comments, saves and story responses. Rankings ignore your entered username. Peak times and streaks use dated interactions only. Month totals below use your chosen time zone.</p><p>Reels require a dedicated watch category, Reel or Clips type, or Reel URL. Combined history includes other videos. Distinct timestamps count again. Repeated files and public records are skipped even when field order changes. Chat duplicates match on thread, sender and millisecond. Indistinguishable messages can merge. Two indistinguishable watches can merge. Missing categories and partial exports can undercount.</p><p>A scroll ends after more than '+$('gap').value+' quiet minutes. We add the mean interval up to 45 seconds for a final view, or 20 seconds for a single view. A doomscroll means 10 views, or 5 views spanning at least 20 minutes excluding that allowance. The longest binge excludes that allowance. App time groups non-chat events less than 10 minutes apart, adding one minute per session. Passive browsing can be missed.</p><p>Personality rules in order — 40+ watched videos per calendar day of watch history, 25% late activity, 20% saves, more comments than post likes, otherwise Explorer.</p><h3>Monthly activity / video views</h3>'+[...new Set([...monthly,...wm].map(x=>x[0]))].sort().map(x=>month(x)+' · '+(new Map(monthly).get(x)||'—')+' / '+(new Map(wm).get(x)||'—')).join('<br>')+'<details><summary>Daily activity</summary>'+daily.map(x=>x.join(' · ')).join('<br>')+'</details>'
-$('gallery').replaceChildren()
-cards.forEach((c,i)=>{
-let box=document.createElement('div');box.className='item'
-box.innerHTML='<button class=poster aria-label="Open '+titles[i]+'" data-action="play('+i+')"><canvas width=540 height=960></canvas></button><div class=row><label><input type=checkbox '+(include[i]?'checked':'')+' data-include="'+i+'"> '+titles[i]+'</label><button data-action="saveOne('+i+')">PNG ↓</button></div>'
-if([2,3,6,7,8,9].includes(i)){let btn=document.createElement('button');btn.textContent=i===3?'Public & private details':'View breakdown';btn.onclick=()=>detail(i===3?'Creators':i===6?'Hours':i===7||i===8?'Watch history':'Months');box.append(btn)}
-$('gallery').append(box);draw(box.querySelector('canvas'),i)})
-let monthlyRows=new Map()
-for(let e of a){
-let m=e.d.slice(0,7)
-if(!monthlyRows.has(m))monthlyRows.set(m,names.map(()=>0))
-monthlyRows.get(m)[e.k]++}
-let times=new Map(appMonthly)
-let rows=[...monthlyRows].map(([m,v])=>[month(m),[0,1,2,3,6,8].map(k=>names[k]+' '+(found.has(k)?N(v[k]):'—')).join(' · ')+' · Estimated time '+Math.round(times.get(m)||0)+' min'])
-let people=new Map()
-for(let e of actions){if(!who(e))continue
-if(!people.has(e.a))people.set(e.a,names.map(()=>0))
-people.get(e.a)[e.k]++}
-let creators=top.slice(0,10).map(([name,n])=>{let v=people.get(name);return [alias(name)+' · '+n+' points',(v[0]+v[1])+' likes · '+v[2]+' comments · '+v[3]+' saves · '+v[6]+' story responses']})
-let threads=new Map(),self=$('sender').value
-for(let e of ch){
-if(!threads.has(e.a))threads.set(e.a,{days:new Set,n:0,own:0,known:0,pair:e.pair})
-let d=threads.get(e.a);d.n++;d.days.add(e.d)
-if(e.sender&&d.pair.includes(e.sender))d.known++
-if(e.sender===self)d.own++}
-let priv=Array.from(threads.entries()).sort((a,b)=>b[1].n-a[1].n).slice(0,100).map(([thread,d],i)=>{
-let can=self&&d.pair.includes(self)&&new Set(d.pair).size===2
-let label=can?d.pair.find(x=>x!==self):thread.replace(/_\d+$/,'')
-return [label+' · '+N(d.n)+' messages',d.days.size+(d.days.size===1?' chat day · ':' chat days · ')+(can&&d.known===d.n?Math.round(d.own*100/d.n)+'% from you':'Sender share unavailable')]})
-panels={
-'Overview':[['Period',periodLabel+' · '+$('zone').value],['Public records',N(a.length)+' · '+span(a)],['Interactions',actions.length?N(actions.length):'Unavailable'],['Strongest streak',best?best+' days':'Unavailable'],['Playful label',persona+' · '+({'Reels Regular':'At least 40 daily video views','Night Owl':'At least 25% late-night activity','Collector':'Saves make up at least 20%','Conversationalist':'More comments than post likes','Explorer':'No stronger rule matched','Unknown':'Too few records'}[persona])],...names.slice(0,13).map((name,k)=>[name,count(k)+' · '+span(by(k))])],
-'Months':rows,'Creators':creators,
-'Hours':seq(24).map(h=>[hour(h),base.length?N(new Map(hrs).get(h)||0)+' activities':'Unavailable']),
-'Watch history':w.length?[[N(w.length)+' combined views',span(w)+' · '+days(w)+' calendar days'],['Confirmed Reels',reelVal+' · '+(w.length-r.length)+' without Reel markers'],['Longest scroll',mins(longest.span)+' starting '+longest.start.d+' '+longest.start.time],['Estimated video time',Math.floor(wt/3600)+' hr '+Math.floor(wt%3600/60)+' min · '+mins(wt/days(w))+' per day'],...wm.map(([d,n])=>[month(d),n+' video views · '+(reelMonth.get(d)||'—')+' confirmed Reels'])]:[],
-'Sources':[['Reader','Afterglow 3.0 · '+(preview?'Synthetic demo':stats.files+' files read')],['Exclusions',stats.skip+' skipped JSON · '+stats.media+' skipped media · '+stats.bad+' unreadable files or records'],['Duplicates',stats.dup+' files · '+duplicates.reduce((a,b)=>a+b,0)+' repeated records'],['Time','Sessions grouped by local start month. Durations are estimates. Monthly totals may differ due to rounding.'],...sourceLabels.slice(0,200).map(([title,desc],i)=>['File '+(i+1)+' · '+title,desc]),['Limits','96 MB per JSON · 450 MB total expanded selected data · 800,000 rows · 32 MB directory · 180,000 ZIP entries. Use smaller exports on phones.']]
+
+function agHandle(x) {
+  return typeof x === 'string' && /^@?[\w.]{1,30}$/.test(x) && !/^@?\d{7,}$/.test(x)
+    ? x.replace(/^@/, '').toLowerCase()
+    : '';
 }
-if(ch.length)panels['Private chats']=[['Device only',N(ch.length)+' messages · '+threads.size+' one-to-one threads · top 100 shown. Excluded from all exports.'],...priv]
-updateBulk();if(replay)play(0)}
-$('mask').onchange=()=>{if(!$('mask').checked&&!confirm('Show public usernames in the gallery and downloaded PNGs?'))$('mask').checked=true;build(false)}
-$('reduce').onchange=()=>$('still').checked=$('reduce').checked
-function detail(section){
-if(!Object.keys(panels).length)return
-if(!$('viewer').hidden){paused=true;schedule()}
-if(!Object.hasOwn(panels,section))section=(!$('viewer').hidden&&index===3)?'Creators':'Overview'
-$('tabs').replaceChildren()
-for(let name of Object.keys(panels)){let b=document.createElement('button');b.textContent=name;b.setAttribute('aria-pressed',name===section);b.onclick=()=>detail(name);$('tabs').append(b)}
-$('insights').replaceChildren()
-let rows=panels[section]
-if(!rows.length)$('insights').textContent='No supported records for this period.'
-for(let [name,value] of rows){let d=document.createElement('div'),h=document.createElement('b'),v=document.createElement('span');d.className='line';h.textContent=name;v.textContent=value;d.append(h,v);$('insights').append(d)}
-if(!$('explore').open)$('explore').showModal()
-$('explore').scrollTop=0;$('tabs').querySelector('[aria-pressed=true]').focus()}
-$('done').onclick=()=>$('explore').close()
-$('explore').onclose=()=>{if(!$('insights'))return;$('insights').replaceChildren();$('tabs').replaceChildren()}
-function updateBulk(){let n=include.filter(Boolean).length;$('bulk').disabled=!n;$('bulk').textContent='Download '+n+' images · ZIP'}
-const colors=['#c1a5fd','#ff7046','#d4fa77','#22212a','#ffd585','#bba0ff','#23212a','#ff7752','#ffd8eb','#c1a5fd','#d4fa77','#fff7df']
-function draw(canvas,i){
-let g=canvas.getContext('2d'),c=cards[i],dark=i===3||i===6,ink=dark?'#fff8e8':'#211f29',accent=dark?'#cbadff':i===7||i===1?'#ffe4a4':'#ff5930',bg=colors[i]
-g.save();g.scale(canvas.width/1080,canvas.width/1080);g.fillStyle=bg;g.fillRect(0,0,1080,1920)
-function rect(x,y,w,h,color){g.fillStyle=color;g.fillRect(x,y,w,h)}
-function txt(str,x,y,size,max=936,color=ink,bold=true,font='Arial'){
-g.fillStyle=color;g.font=(bold?'bold ':'')+size+'px '+font;g.fillText(String(str),x,y,max)}
-function burst(x,y,r){g.save();g.translate(x,y);for(let j=0;j<24;j++){g.rotate(Math.PI/12);rect(-r*.078,0,r*.156,r,accent)}g.restore()}
-txt('✳︎ afterglow',70,115,50);txt((preview?'DEMO   /   ':'')+pad(i+1)+'   —   12',680,112,36,330)
-rect(70,159,940,4,ink);txt(titles[i].toUpperCase(),70,241,36,540);txt(periodLabel,655,241,33,355)
-burst(947,401,68)
-txt(c.big,58,604,c.big.length>10?125:217,958);txt(c.sub,70,705,68)
-let lines=c.lines.filter(Boolean),chart=c.chart
-lines.forEach((x,j)=>{let y=847+j*(chart?86:Math.min(155,730/Math.max(1,lines.length-1)));txt(x,74,y,chart?43:51,924,ink,false);if(!chart){g.globalAlpha=.25;rect(74,y+33,924,2,ink);g.globalAlpha=1}})
-function bars(rows,y,h){if(!rows.length)return;let max=Math.max(...rows.map(x=>x[1])),bw=920/rows.length
-rows.forEach(([d,n],j)=>{let x=76+j*bw;rect(x,y-h*n/max,Math.max(1,bw*.84),h*n/max,ink);if(bw>34)txt(month(d).slice(0,3),x,y+40,26,bw*.85)})}
-if(chart==='burst'){burst(524,1375,292);g.beginPath();g.arc(524,1375,166,0,7);g.fillStyle=ink;g.fill();txt(i?'✦':'▶︎',460,1425,145,140,bg)}
-if(chart?.monthly){bars(chart.monthly.slice().sort(),1370,185)
-let d=new Map(chart.daily),last=dayNum(chart.daily.at(-1)?.[0]),max=Math.max(1,...d.values())
-if(d.size){txt('LAST 365 DAYS OF ACTIVITY',75,1475,25)
-for(let n=0;n<365;n++){let v=d.get(new Date((last-364+n)*86400000).toISOString().slice(0,10));g.globalAlpha=v?.valueOf()?0.28+.72*v/max:.09;rect(75+Math.floor(n/7)*17.6,1500+(n%7)*18,15,15,ink)}g.globalAlpha=1}}
-if(chart?.wm)bars(chart.wm,1580,175)
-if(chart?.hrs){let m=new Map(chart.hrs),max=Math.max(1,...m.values())
-for(let j=0;j<24;j++){let angle=j*Math.PI/6,r=j<12?154:248,x=540+Math.sin(angle)*r,y=1360-Math.cos(angle)*r;g.beginPath();g.arc(x,y,12+26*(m.get(j)||0)/max,0,7);g.fillStyle=j<12?accent:'#dcfa89';g.fill();if(!(j%3)&&j>=12)txt(j%12||12,520+Math.sin(angle)*322,1372-Math.cos(angle)*322,32)}}
-let note=c.note.split(' '),str='',y=1742;g.font='34px Arial'
-for(let word of note){if(g.measureText(str+word).width>926){txt(str,74,y,34,932,ink,false);str='';y+=43}str+=word+' '}txt(str,74,y,34,932,ink,false)
-rect(74,1844,932,3,ink);txt((stats.bad?'PARTIAL   /   ':'')+'INSTAGRAM RECAP    •    MADE OFFLINE',74,1892,26);g.restore()
-canvas.setAttribute('aria-label',[titles[i],c.big,c.sub,...lines,c.note].join('. '))}
-let returnTo
-function play(i){returnTo=document.activeElement;$('pack').inert=true;document.querySelector('header').inert=true;$('viewer').hidden=false;document.body.style.overflow='hidden';paused=$('reduce').checked;show(i);$('pauseBtn').focus()}
-function show(i){
-if(!$('reduce').checked && $('screenCard').animate){
- const x=i<index?-35:35
- $('screenCard').animate([{opacity:.4,transform:'perspective(800px) translateX('+x+'px) rotateY('+x/3+'deg)'},{opacity:1,transform:'none'}],{duration:350,easing:'ease-out'})
+
+function agIsReelUrl(x) {
+  if (typeof x !== 'string' || x.length > 2048) return false;
+  if (/^\/reels?\/[^/?#\s]+/i.test(x)) return true;
+  try {
+    const u = new URL(x);
+    return (u.protocol === 'https:' || u.protocol === 'http:') &&
+      /^(www\.)?instagram\.com$/i.test(u.hostname) &&
+      /^\/reels?\/[^/?#\s]+/i.test(u.pathname);
+  } catch {
+    return false;
+  }
 }
-index=i;document.querySelector('[data-action="move(-1)"]').disabled=i===0;draw($('screenCard'),i);$('pos').textContent=(i+1)+' / 12';$('bar').value=i+1;schedule()}
-function schedule(){clearTimeout(timer);$('pauseBtn').textContent=paused?'Play':'Pause';if(!paused&&!$('viewer').hidden)timer=setTimeout(()=>move(1),8500)}
-function toggle(){paused=!paused;schedule()}
-function move(n){if(index+n>=12)closeStory();else show(Math.max(0,index+n))}
-function closeStory(){clearTimeout(timer);$('pack').inert=false;document.querySelector('header').inert=false;$('screenCard').removeAttribute('aria-label');$('viewer').hidden=true;document.body.style.overflow='';$('screenCard').width=1080;if(returnTo?.offsetWidth)returnTo.focus();else $('pack').querySelector('button')?.focus()}
-document.onkeydown=e=>{if($('viewer').hidden||$('explore').open)return;if(e.key==='Escape')closeStory();if(e.key==='ArrowLeft')move(-1);if(e.key==='ArrowRight')move(1);if(e.key===' '&&(!e.target.matches('button')||e.target===$('pauseBtn'))){e.preventDefault();toggle()}}
-let down,x0
-$('screenCard').onpointerdown=e=>{clearTimeout(timer);down=Date.now();x0=e.clientX;e.target.setPointerCapture(e.pointerId)}
-$('screenCard').onpointerup=e=>{let d=e.clientX-x0;if(Math.abs(d)>40)move(d<0?1:-1);else if(Date.now()-down<350)move(x0<innerWidth/2?-1:1);else schedule()}
-$('screenCard').onpointercancel=schedule
-document.onvisibilitychange=()=>{if(!$('viewer')||!$('explore'))return;if(document.hidden&&$('explore').open)$('explore').close();if(document.hidden&&!$('viewer').hidden){paused=true;schedule()}}
-function png(i){let c=document.createElement('canvas');c.width=1080;c.height=1920;draw(c,i);return new Promise((resolve,reject)=>c.toBlob(blob=>{c.width=c.height=1;blob?resolve(blob):reject(Error('PNG unavailable'))}))}
-const filename=i=>'Afterglow-'+pad(i+1)+'.png'
-async function saveOne(i){if(!$('viewer').hidden){paused=true;schedule()}const current=session,blob=await png(i);if(current===session)download(blob,filename(i))}
-async function share(){paused=true;schedule();let at=index,file=new File([await png(at)],filename(at),{type:'image/png'});try{if(navigator.canShare?.({files:[file]}))await navigator.share({files:[file]});else download(file,file.name)}catch(e){if(e.name!=='AbortError')download(file,file.name)}}
-function fields(...v){let a=[];for(let x of v)if(typeof x==='number')a.push(x&255,x>>>8&255);else if(Array.isArray(x))a.push(x[0]&255,x[0]>>>8&255,x[0]>>>16&255,x[0]>>>24&255);else a.push(...new TextEncoder().encode(x));return new Uint8Array(a)}
-async function bundle(){
-$('bulk').disabled=true;$('mask').disabled=true;$('pack').inert=true
-const current=session
-try{let data=[],directory=[],offset=0
-for(let i of seq(12).filter(i=>include[i])){
-$('bulk').textContent='Rendering '+(i+1)+'…'
-let b=new Uint8Array(await (await png(i)).arrayBuffer()),name=filename(i),common=[20,0,0,0,33,[crc(b)],[b.length],[b.length],name.length,0],head=fields([0x04034b50],...common,name)
-if(current!==session)return
-data.push(head,b);directory.push(fields([0x02014b50],20,...common,0,0,0,[0],[offset],name));offset+=head.length+b.length}
-let n=directory.length;download(new Blob([...data,...directory,fields([0x06054b50],0,0,n,n,[directory.reduce((a,b)=>a+b.length,0)],[offset],0)],{type:'application/zip'}),'Afterglow.zip')
-}catch{alert('Could not render this pack. Try selecting fewer cards.')}finally{$('pack').inert=false;$('mask').disabled=false;updateBulk()}}
-$('actions').innerHTML='<button data-action="openGuide()">Export guide ↘︎</button>'
-function openGuide(){$('guide').open=true;$('guide').scrollIntoView()}
-document.addEventListener('click',e=>{
-let action=e.target.closest('[data-action]')?.dataset.action
-if(!action)return
-let commands={'pick.click()':()=>$('pick').click(),'demo()':demo,'build()':()=>build(),'bundle()':bundle,'configure()':configure,'remind()':remind,'move(-1)':()=>move(-1),'move(1)':()=>move(1),'toggle()':toggle,'closeStory()':closeStory,'saveOne(index)':()=>saveOne(index),'share()':share,'wipe()':wipe,'openGuide()':openGuide,'detail()':()=>detail()}
-if(Object.hasOwn(commands,action))return commands[action]()
-let m=action.match(/^(guide|play|saveOne)\((\d{1,2})\)$/)
-if(m&&+m[2]<(m[1]==='guide'?3:12))({guide,play,saveOne})[m[1]](+m[2])})
-$('gallery').onchange=e=>{if(e.target.hasAttribute('data-include')){include[+e.target.dataset.include]=e.target.checked;updateBulk()}}
-$('checkDevice').onclick=async()=>{
-if(working||!$('setup').hidden||!$('pack').hidden)return
-working=true;reset();allow=false;$('checkDevice').disabled=true
-let result=[navigator.onLine?'Browser reports a connection or unknown status.':'Browser reports offline.']
-try{
-let f=new Blob([Uint8Array.from(atob('UEsDBBQAAAAIAO+smF0apxb+NQAAAHMAAAATAAAAdmlkZW9zX3dhdGNoZWQuanNvbouuVirJzE0tLknMLVCyUjA0NzM3MjI1MzDQUVAqqSxIBYopBbm6+gQr1eooUKzW0sCwNhYAUEsDBBQAAAAIAO+smF1Dv6ajBAAAAAIAAAAkAAAAbWVzc2FnZXMvaW5ib3gvdGVzdF8xL21lc3NhZ2VfMS5qc29uq64FAFBLAwQUAAAACADvrJhdAAAAAAIAAAAAAAAADgAAAG1lZGlhL3Rlc3QuanBnAwBQSwECFAMUAAAACADvrJhdGqcW/jUAAABzAAAAEwAAAAAAAAAAAAAAgAEAAAAAdmlkZW9zX3dhdGNoZWQuanNvblBLAQIUAxQAAAAIAO+smF1Dv6ajBAAAAAIAAAAkAAAAAAAAAAAAAACAAWYAAABtZXNzYWdlcy9pbmJveC90ZXN0XzEvbWVzc2FnZV8xLmpzb25QSwECFAMUAAAACADvrJhdAAAAAAIAAAAAAAAADgAAAAAAAAAAAAAAgAGsAAAAbWVkaWEvdGVzdC5qcGdQSwUGAAAAAAMAAwDPAAAA2gAAAAAA'),x=>x.charCodeAt(0))])
-await zip(f)
-if(stats.inflateError)throw Error('Extract compressed ZIPs locally, then select the JSON files.')
-if(events.length!==2||!events[0].r||duplicates[8]!==1||stats.skip!==1||stats.media!==1)throw Error('ZIP check failed. Try a current full browser.')
-result.push('Passed · Compressed ZIP, Reel marker, duplicates, media and chat exclusions')
-preview=true;periodLabel='Test';cards=[{big:'Offline',sub:'Device check',lines:['Synthetic sample only'],note:'No personal export used.'}]
-let image=await png(0)
-if(image.size<1000)throw Error('Image check failed.')
-result.push('Passed · 1080 × 1920 PNG generated in memory')
-result.push('Local checks complete. Use the demo to test saving and sharing.')
-}catch(e){result.push('Incomplete · '+e.message)}
-finally{cards=null;reset();working=false;$('checkDevice').disabled=false;$('checks').textContent=result.join('\n')}}
+
+function agSupportsDeflate() {
+  try {
+    new DecompressionStream('deflate-raw');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function agCreateState(allowChats) {
+  return {
+    allow: Boolean(allowChats),
+    processed: 0,
+    sourceLabels: [],
+    publicSignatures: new Set(),
+    privateSignatures: new Set(),
+    seenPublicFiles: new Set(),
+    seenPrivateFiles: new Set(),
+    duplicates: AG_NAMES.map(() => 0),
+    chatNames: new Set(),
+    threadAliases: new Map(),
+    publicEvents: [],
+    privateEvents: [],
+    publicFound: new Set(),
+    privateFound: new Set(),
+    accountIds: new Set(),
+    accountConflict: false,
+    hasVerifiedWatchCoverage: false,
+    watchSourceSeen: false,
+    publicStats: { files: 0, skip: 0, media: 0, bad: 0, dup: 0, bytes: 0, entries: 0, inflateError: false, budgetExceeded: false },
+    privateStats: { files: 0, skip: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
+    reelEventsById: new Map(),
+    anonWatchSeq: 0
+  };
+}
+
+// Walk JSON tokens for chat metadata only; message bodies are never returned.
+function agScanChatMetadata(raw, maxRows = AG_MAX_PRIVATE_ROWS) {
+  let p = 0;
+  const rows = [];
+  const pair = [];
+  const ws = () => { while (p < raw.length && /\s/.test(raw[p])) p++; };
+  const take = (c) => { ws(); if (raw[p++] !== c) throw new Error('Malformed JSON'); };
+  function str(keep) {
+    const start = p;
+    take('"');
+    while (p < raw.length) {
+      const c = raw[p++];
+      if (c === '"') return keep && (p - start) < 512 ? JSON.parse(raw.slice(start, p)) : '';
+      if (c === '\\') p++;
+    }
+    throw new Error('Unterminated string');
+  }
+  function read(mode, depth = 0) {
+    if (depth > 64) throw new Error('Nesting limit');
+    ws();
+    if (raw[p] === '"') return str(mode === 'keep');
+    if (raw[p] === '{') {
+      p++; ws();
+      const tmp = {};
+      if (raw[p] !== '}') {
+        while (true) {
+          ws();
+          const key = str(mode !== 'skip');
+          take(':');
+          const child = (mode === 'root' && (key === 'participants' || key === 'messages')) ? key
+            : ((mode === 'participant' && key === 'name') || (mode === 'message' && (key === 'sender_name' || key === 'timestamp_ms')))
+              ? 'keep' : 'skip';
+          const val = read(child, depth + 1);
+          if (child === 'keep' && (typeof val === 'string' || typeof val === 'number')) tmp[key] = val;
+          ws();
+          if (raw[p] !== ',') break;
+          p++;
+        }
+      }
+      take('}');
+      if (mode === 'participant') {
+        if (!tmp.name) throw new Error('Missing participant name');
+        pair.push(tmp.name);
+      }
+      if (mode === 'message') {
+        if (rows.length >= maxRows) throw new Error('Private row limit');
+        rows.push(tmp);
+      }
+      return;
+    }
+    if (raw[p] === '[') {
+      p++; ws();
+      if (raw[p] !== ']') {
+        while (true) {
+          read(mode === 'messages' ? 'message' : mode === 'participants' ? 'participant' : 'skip', depth + 1);
+          ws();
+          if (raw[p] !== ',') break;
+          p++;
+        }
+      }
+      take(']');
+      return;
+    }
+    const start = p;
+    while (p < raw.length && !/[\s,\]}]/.test(raw[p])) p++;
+    if (start === p || (p - start) > 50) throw new Error('Bad token');
+    if (mode === 'keep') return Number(raw.slice(start, p));
+  }
+  read('root');
+  ws();
+  if (p !== raw.length) throw new Error('Trailing tokens');
+  return { rows, pair };
+}
+
+function agRecordAccountId(state, val) {
+  const h = agHandle(val);
+  if (!h) return;
+  state.accountIds.add(h);
+  if (state.accountIds.size > 1) state.accountConflict = true;
+}
+
+function agNormalizeTimestamp(t) {
+  if (typeof t !== 'number' && typeof t !== 'string') return NaN;
+  let x = Number(t);
+  if (!Number.isFinite(x) && typeof t === 'string' && /^\d{4}-\d\d-\d\d/.test(t)) {
+    x = Date.parse(t);
+  }
+  if (!Number.isFinite(x)) return NaN;
+  if (x < 1e11) x *= 1000;
+  if (!(x >= Date.UTC(2010, 0) && x < Date.UTC(2100, 0))) return NaN;
+  return x;
+}
+
+async function agDigestKey(data) {
+  if (typeof crypto !== 'undefined' && crypto?.subtle?.digest) {
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return String(agCrc32(data));
+}
+
+function agClassifyWatch(row, base, group, m, l, values) {
+  const dedicated = AG_DEDICATED_REEL_FILE.test(base) || (/reels?_watched$/.test(group) && !group.includes('video'));
+  const typeVals = [
+    row.product_type, row.media_product_type, row.type, row.media_type,
+    m['Media Type']?.value, m['Product Type']?.value, m.Type?.value, m['Content Type']?.value
+  ].filter(v => typeof v === 'string');
+  const explicitReel = dedicated ||
+    typeVals.some(x => /^(reels?|clips)$/i.test(x)) ||
+    [row.href, row.url, l.href, ...values.map(x => x?.href)].some(agIsReelUrl);
+  const explicitNonReel = typeVals.some(x => /^(video|igtv|feed|post|story|live|carousel)$/i.test(x));
+  if (explicitReel && explicitNonReel) return 'ambiguous';
+  if (explicitReel) return 'reel';
+  if (explicitNonReel) return 'video';
+  return 'unclassified';
+}
+
+function agStableStringify(value) {
+  return JSON.stringify(value, (_, obj) =>
+    obj && typeof obj === 'object' && !Array.isArray(obj)
+      ? Object.fromEntries(Object.keys(obj).sort().map(k => [k, obj[k]]))
+      : obj
+  );
+}
+
+async function agIngestEntry(state, path, len, readFn, opts = {}) {
+  const isCancelled = opts.isCancelled || (() => false);
+  const onProgress = opts.onProgress || (() => {});
+  const maxJson = opts.maxJson || AG_MAX_JSON;
+  const maxTotal = opts.maxTotal || AG_MAX_TOTAL_BYTES;
+  const maxPrivBytes = opts.maxPrivateBytes || AG_MAX_PRIVATE_BYTES;
+  const maxRows = opts.maxRows || AG_MAX_ROWS;
+  const maxPrivRows = opts.maxPrivateRows || AG_MAX_PRIVATE_ROWS;
+
+  if (isCancelled()) return;
+  if (typeof path !== 'string' || path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').includes('..') || path.length > 2048) {
+    state.publicStats.skip++;
+    return;
+  }
+  const name = path.toLowerCase().split('/').pop();
+  if (!name.endsWith('.json')) {
+    if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
+    return;
+  }
+  if (AG_EXCLUDED_DIR.test(path)) {
+    state.publicStats.skip++;
+    return;
+  }
+
+  const base = name.replace(/(_\d+)?\.json$/, '');
+  const isChatPath = /(^|\/)messages\//i.test(path) || base === 'message';
+  let kind = AG_PATTERNS.findIndex(r => r.test(base));
+  if (isChatPath) {
+    if (!state.allow || !/\/inbox\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
+      // Rejected BEFORE decompression when chats are off or not a 1:1 inbox file
+      if (state.allow) state.privateStats.skip++;
+      else state.publicStats.skip++;
+      return;
+    }
+    kind = 13;
+  }
+  if (kind < 0) {
+    state.publicStats.skip++;
+    return;
+  }
+
+  // Separate public and private handling (B8)
+  if (kind === 13) {
+    try {
+      if (len > maxJson || (state.privateStats.bytes + len) > maxPrivBytes || state.privateEvents.length >= maxPrivRows) {
+        state.privateStats.budgetExceeded = true;
+        throw new Error('Private budget exceeded');
+      }
+      state.privateStats.bytes += len;
+      const data = await readFn();
+      if (isCancelled()) return;
+      const digest = await agDigestKey(data);
+      const rawThreadKey = path.split('/').at(-2) || 'thread';
+      const fileKey = `13_${rawThreadKey}_${len}_${digest}`;
+      if (state.seenPrivateFiles.has(fileKey)) {
+        state.privateStats.dup++;
+        return;
+      }
+      state.seenPrivateFiles.add(fileKey);
+      const raw = new TextDecoder('utf-8', { fatal: true }).decode(data);
+      const parsed = agScanChatMetadata(raw, maxPrivRows);
+      if (parsed.pair.length !== 2) {
+        state.privateStats.skip++;
+        return;
+      }
+      if (!state.threadAliases.has(rawThreadKey)) {
+        state.threadAliases.set(rawThreadKey, `Thread ${state.threadAliases.size + 1}`);
+      }
+      const threadId = state.threadAliases.get(rawThreadKey);
+      const before = state.privateEvents.length;
+      parsed.pair.forEach(x => state.chatNames.add(x));
+      for (const m of parsed.rows) {
+        if (++state.processed > AG_MAX_PROCESSED || isCancelled()) throw new Error('Cancelled or row limit');
+        const sig = JSON.stringify([threadId, m.timestamp_ms, m.sender_name || '']);
+        if (state.privateSignatures.has(sig)) {
+          state.duplicates[13]++;
+          continue;
+        }
+        state.privateSignatures.add(sig);
+        const t = agNormalizeTimestamp(m.timestamp_ms);
+        if (!Number.isFinite(t)) {
+          state.privateStats.bad++;
+          continue;
+        }
+        if (state.privateEvents.length >= maxPrivRows) {
+          state.privateStats.budgetExceeded = true;
+          throw new Error('Private row cap');
+        }
+        state.privateEvents.push({ t, k: 13, threadId, sender: m.sender_name || '', pair: parsed.pair.slice() });
+      }
+      if (state.privateEvents.length > before) state.privateFound.add(13);
+      state.privateStats.files++;
+    } catch {
+      state.privateStats.bad++;
+    }
+    return;
+  }
+
+  // Public category ingestion
+  try {
+    if (len > maxJson || (state.publicStats.bytes + len) > maxTotal || state.publicEvents.length >= maxRows) {
+      state.publicStats.budgetExceeded = true;
+      throw new Error('Public budget exceeded');
+    }
+    state.publicStats.bytes += len;
+    const data = await readFn();
+    if (isCancelled()) return;
+    const digest = await agDigestKey(data);
+    const isDedicated = kind === 8 && AG_DEDICATED_REEL_FILE.test(base);
+    const fileKey = `${kind}_${isDedicated ? 'ded_' : ''}${len}_${digest}`;
+    if (state.seenPublicFiles.has(fileKey)) {
+      state.publicStats.dup++;
+      return;
+    }
+    state.seenPublicFiles.add(fileKey);
+
+    const raw = new TextDecoder('utf-8', { fatal: true }).decode(data);
+    const j = JSON.parse(raw);
+    if (j && typeof j === 'object' && !Array.isArray(j)) {
+      if (j.account_username) agRecordAccountId(state, j.account_username);
+      if (j.account_id) agRecordAccountId(state, String(j.account_id));
+      if (j.owner) agRecordAccountId(state, j.owner);
+      if (kind === 8 && j.complete_coverage === true) state.hasVerifiedWatchCoverage = true;
+    }
+    if (kind === 8) state.watchSourceSeen = true;
+
+    const groups = Array.isArray(j)
+      ? [['', j]]
+      : Object.entries(j).filter(([key, v]) => Array.isArray(v) && !/messages|participants|attachments/.test(key));
+    if (!groups.length) throw new Error('No supported array');
+
+    const before = state.publicEvents.length;
+    for (const [group, rows] of groups) {
+      for (const row of rows) {
+        if (++state.processed % 4096 === 0) {
+          onProgress(state.processed);
+          await new Promise(r => setTimeout(r, 0));
+        }
+        if (isCancelled() || state.processed > AG_MAX_PROCESSED) throw new Error('Cancelled or row limit');
+        if (!row || typeof row !== 'object' || Array.isArray(row)) {
+          state.publicStats.bad++;
+          continue;
+        }
+        if (row.account_username) agRecordAccountId(state, row.account_username);
+
+        const m = row.string_map_data || {};
+        const l = (Array.isArray(row.string_list_data) && row.string_list_data[0]) || {};
+        const values = Object.values(m);
+        if (values.length > 512) {
+          state.publicStats.bad++;
+          continue;
+        }
+        const time = m.Time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
+          row.timestamp ?? row.creation_timestamp ?? row.media?.[0]?.creation_timestamp ??
+          l.timestamp ?? values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
+        const t = agNormalizeTimestamp(time);
+        if (!Number.isFinite(t)) {
+          state.publicStats.bad++;
+          continue;
+        }
+        const a = [
+          m.Author?.value, m['Account Name']?.value, m['Media Owner']?.value,
+          m['Media owner']?.value, m['Owner']?.value, m.Username?.value,
+          row.author, row.username, kind === 5 ? l.value : null,
+          [0, 1, 3, 4, 6, 8].includes(kind) ? row.title : null
+        ].map(agHandle).find(Boolean) || '';
+
+        if (kind === 8) {
+          const watchClass = agClassifyWatch(row, base, group, m, l, values);
+          const isReel = watchClass === 'reel';
+          const eventId = typeof row.view_event_id === 'string' && row.view_event_id.length <= 128
+            ? row.view_event_id
+            : (typeof row.event_id === 'string' && row.event_id.length <= 128 ? row.event_id : null);
+
+          if (eventId) {
+            const existing = state.reelEventsById.get(eventId);
+            if (existing) {
+              // Dedicated/explicit Reel marker upgrades a matching copy once
+              if (watchClass === 'reel' && existing.watchClass !== 'reel') {
+                existing.watchClass = 'reel';
+                existing.r = true;
+              } else if (watchClass === 'video' && existing.watchClass === 'reel') {
+                existing.watchClass = 'ambiguous';
+                existing.r = false;
+              }
+              state.duplicates[8]++;
+              continue;
+            }
+            if (state.publicEvents.length >= maxRows) {
+              state.publicStats.budgetExceeded = true;
+              throw new Error('Public row limit');
+            }
+            const ev = { t, k: 8, a, r: isReel, watchClass, eventId };
+            state.reelEventsById.set(eventId, ev);
+            state.publicEvents.push(ev);
+            continue;
+          }
+
+          const sig = agStableStringify([8, watchClass, row]);
+          if (state.publicSignatures.has(sig)) {
+            state.duplicates[8]++;
+            continue;
+          }
+          state.publicSignatures.add(sig);
+          if (state.publicEvents.length >= maxRows) {
+            state.publicStats.budgetExceeded = true;
+            throw new Error('Public row limit');
+          }
+          state.publicEvents.push({ t, k: 8, a, r: isReel, watchClass, eventId: `anon_${++state.anonWatchSeq}` });
+          continue;
+        }
+
+        const sig = agStableStringify([kind, row]);
+        if (state.publicSignatures.has(sig)) {
+          state.duplicates[kind]++;
+          continue;
+        }
+        state.publicSignatures.add(sig);
+        if (state.publicEvents.length >= maxRows) {
+          state.publicStats.budgetExceeded = true;
+          throw new Error('Public row limit');
+        }
+        state.publicEvents.push({ t, k: kind, a, r: false });
+      }
+    }
+    if (state.publicEvents.length > before) state.publicFound.add(kind);
+    state.sourceLabels.push([AG_NAMES[kind], `${(state.publicEvents.length - before).toLocaleString('en-US')} records · ${Math.ceil(len / 1024)} KB`]);
+    state.publicStats.files++;
+  } catch {
+    state.publicStats.bad++;
+  }
+}
+
+async function agReadZip(state, file, opts = {}) {
+  const isCancelled = opts.isCancelled || (() => false);
+  const view = async (p, n) => new DataView(await file.slice(p, p + n).arrayBuffer());
+  const u32 = (v, p) => v.getUint32(p, true);
+  const u16 = (v, p) => v.getUint16(p, true);
+  const u64 = (v, p) => Number(v.getBigUint64(p, true));
+
+  if (file.size < 22) throw new Error('ZIP too small');
+  const off = Math.max(0, file.size - 65557);
+  let v = await view(off, file.size - off);
+  let p = v.byteLength - 22;
+  while (p >= 0 && u32(v, p) !== 0x06054b50) p--;
+  if (p < 0 || p + 22 + u16(v, p + 20) !== v.byteLength || u16(v, p + 4) || u16(v, p + 6)) {
+    throw new Error('Invalid ZIP directory');
+  }
+  let size = u32(v, p + 12);
+  let at = u32(v, p + 16);
+  if (size === 0xffffffff || at === 0xffffffff || u16(v, p + 10) === 0xffff) {
+    const loc = await view(off + p - 20, 20);
+    if (u32(loc, 0) === 0x07064b50) {
+      const z = await view(u64(loc, 8), 56);
+      if (u32(z, 0) !== 0x06064b50) throw new Error('Invalid ZIP64');
+      size = u64(z, 40);
+      at = u64(z, 48);
+    }
+  }
+  if (!Number.isSafeInteger(size) || !Number.isSafeInteger(at) || size > AG_MAX_CD_BYTES || at + size > file.size) {
+    throw new Error('ZIP bounds exceeded');
+  }
+  v = await view(at, size);
+  for (p = 0; p < size;) {
+    if (isCancelled()) throw new Error('Cancelled');
+    if (++state.publicStats.entries > (opts.maxEntries || AG_MAX_ENTRIES)) throw new Error('ZIP entry limit');
+    if (u32(v, p) !== 0x02014b50) throw new Error('Bad central header');
+    const method = u16(v, p + 10);
+    const check = u32(v, p + 16);
+    let packed = u32(v, p + 20);
+    let len = u32(v, p + 24);
+    let pos = u32(v, p + 42);
+    const a = p + 46;
+    const b = a + u16(v, p + 28);
+    const e = b + u16(v, p + 30);
+    const name = new TextDecoder().decode(new Uint8Array(v.buffer, v.byteOffset + a, b - a));
+    const encrypted = u16(v, p + 8) & 1;
+    for (let j = b; j + 4 <= e; j += 4 + u16(v, j + 2)) {
+      if (u16(v, j) === 1) {
+        let k = j + 4;
+        if (len === 0xffffffff) { len = u64(v, k); k += 8; }
+        if (packed === 0xffffffff) { packed = u64(v, k); k += 8; }
+        if (pos === 0xffffffff) pos = u64(v, k);
+      }
+    }
+    p = e + u16(v, p + 32);
+
+    await agIngestEntry(state, name, len, async () => {
+      if (!Number.isSafeInteger(pos) || pos < 0 || !Number.isSafeInteger(len) || !Number.isSafeInteger(packed) ||
+          encrypted || (method !== 0 && method !== 8) || packed > 100e6) {
+        throw new Error('Unsupported entry');
+      }
+      const h = await view(pos, 30);
+      const q = pos + 30 + u16(h, 26) + u16(h, 28);
+      if (u32(h, 0) !== 0x04034b50 || (u16(h, 6) & 1) || u16(h, 8) !== method || q + packed > at || u16(h, 26) > 2048) {
+        throw new Error('Header mismatch');
+      }
+      const localName = new TextDecoder().decode(await file.slice(pos + 30, pos + 30 + u16(h, 26)).arrayBuffer());
+      if (localName !== name) throw new Error('Filename mismatch');
+      let stream = file.slice(q, q + packed).stream();
+      if (method && !agSupportsDeflate()) {
+        state.publicStats.inflateError = true;
+        throw new Error('No deflate support');
+      }
+      if (method) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
+      const reader = stream.getReader();
+      const buf = new Uint8Array(len);
+      let n = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (isCancelled()) { await reader.cancel(); throw new Error('Cancelled'); }
+        if (done) break;
+        if (n + value.length > len) { await reader.cancel(); throw new Error('Size mismatch'); }
+        buf.set(value, n);
+        n += value.length;
+      }
+      if (n !== len || agCrc32(buf) !== check) throw new Error('CRC mismatch');
+      return buf;
+    }, opts);
+  }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    AG_NAMES, AG_PATTERNS, agCrc32, agHandle, agIsReelUrl, agCreateState,
+    agScanChatMetadata, agNormalizeTimestamp, agClassifyWatch, agIngestEntry, agReadZip
+  };
+}
+
+// AfterGlow pure immutable recap model (public-only allowlist + separate private model)
+'use strict';
+
+const AG_TITLES = [
+  'Cover', 'Interactions', 'Calendar', 'Creators', 'Saves', 'Personality',
+  'Peak hour', 'Total Reels Watched', 'Sessions', 'Time', 'Memories', 'Keepsake'
+];
+
+const AG_WEEK = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat'];
+const AG_MONTHS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec'];
+
+function agPad(x) { return String(x).padStart(2, '0'); }
+function agHourLabel(x) { return (x % 12 || 12) + (x < 12 ? ' AM' : ' PM'); }
+function agFmtNum(x) { return x.toLocaleString('en-US'); }
+function agDayNum(d) { return Date.parse(d + 'T00:00:00Z') / 86400000; }
+function agInclusiveDays(firstDate, lastDate) {
+  if (!firstDate || !lastDate) return 0;
+  return Math.max(0, agDayNum(lastDate) - agDayNum(firstDate) + 1);
+}
+function agMonthLabel(ym) { return AG_MONTHS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); }
+function agSpan(arr) { return arr.length ? arr[0].d + ' → ' + arr[arr.length - 1].d : 'Unavailable'; }
+function agWeekday(d) { return new Date(d + 'T00:00:00Z').getUTCDay(); }
+function agMins(sec) { return Math.round(sec / 60) + ' min'; }
+
+function agRank(arr, fn, weight = () => 1) {
+  const m = new Map();
+  for (const e of arr) {
+    const k = fn(e);
+    if (k !== '' && k != null) m.set(k, (m.get(k) || 0) + weight(e));
+  }
+  return [...m].sort((a, b) => b[1] - a[1]);
+}
+
+function agSessions(arr, gapMin, tailSec) {
+  const out = [];
+  let s = null;
+  for (const e of arr) {
+    const newSession = !s || (gapMin === 10 && tailSec === 60
+      ? (e.t - s.end) >= gapMin * 60000
+      : (e.t - s.end) > gapMin * 60000);
+    if (newSession) {
+      s = { start: e, end: e.t, n: 0 };
+      out.push(s);
+    }
+    s.end = e.t;
+    s.n++;
+    s.span = (s.end - s.start.t) / 1000;
+    s.sec = s.span + (tailSec === 60 ? 60 : (s.n === 1 ? 20 : Math.min(45, s.span / (s.n - 1))));
+  }
+  return out;
+}
+
+function agLocalizeEvents(events, timeZone) {
+  const fmt = new Intl.DateTimeFormat('en-US-u-ca-gregory-nu-latn', {
+    timeZone, year: 'numeric', month: '2-digit', day: '2-digit',
+    hour: '2-digit', minute: '2-digit', hourCycle: 'h23'
+  });
+  let minute = -1;
+  let day = '';
+  let hour = 0;
+  let time = '';
+  return events.map(e => {
+    const m = Math.floor(e.t / 60000);
+    if (m !== minute) {
+      minute = m;
+      const parts = Object.fromEntries(fmt.formatToParts(e.t).map(x => [x.type, x.value]));
+      day = `${parts.year}-${parts.month}-${parts.day}`;
+      hour = +parts.hour;
+      time = `${parts.hour}:${parts.minute}`;
+    }
+    return { ...e, d: day, h: hour, time };
+  }).sort((a, b) => a.t - b.t);
+}
+
+// Section 6A: Single source of truth for Total Reels Watched
+function agComputeReelSummary(watchEvents, opts = {}) {
+  let confirmed = 0;
+  let nonReelVideos = 0;
+  let unclassified = 0;
+  let ambiguous = 0;
+  const monthly = new Map();
+
+  for (const e of watchEvents) {
+    const cls = e.watchClass || (e.r ? 'reel' : 'unclassified');
+    const ym = e.d.slice(0, 7);
+    if (!monthly.has(ym)) monthly.set(ym, { confirmed: 0, nonReel: 0, unclassified: 0 });
+    const bucket = monthly.get(ym);
+    if (cls === 'reel') {
+      confirmed++;
+      bucket.confirmed++;
+    } else if (cls === 'video') {
+      nonReelVideos++;
+      bucket.nonReel++;
+    } else if (cls === 'ambiguous') {
+      ambiguous++;
+      unclassified++;
+      bucket.unclassified++;
+    } else {
+      unclassified++;
+      bucket.unclassified++;
+    }
+  }
+
+  const combined = confirmed + nonReelVideos + unclassified;
+  const firstDate = watchEvents.length ? watchEvents[0].d : null;
+  const lastDate = watchEvents.length ? watchEvents[watchEvents.length - 1].d : null;
+  const partial = Boolean(opts.partial || opts.budgetExceeded);
+  const verifiedCoverage = Boolean(opts.hasVerifiedWatchCoverage && !partial && ambiguous === 0 && unclassified === 0);
+
+  let status = 'unknown';
+  let displayValue = 'Unknown';
+  let numericTarget = null;
+  let qualifier = 'Not available in this export';
+
+  if (confirmed > 0) {
+    numericTarget = confirmed;
+    displayValue = agFmtNum(confirmed);
+    if (!partial && unclassified === 0 && ambiguous === 0) {
+      status = 'recorded';
+      qualifier = 'Recorded views in this export';
+    } else {
+      status = 'confirmed-only';
+      qualifier = 'Confirmed views only · Total unknown';
+    }
+  } else if (combined === 0 && verifiedCoverage) {
+    status = 'verified-zero';
+    numericTarget = 0;
+    displayValue = '0';
+    qualifier = 'No Reel views recorded in this period';
+  } else if (combined > 0) {
+    status = 'unknown';
+    displayValue = 'Unknown';
+    numericTarget = null;
+    qualifier = 'Only unclassified video views found · Total unknown';
+  } else {
+    status = 'unknown';
+    displayValue = 'Unknown';
+    numericTarget = null;
+    qualifier = 'Watch history not available in this export';
+  }
+
+  return Object.freeze({
+    status,
+    confirmed,
+    nonReelVideos,
+    unclassified,
+    ambiguous,
+    combined,
+    displayValue,
+    numericTarget,
+    qualifier,
+    firstDate,
+    lastDate,
+    coverageDays: agInclusiveDays(firstDate, lastDate),
+    duplicates: opts.watchDuplicates || 0,
+    skipped: opts.watchSkipped || 0,
+    monthly: [...monthly.entries()].sort((a, b) => a[0].localeCompare(b[0]))
+  });
+}
+
+// Explicit field allowlist public-only model (B8 / Privacy by construction)
+function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates, period, since, until, zone, ownerHandle, mask, gapMin, nightStart, nightEnd, isDemo, hasVerifiedWatchCoverage }) {
+  const localized = agLocalizeEvents(publicEvents, zone);
+  const selected = localized.filter(e =>
+    period === 'All time' ||
+    (period === 'Custom' ? (e.d >= since && e.d <= until) : e.d.startsWith(period))
+  );
+  const by = k => selected.filter(e => e.k === k);
+  const actions = selected.filter(e => e.k === 0 || e.k === 1 || e.k === 2 || e.k === 3 || e.k === 6);
+  const w = by(8);
+  const saves = by(3);
+  const who = e => (ownerHandle && e.a === ownerHandle) ? '' : e.a;
+
+  const aliases = new Map();
+  function alias(x) {
+    if (!x) return 'Unavailable';
+    if (!mask) return '@' + x;
+    if (!aliases.has(x)) aliases.set(x, 'Creator ' + (aliases.size + 1));
+    return aliases.get(x);
+  }
+
+  const reelSummary = agComputeReelSummary(w, {
+    partial: publicStats.bad > 0,
+    budgetExceeded: publicStats.budgetExceeded,
+    hasVerifiedWatchCoverage,
+    watchDuplicates: duplicates[8] || 0,
+    watchSkipped: 0
+  });
+
+  const top = agRank(actions, who, e => [1, 1, 3, 2, 0, 0, 1][e.k]);
+  const saved = agRank(saves, who);
+  const watched = agRank(w, who);
+  const monthly = agRank(actions, e => e.d.slice(0, 7));
+  const daily = agRank(actions, e => e.d).sort((a, b) => a[0].localeCompare(b[0]));
+  const hrs = agRank(actions, e => e.h);
+  const wd = agRank(actions, e => agWeekday(e.d));
+  let best = 0; let prev = -2; let run = 0;
+  for (const [d] of daily) {
+    const n = agDayNum(d);
+    run = n === prev + 1 ? run + 1 : 1;
+    best = Math.max(best, run);
+    prev = n;
+  }
+
+  const late = e => nightStart <= nightEnd ? (e.h >= nightStart && e.h < nightEnd) : (e.h >= nightStart || e.h < nightEnd);
+  const nightRate = actions.filter(late).length / (actions.length || 1);
+  const weekends = actions.filter(e => { const day = agWeekday(e.d); return day === 0 || day === 6; }).length;
+  const scroll = agSessions(w, gapMin, 20);
+  const longest = scroll.reduce((x, y) => (!x || y.span > x.span) ? y : x, null);
+  const binge = scroll.filter(s => s.n >= 10 || (s.n >= 5 && s.span >= 1200));
+  const app = agSessions(selected, 10, 60);
+  const appMonthly = agRank(app, s => s.start.d.slice(0, 7), s => s.sec / 60).sort((a, b) => a[0].localeCompare(b[0]));
+  const beforeWatch = w.length ? selected.filter(e => e.d < w[0].d) : [];
+  const watchDays = agRank(w, e => e.d);
+  const wm = agRank(w, e => e.d.slice(0, 7)).sort((a, b) => a[0].localeCompare(b[0]));
+  const coverageDays = reelSummary.coverageDays;
+
+  // B5: Personality rule distinguishes confirmed Reels from generic video activity
+  const confirmedDaily = coverageDays ? (reelSummary.confirmed / coverageDays) : 0;
+  const videoDaily = coverageDays ? (w.length / coverageDays) : 0;
+  const persona = !selected.length ? 'Unknown'
+    : confirmedDaily >= 40 ? 'Reels Regular'
+      : videoDaily >= 40 ? 'Video Regular'
+        : !actions.length ? 'Unknown'
+          : nightRate >= 0.25 ? 'Night Owl'
+            : (saves.length >= actions.length * 0.2 && saves.length) ? 'Collector'
+              : by(2).length > by(0).length ? 'Conversationalist'
+                : 'Explorer';
+
+  const count = k => publicFound.has(k) ? agFmtNum(by(k).length) : '—';
+  const periodLabel = period === 'Custom' ? `${since} – ${until}` : period;
+  const activeDays = new Set(selected.map(e => e.d)).size;
+  const wt = scroll.reduce((s, x) => s + x.sec, 0);
+  const totalSec = app.reduce((s, x) => s + x.sec, 0);
+  const peak = hrs.length ? agHourLabel(hrs[0][0]) : 'Unknown';
+  const busy = monthly.length ? agMonthLabel(monthly[0][0]) : 'Unknown';
+  const oldestSaveInPeriod = saves.length ? saves[0] : null; // B5: selected period only!
+  const firstFollow = by(4)[0] || null;
+  const firstConfirmedReel = w.find(e => e.watchClass === 'reel' || e.r) || null;
+  const list = (q, n = 4) => q.slice(0, n).map(([x, y], i) => `${i + 1}   ${alias(x)}   ·   ${agFmtNum(y)}`);
+  const memoryLine = (label, e) => e ? `${label} · ${e.d} ${e.time}${who(e) ? ' · ' + alias(who(e)) : ''}` : null;
+
+  const cards = [
+    {
+      id: 'cover', title: 'Cover',
+      big: reelSummary.displayValue,
+      sub: 'Total Reels Watched',
+      qualifier: reelSummary.qualifier,
+      lines: [
+        isDemo ? 'DEMO · SAMPLE DATA' : '',
+        `${periodLabel} · ${zone}`,
+        reelSummary.firstDate ? `Watch span: ${reelSummary.firstDate} → ${reelSummary.lastDate}` : 'Watch history unavailable',
+        `${agFmtNum(selected.length)} public records`
+      ].filter(Boolean),
+      note: isDemo ? 'Synthetic demo dataset. Never represents a personal export.' : 'Made offline on this device. Counts recorded views only.',
+      chart: 'burst'
+    },
+    {
+      id: 'interactions', title: 'Interactions',
+      big: actions.length ? agFmtNum(actions.length) : '—',
+      sub: 'interactions',
+      lines: [
+        `Liked posts    ${count(0)}`,
+        `Story reactions    ${count(6)}`,
+        `Saved posts    ${count(3)}`,
+        `Liked comments    ${count(1)}`,
+        `Comments    ${count(2)}`
+      ],
+      note: 'Based on exported interactions. A dash means category unavailable.'
+    },
+    {
+      id: 'calendar', title: 'Calendar',
+      big: busy,
+      sub: 'busiest month',
+      lines: [
+        `${agFmtNum(monthly[0]?.[1] || 0)} activities that month`,
+        `${agFmtNum(daily.length)} active days`,
+        `${best} days in a row`,
+        `${top.length} creators reached`
+      ],
+      note: 'Dated likes, comments, saves and story reactions.',
+      chart: { daily, monthly }
+    },
+    {
+      id: 'creators', title: 'Creators',
+      big: top.length ? alias(top[0][0]) : 'Unknown',
+      sub: 'your inner circle',
+      lines: list(top, 10),
+      note: 'Score: like/reaction +1, save +2, comment +3. Private chats excluded.',
+    },
+    {
+      id: 'saves', title: 'Saves',
+      big: count(3),
+      sub: 'posts saved for later',
+      lines: [
+        ...list(saved, 3),
+        'Top month · ' + (saves.length ? agMonthLabel(agRank(saves, e => e.d.slice(0, 7))[0][0]) : '—'),
+        'Oldest in period · ' + (oldestSaveInPeriod?.d || '—'),
+        saves.length ? `${(saves.length / agInclusiveDays(saves[0].d, saves[saves.length - 1].d)).toFixed(1)} daily · one every ${(24 * agInclusiveDays(saves[0].d, saves[saves.length - 1].d) / saves.length).toFixed(1)} h` : ''
+      ].filter(Boolean),
+      note: 'Only saves in the selected period and present at export time.'
+    },
+    {
+      id: 'personality', title: 'Personality',
+      big: persona,
+      sub: 'your scroll personality',
+      lines: [
+        `${Math.round(100 * nightRate)}% late at night`,
+        w.length ? `${videoDaily.toFixed(1)} videos/day (${confirmedDaily.toFixed(1)} confirmed Reels/day)` : 'Watch rate unavailable',
+        `${count(3)} saves`
+      ],
+      note: 'Playful deterministic label. Not a psychological assessment.',
+      chart: 'burst'
+    },
+    {
+      id: 'peak', title: 'Peak hour',
+      big: peak,
+      sub: 'your peak hour',
+      lines: [
+        wd.length ? `${AG_WEEK[wd[0][0]]} was busiest` : 'No time data',
+        `${Math.round(nightRate * 100)}% between ${agHourLabel(nightStart)} and ${agHourLabel(nightEnd)}`,
+        weekends < actions.length ? `${(weekends * 5 / (2 * (actions.length - weekends))).toFixed(1)}× weekend vs weekday rate` : 'No weekday baseline'
+      ],
+      note: `Local time in ${zone}. Inner ring AM, outer ring PM.`,
+      chart: { hrs }
+    },
+    {
+      id: 'reels', title: 'Total Reels Watched',
+      big: reelSummary.displayValue,
+      sub: 'Total Reels Watched',
+      qualifier: reelSummary.qualifier,
+      lines: [
+        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} combined video views` : 'No watch history',
+        reelSummary.unclassified ? `${agFmtNum(reelSummary.unclassified)} unclassified / ambiguous` : '',
+        reelSummary.nonReelVideos ? `${agFmtNum(reelSummary.nonReelVideos)} known non-Reel videos` : '',
+        reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${coverageDays} days)` : '',
+        w.length ? `Peak · ${watchDays[0][0]} / ${agFmtNum(watchDays[0][1])}` : '',
+        watched.length ? `Most watched · ${alias(watched[0][0])}` : ''
+      ].filter(Boolean),
+      note: reelSummary.qualifier + '. Rewatches count again.',
+      chart: { wm, reelMonthly: reelSummary.monthly }
+    },
+    {
+      id: 'sessions', title: 'Sessions',
+      big: w.length ? agFmtNum(binge.length) : '—',
+      sub: 'long scrolls · estimate',
+      lines: w.length ? [
+        `${scroll.length} scrolling sessions`,
+        `${scroll.filter(x => late(x.start)).length} started late at night`,
+        `Longest · ${agMins(longest.span)} / ${longest.n} views`,
+        `Most in one go · ${scroll.reduce((n, s) => Math.max(n, s.n), 0)}`,
+        `${agMins(wt / coverageDays)} daily average`,
+        `${agMins(wt)} across ${coverageDays} days`
+      ] : ['Watch history unavailable'],
+      note: `Includes watched videos. Break after ${gapMin} min. Estimate only.`
+    },
+    {
+      id: 'time', title: 'Time',
+      big: selected.length ? agFmtNum(Math.round(totalSec / 60)) : '—',
+      sub: 'minutes · estimate',
+      lines: selected.length ? [
+        `${agFmtNum(app.length)} sessions on ${activeDays} days`,
+        `${agMins(totalSec / activeDays)} per active day`,
+        `${agMins(app.reduce((n, s) => Math.max(n, s.sec), 0))} longest session`,
+        `${(app.length / activeDays).toFixed(1)} sessions per active day`,
+        w.length ? `${agMins(agSessions(selected.filter(e => e.d >= w[0].d && e.d <= w[w.length - 1].d), 10, 60).reduce((s, x) => s + x.sec, 0) / coverageDays)} daily in watch window` : '',
+        beforeWatch.length ? `${agMins(agSessions(beforeWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / agInclusiveDays(beforeWatch[0].d, beforeWatch[beforeWatch.length - 1].d))} daily before watch history` : ''
+      ].filter(Boolean) : ['Activity unavailable'],
+      note: 'Estimated from timestamps (10-min break + 60 s/session). Actual screen time unknown.',
+      chart: { wm: appMonthly }
+    },
+    {
+      id: 'memories', title: 'Memories',
+      big: 'Memories',
+      sub: 'milestones in this period',
+      lines: [
+        memoryLine('First', selected[0]),
+        memoryLine('First follow', firstFollow),
+        daily.length ? `Biggest day · ${daily.reduce((a, b) => b[1] > a[1] ? b : a).join(' · ')}` : null,
+        memoryLine('First save', oldestSaveInPeriod),
+        memoryLine('First Reel', firstConfirmedReel),
+        memoryLine('Latest', selected[selected.length - 1])
+      ].filter(Boolean),
+      note: `Chronological public milestones in ${zone}.`
+    },
+    {
+      id: 'keepsake', title: 'Keepsake',
+      big: reelSummary.displayValue,
+      sub: 'Total Reels Watched',
+      qualifier: reelSummary.qualifier,
+      lines: [
+        `${daily.length} active days  /  ${busy}`,
+        `Likes ${count(0)}  ·  Comments ${count(2)}`,
+        `Saves ${count(3)}  ·  Stories ${count(6)}`,
+        `Top creator  ${alias(top[0]?.[0])}`,
+        `${peak}  /  ${persona}`,
+        `App time ≈ ${selected.length ? agMins(totalSec) : '—'}`
+      ],
+      note: `${periodLabel} · ${isDemo ? 'DEMO SAMPLE · ' : ''}@the.suryaputraa · Independent tool`
+    }
+  ];
+
+  if (!actions.length) {
+    cards[2] = { ...cards[2], big: 'Unavailable', lines: ['No dated interactions here.'], note: 'Likes, comments, story reactions or saves are needed.' };
+    cards[6] = { ...cards[6], big: 'Unavailable', lines: ['No dated interactions here.'], note: 'Likes, comments, story reactions or saves are needed.' };
+    cards[11].lines[0] = 'Interaction days unavailable';
+  }
+  if (publicStats.bad > 0) {
+    cards[0].note = 'Partial public import. Some records were unreadable or skipped.';
+  }
+
+  return Object.freeze({
+    isDemo: Boolean(isDemo),
+    periodLabel,
+    zone,
+    mask: Boolean(mask),
+    partial: publicStats.bad > 0 || publicStats.budgetExceeded,
+    totalPublicRecords: selected.length,
+    totalInteractions: actions.length,
+    reelSummary,
+    persona,
+    peak,
+    busy,
+    bestStreak: best,
+    activeDays: daily.length,
+    cards: Object.freeze(cards.map(c => Object.freeze({ ...c, lines: Object.freeze([...c.lines]) }))),
+    explore: {
+      topCreators: top.slice(0, 10).map(([name, pts]) => ({ label: alias(name), pts })),
+      monthly: monthly.sort((a, b) => a[0].localeCompare(b[0])),
+      hrs: Array.from({ length: 24 }, (_, h) => [h, new Map(hrs).get(h) || 0]),
+      watchSpan: agSpan(w),
+      coverageDays
+    }
+  });
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    AG_TITLES, agInclusiveDays, agComputeReelSummary, agBuildPublicModel, agLocalizeEvents, agSessions
+  };
+}
+
+// AfterGlow monotonic-clock playback & counter state machine (B4 / M3 / M4)
+'use strict';
+
+class AgPlaybackClock {
+  constructor({ cardDurationMs = 8500, counterDurationMs = 1200, now = () => performance.now() } = {}) {
+    this.cardDurationMs = cardDurationMs;
+    this.counterDurationMs = counterDurationMs;
+    this.now = now;
+    this.state = 'idle'; // entering | playing | paused | holding | inspecting | sharing | exporting | completed | disposed
+    this.pauseReasons = new Set();
+    this.cardElapsed = 0;
+    this.counterElapsed = 0;
+    this.lastTick = null;
+    this.reducedMotion = false;
+  }
+
+  setReducedMotion(reduced) {
+    this.reducedMotion = Boolean(reduced);
+    if (this.reducedMotion) {
+      this.counterElapsed = this.counterDurationMs;
+      this.pause('reduced-motion');
+    } else {
+      this.resume('reduced-motion');
+    }
+  }
+
+  startCard() {
+    this.cardElapsed = 0;
+    this.lastTick = this.now();
+    this.state = this.pauseReasons.size ? 'paused' : 'playing';
+  }
+
+  startCounter() {
+    this.counterElapsed = this.reducedMotion ? this.counterDurationMs : 0;
+    this.lastTick = this.now();
+  }
+
+  pause(reason = 'manual') {
+    this.tick();
+    this.pauseReasons.add(reason);
+    this.lastTick = null;
+    this.state = reason === 'holding' ? 'holding' : (reason === 'inspecting' ? 'inspecting' : 'paused');
+  }
+
+  resume(reason = 'manual') {
+    this.pauseReasons.delete(reason);
+    if (this.pauseReasons.size === 0 && this.state !== 'disposed' && this.state !== 'completed') {
+      this.lastTick = this.now();
+      this.state = 'playing';
+    }
+  }
+
+  tick() {
+    if (this.pauseReasons.size > 0 || this.lastTick === null || this.state === 'disposed') {
+      return { cardProgress: this.cardProgress(), counterProgress: this.counterProgress(), shouldAdvance: false };
+    }
+    const t = this.now();
+    const dt = Math.max(0, t - this.lastTick);
+    this.lastTick = t;
+    this.cardElapsed = Math.min(this.cardDurationMs, this.cardElapsed + dt);
+    this.counterElapsed = Math.min(this.counterDurationMs, this.counterElapsed + dt);
+    return {
+      cardProgress: this.cardProgress(),
+      counterProgress: this.counterProgress(),
+      shouldAdvance: this.cardElapsed >= this.cardDurationMs
+    };
+  }
+
+  cardProgress() {
+    return this.cardDurationMs > 0 ? Math.min(1, Math.max(0, this.cardElapsed / this.cardDurationMs)) : 1;
+  }
+
+  counterProgress() {
+    if (this.reducedMotion) return 1;
+    return this.counterDurationMs > 0 ? Math.min(1, Math.max(0, this.counterElapsed / this.counterDurationMs)) : 1;
+  }
+
+  easeOutCubic(t) {
+    const c = Math.min(1, Math.max(0, t));
+    return 1 - Math.pow(1 - c, 3);
+  }
+
+  counterValue(target) {
+    if (typeof target !== 'number' || !Number.isFinite(target) || target <= 0) return target;
+    const p = this.counterProgress();
+    if (p >= 1) return Math.round(target);
+    return Math.min(Math.round(target), Math.floor(Math.round(target) * this.easeOutCubic(p)));
+  }
+
+  dispose() {
+    this.state = 'disposed';
+    this.pauseReasons.clear();
+    this.lastTick = null;
+    this.cardElapsed = 0;
+    this.counterElapsed = 0;
+  }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = { AgPlaybackClock };
+}
+
+const $ = id => document.getElementById(id);
+const N = x => x.toLocaleString('en-US');
+const seq = n => Array.from({ length: n }, (_, i) => i);
+
+$('chapters').innerHTML = AG_TITLES.map(t => '<li>' + t + '</li>').join('');
+
+// Sample deck carousel
+let sample = 0, dragStart = null;
+function rotateDeck(delta) {
+  sample = (sample + delta + 3) % 3;
+  document.querySelectorAll('.sample').forEach((card, i) => {
+    card.classList.toggle('left', i === (sample + 2) % 3);
+    card.classList.toggle('right', i === (sample + 1) % 3);
+    card.setAttribute('aria-hidden', String(i !== sample));
+  });
+  $('count').textContent = 'Sample ' + agPad(sample + 1) + ' / 03';
+}
+rotateDeck(0);
+$('next').onclick = () => rotateDeck(1);
+$('prev').onclick = () => rotateDeck(-1);
+$('deck').onpointerdown = e => { dragStart = e.clientX; $('deck').setPointerCapture(e.pointerId); };
+$('deck').onpointerup = e => { if (dragStart !== null && Math.abs(dragStart - e.clientX) > 35) rotateDeck(Math.sign(dragStart - e.clientX)); dragStart = null; };
+$('deck').onpointercancel = () => { dragStart = null; };
+
+// B1 & B2: Separate truthful status indicators & safe update flow
+let swCheckGen = 0;
+function setStatusPill(id, text, cls) {
+  const el = $(id);
+  if (!el) return;
+  el.textContent = text;
+  el.className = 'pill' + (cls ? ' ' + cls : '');
+}
+
+if (IS_PORTABLE || location.protocol === 'file:') {
+  setStatusPill('statusLocal', 'Local file opened', 'ok');
+  setStatusPill('statusOffline', 'No server required', 'ok');
+  if ($('portable')) $('portable').hidden = true;
+} else {
+  setStatusPill('statusLocal', 'Hosted web app', '');
+  setStatusPill('statusOffline', 'Offline not yet verified', 'warn');
+  if ('serviceWorker' in navigator) {
+    let waitingWorker = null;
+    const verifyController = () => {
+      const gen = ++swCheckGen;
+      const controller = navigator.serviceWorker.controller;
+      setStatusPill('statusOffline', 'Checking offline files…', 'warn');
+      if (!controller) {
+        setStatusPill('statusOffline', 'Prepared · reload to verify', 'warn');
+        return;
+      }
+      const channel = new MessageChannel();
+      const timeout = setTimeout(() => {
+        if (gen === swCheckGen) {
+          setStatusPill('statusOffline', 'Offline check timed out', 'warn');
+          channel.port1.close();
+        }
+      }, 5000);
+      channel.port1.onmessage = e => {
+        clearTimeout(timeout);
+        if (gen !== swCheckGen || controller !== navigator.serviceWorker.controller) {
+          channel.port1.close();
+          return;
+        }
+        const ok = e.data && (e.data === BUILD_ID || e.data.buildId === BUILD_ID);
+        if (ok) {
+          setStatusPill('statusOffline', 'Offline files verified', 'ok');
+        } else {
+          setStatusPill('statusOffline', 'Version mismatch · Retry', 'warn');
+        }
+        channel.port1.close();
+      };
+      try {
+        controller.postMessage({ type: 'check-offline' }, [channel.port2]);
+      } catch {
+        clearTimeout(timeout);
+        setStatusPill('statusOffline', 'Offline check unavailable', 'warn');
+      }
+    };
+    navigator.serviceWorker.addEventListener('controllerchange', () => {
+      setStatusPill('statusOffline', 'Controller changed · rechecking', 'warn');
+      verifyController();
+    });
+    navigator.serviceWorker.register('./sw.js').then(reg => {
+      if (reg.waiting) {
+        waitingWorker = reg.waiting;
+        $('updateBtn').hidden = false;
+      }
+      reg.addEventListener('updatefound', () => {
+        const nw = reg.installing;
+        if (!nw) return;
+        nw.addEventListener('statechange', () => {
+          if (nw.state === 'installed' && navigator.serviceWorker.controller) {
+            waitingWorker = nw;
+            $('updateBtn').hidden = false;
+          }
+        });
+      });
+      return navigator.serviceWorker.ready;
+    }).then(verifyController).catch(() => setStatusPill('statusOffline', 'Offline setup unavailable', 'warn'));
+    $('updateBtn').onclick = () => {
+      if (working || publicModel) {
+        $('notice').textContent = 'Finish or clear your session before applying the update.';
+        return;
+      }
+      waitingWorker?.postMessage({ type: 'apply-update', version: BUILD_ID });
+    };
+  }
+}
+
+$('removeOffline').onclick = async () => {
+  if (!confirm('Remove AfterGlow offline app cache and service worker registration?')) return;
+  try {
+    if ('serviceWorker' in navigator) {
+      const regs = await navigator.serviceWorker.getRegistrations();
+      for (const r of regs) {
+        if (r.scope.startsWith(location.origin)) await r.unregister();
+      }
+    }
+    setStatusPill('statusOffline', 'Offline cache removed', 'warn');
+    $('checks').textContent = 'Offline registration removed.';
+  } catch {
+    $('checks').textContent = 'Could not remove offline registration.';
+  }
+};
+
+// Export guide
+let step = -1, deviceChoice = 0;
+function stepTo(i) {
+  step = i;
+  $('walk').hidden = i < 0;
+  if (i >= 0) {
+    const pages = [
+      [['Profile ☰', 'Profile ☰', 'More → Settings'][deviceChoice], deviceChoice === 0 ? 'Meta Account' : 'Accounts Center', 'Saved', 'Activity'],
+      ['Accounts Center', 'Your information and permissions', 'Personal details', 'Password and security'],
+      ['Export your information', 'Create export', 'Choose Instagram profile', 'Export to device'],
+      ['Confirm export', 'Date range → All time', 'All available information', 'Media quality'],
+      ['Confirm export', 'Format → JSON', 'Low media quality', 'Start export'],
+      ['Available downloads', 'Download ZIP', ['Files → Downloads', 'Save to Files', 'Downloads folder'][deviceChoice]]
+    ];
+    $('illustration').innerHTML = pages[i].map((x, n) => n === 0 ? '<h3>' + x + '</h3>' : n === 1 ? '<b>' + x + '</b>' : '<span>' + x + '</span>').join('');
+  }
+  Array.from($('steps').children).forEach((e, n) => { e.hidden = i !== -1 && n !== i; e.classList.toggle('current', n === i); });
+  $('backStep').disabled = i <= 0;
+  $('nextStep').textContent = i === -1 ? 'Walk through steps' : i === 5 ? 'Finish' : 'Next · ' + (i + 1) + ' / 6';
+}
+$('nextStep').onclick = () => stepTo(step === 5 ? -1 : step + 1);
+$('allSteps').onclick = () => stepTo(-1);
+$('backStep').onclick = () => stepTo(step - 1);
+function guide(i) {
+  deviceChoice = i;
+  $('devices').innerHTML = ['Android', 'iPhone', 'Web'].map((x, j) => '<button aria-pressed="' + (j === i) + '" data-action="guide(' + j + ')">' + x + '</button>').join('');
+  $('steps').innerHTML = [
+    ['Instagram → Profile → ☰ → <b>Meta Account</b>', 'Instagram → Profile → ☰ → <b>Accounts Center</b>', 'Instagram.com → More → Settings → <b>Accounts Center</b>'][i],
+    'Your information and permissions → <b>Export your information</b>',
+    'Create export → Instagram profile → <b>Export to device</b>',
+    'All available information → date range → <b>All time</b>',
+    'Format → <b>JSON</b> → Low media quality → Start export',
+    'Available downloads → Download → ' + ['Files / Downloads', 'Save to Files', 'Downloads folder'][i]
+  ].map(x => '<div>' + x + '</div>').join('');
+  stepTo(-1);
+}
+guide(/iPhone|iPad/.test(navigator.userAgent) ? 1 : /Android/.test(navigator.userAgent) ? 0 : 2);
+
+function download(blob, name) {
+  const url = URL.createObjectURL(blob);
+  const a = document.createElement('a');
+  a.href = url;
+  a.download = name;
+  document.body.append(a);
+  a.click();
+  a.remove();
+  setTimeout(() => URL.revokeObjectURL(url), 5000);
+}
+function remind() {
+  const d = new Date(); d.setDate(d.getDate() + 1);
+  const st = x => x.toISOString().replace(/[-:]/g, '').slice(0, 15) + 'Z';
+  const s = st(d), e = st(new Date(+d + 900000));
+  download(new Blob([['BEGIN:VCALENDAR', 'VERSION:2.0', 'PRODID:-//AfterGlow//EN', 'BEGIN:VEVENT', 'UID:' + s + '@afterglow', 'DTSTAMP:' + st(new Date()), 'DTSTART:' + s, 'DTEND:' + e, 'SUMMARY:Download Instagram export', 'END:VEVENT', 'END:VCALENDAR', ''].join('\r\n')], { type: 'text/calendar' }), 'Reminder.ics');
+}
+
+// Session & job isolation (B7 / B8 / B10)
+let session = 0;
+let activeJobId = 0;
+let activeWorker = null;
+let working = false;
+let cancelled = false;
+let exportCancelled = false;
+let parsed = null;
+let publicModel = null;
+let include = AG_TITLES.map(() => true);
+let index = 0;
+let isDemo = false;
+let rafId = null;
+let returnTo = null;
+let preparedShare = null;
+let lastActivity = Date.now();
+let idleTimer = null;
+const clock = new AgPlaybackClock({ cardDurationMs: 8500, counterDurationMs: 1200 });
+clock.setReducedMotion(matchMedia('(prefers-reduced-motion: reduce)').matches);
+$('reduce').checked = clock.reducedMotion;
+
+function touchActivity() {
+  lastActivity = Date.now();
+}
+function checkIdle() {
+  const limit = Number($('idleLimit').value || 0);
+  if (limit > 0 && parsed && (Date.now() - lastActivity) >= limit) {
+    wipe();
+    $('notice').textContent = 'Session cleared after idle limit.';
+  }
+}
+$('idleLimit').onchange = () => {
+  clearInterval(idleTimer);
+  const limit = Number($('idleLimit').value || 0);
+  if (limit > 0) idleTimer = setInterval(checkIdle, 15000);
+};
+document.addEventListener('pointerdown', touchActivity);
+document.addEventListener('keydown', touchActivity);
+
+function showPage(id) {
+  for (const el of document.querySelectorAll('main')) el.hidden = el.id !== id;
+  if (id === 'home') {
+    $('actions').innerHTML = '<button data-action="openGuide()">Export guide</button>';
+  } else {
+    $('actions').innerHTML = '<button id=hideBtn data-action="conceal()">Quick hide</button><button data-action="wipe()">Delete my data</button>';
+  }
+  scrollTo(0, 0);
+}
+function conceal() {
+  if (!parsed) return;
+  clock.pause('hidden');
+  stopRaf();
+  if ($('explore').open) $('explore').close();
+  $('screenCard').removeAttribute('aria-label');
+  $('concealed').hidden = false;
+  $('resumeBtn').focus();
+}
+$('resumeBtn').onclick = () => {
+  checkIdle();
+  if (!parsed) { $('concealed').hidden = true; return; }
+  $('concealed').hidden = true;
+  if (!$('viewer').hidden) {
+    clock.resume('hidden');
+    startRaf();
+  }
+};
+$('concealWipe').onclick = () => { $('concealed').hidden = true; wipe(); };
+
+function openGuide() { $('guide').open = true; $('guide').scrollIntoView(); }
+$('privacyOpen').onclick = () => $('privacyCenter').showModal();
+$('privacyClose').onclick = () => $('privacyCenter').close();
+
+function cancelImport() {
+  cancelled = true;
+  activeJobId++;
+  if (activeWorker) {
+    activeWorker.terminate();
+    activeWorker = null;
+  }
+  working = false;
+  $('cancel').hidden = true;
+  $('chats').disabled = false;
+  $('notice').textContent = 'Import cancelled.';
+}
+
+function wipe() {
+  session++;
+  activeJobId++;
+  cancelled = true;
+  exportCancelled = true;
+  if (activeWorker) {
+    activeWorker.terminate();
+    activeWorker = null;
+  }
+  stopRaf();
+  clock.dispose();
+  working = false;
+  parsed = null;
+  publicModel = null;
+  preparedShare = null;
+  isDemo = false;
+  include = AG_TITLES.map(() => true);
+  $('pick').value = '';
+  $('me').value = '';
+  $('chats').checked = false;
+  $('chats').disabled = false;
+  $('dm').checked = false;
+  $('mask').checked = true;
+  $('cancel').hidden = true;
+  $('exportBar').hidden = true;
+  $('concealed').hidden = true;
+  if ($('explore').open) $('explore').close();
+  $('viewer').hidden = true;
+  document.body.style.overflow = '';
+  $('screenCard').removeAttribute('aria-label');
+  const ctx = $('screenCard').getContext('2d');
+  ctx.clearRect(0, 0, $('screenCard').width, $('screenCard').height);
+  for (const id of ['gallery', 'audit', 'methods', 'headline', 'ready', 'sender', 'insights', 'tabs', 'reelAnnounce']) $(id).replaceChildren();
+  showPage('home');
+  $('notice').textContent = 'Session cleared. Original files and previous downloads remain on disk.';
+  $('privacyOpen').focus({ preventScroll: true });
+}
+
+function acceptParsedResult(result, demoFlag) {
+  parsed = result;
+  isDemo = demoFlag;
+  if (parsed.accountConflict) {
+    $('notice').textContent = 'Conflicting account identifiers detected. Merge stopped. Reselect files from a single account.';
+    parsed = null;
+    return;
+  }
+  if (!parsed.publicEvents.length && !parsed.privateEvents.length) {
+    $('notice').textContent = parsed.publicStats.inflateError
+      ? 'This browser lacks compressed ZIP support. Extract locally and select JSON files.'
+      : 'No supported dated records found.';
+    parsed = null;
+    return;
+  }
+  // B9: Never auto-fill inferred handle from filename
+  $('me').value = '';
+  $('ownershipNote').textContent = parsed.accountVerified
+    ? 'Single account identifier verified inside export.'
+    : 'Ownership unverified across files. Confirm all selected parts belong to the same export.';
+  $('forget').hidden = !parsed.privateEvents.length;
+  $('dm').checked = false;
+  $('dm').disabled = !parsed.privateEvents.length;
+  $('dmHelp').textContent = parsed.privateEvents.length
+    ? 'Private counts are available only inside Explore → Private chats. Never included in cards.'
+    : 'No private chats imported.';
+  $('sender').replaceChildren(new Option('Choose your name', ''));
+  for (const n of parsed.chatNames) $('sender').add(new Option(n, n));
+  $('still').checked = $('reduce').checked;
+  $('mask').checked = true;
+  populatePeriods();
+  configure();
+}
+
+async function importFiles(files) {
+  if (working || !files.length || $('home').hidden) return;
+  if (files.length > 256) { $('notice').textContent = 'Choose up to 256 parts at once.'; return; }
+  const currentSession = ++session;
+  const jobId = ++activeJobId;
+  cancelled = false;
+  working = true;
+  $('cancel').hidden = false;
+  $('chats').disabled = true;
+  $('notice').textContent = 'Reading locally…';
+  $('pick').value = '';
+  const allowChats = $('chats').checked;
+
+  // Prefer terminable dedicated Worker in hosted mode (B7)
+  if (!IS_PORTABLE && typeof Worker === 'function' && location.protocol !== 'file:') {
+    try {
+      const worker = new Worker('./parser.worker.js');
+      activeWorker = worker;
+      worker.onmessage = (e) => {
+        const msg = e.data;
+        if (!msg || msg.v !== 1 || msg.jobId !== jobId || currentSession !== session) return;
+        if (msg.type === 'progress') {
+          $('notice').textContent = msg.text;
+        } else if (msg.type === 'done') {
+          worker.terminate();
+          if (activeWorker === worker) activeWorker = null;
+          working = false;
+          $('cancel').hidden = true;
+          $('chats').disabled = false;
+          acceptParsedResult(msg.result, false);
+        } else if (msg.type === 'error') {
+          worker.terminate();
+          if (activeWorker === worker) activeWorker = null;
+          working = false;
+          $('cancel').hidden = true;
+          $('chats').disabled = false;
+          $('notice').textContent = 'Import failed: ' + msg.reason;
+        }
+      };
+      worker.onerror = () => {
+        if (currentSession !== session || jobId !== activeJobId) return;
+        worker.terminate();
+        activeWorker = null;
+        working = false;
+        $('cancel').hidden = true;
+        $('chats').disabled = false;
+        $('notice').textContent = 'Parser worker stopped unexpectedly. Retry with fresh file selection.';
+      };
+      worker.postMessage({ v: 1, jobId, op: 'parse', files, allowChats });
+      return;
+    } catch {
+      activeWorker = null;
+    }
+  }
+
+  // Bounded yielded fallback for portable file:// mode
+  const state = agCreateState(allowChats);
+  try {
+    for (let i = 0; i < files.length; i++) {
+      if (cancelled || currentSession !== session) break;
+      const f = files[i];
+      $('notice').textContent = `Reading part ${i + 1} of ${files.length} locally…`;
+      if (/\.json$/i.test(f.name)) {
+        await agIngestEntry(state, f.name, f.size, async () => new Uint8Array(await f.arrayBuffer()), {
+          isCancelled: () => cancelled || currentSession !== session,
+          onProgress: n => { $('notice').textContent = `${N(n)} records checked on device…`; }
+        });
+      } else {
+        await agReadZip(state, f, {
+          isCancelled: () => cancelled || currentSession !== session,
+          onProgress: n => { $('notice').textContent = `${N(n)} records checked on device…`; }
+        });
+      }
+    }
+  } catch {
+    state.publicStats.bad++;
+  } finally {
+    if (currentSession === session) {
+      working = false;
+      $('cancel').hidden = true;
+      $('chats').disabled = false;
+    }
+  }
+  if (cancelled || currentSession !== session) return;
+  acceptParsedResult({
+    publicEvents: state.publicEvents,
+    privateEvents: state.privateEvents,
+    publicFound: [...state.publicFound],
+    privateFound: [...state.privateFound],
+    publicStats: state.publicStats,
+    privateStats: state.privateStats,
+    duplicates: state.duplicates,
+    sourceLabels: state.sourceLabels,
+    chatNames: [...state.chatNames],
+    accountConflict: state.accountConflict,
+    accountVerified: state.accountIds.size === 1,
+    hasVerifiedWatchCoverage: state.hasVerifiedWatchCoverage,
+    watchSourceSeen: state.watchSourceSeen
+  }, false);
+}
+
+$('pick').onchange = e => importFiles([...e.target.files]);
+document.ondragover = e => { e.preventDefault(); $('drop').classList.add('over'); };
+document.ondragleave = () => $('drop').classList.remove('over');
+document.ondrop = e => { e.preventDefault(); $('drop').classList.remove('over'); if ($('home').hidden === false) importFiles([...e.dataTransfer.files]); };
+
+function demo() {
+  if (working) return;
+  session++;
+  let seed = 71;
+  const rand = () => ((seed = (seed * 16807) % 2147483647) / 2147483647);
+  const creators = ['mira.jpg', 'daily_dosa', 'tinyplanet', 'studio.nova', 'softfocus', 'wildtracks', 'coffeelab', 'orbit', 'filmclub'];
+  const pub = [], priv = [];
+  const pubFound = new Set();
+  [3100, 285, 411, 632, 95, 302, 416, 82, 3180, 890, 31, 15, 149].forEach((n, k) => {
+    pubFound.add(k);
+    for (let i = 0; i < n; i++) {
+      const watch = k === 8 || k === 9;
+      const day = watch ? 283 + Math.floor(i / 60) : Math.floor(rand() * 700) - 365;
+      const t = Date.UTC(2026, 0, 1 + day, watch ? 8 + Math.floor((i % 60) / 15) * 4 : Math.floor(rand() * 15) + 3, watch ? 0 : Math.floor(rand() * 60), watch ? (i % 15) * 24 : 0);
+      const a = creators[Math.floor(rand() * rand() * 9)];
+      const isReel = k === 8 && i < 2841;
+      pub.push({ k, t, a, r: isReel, ...(k === 8 ? { watchClass: isReel ? 'reel' : 'unclassified' } : {}) });
+    }
+  });
+  for (let i = 0; i < 600; i++) {
+    const day = Math.floor(rand() * 300);
+    const t = Date.UTC(2026, 0, 1 + day, 12, i % 60, 0);
+    priv.push({ k: 13, t, threadId: 'Thread ' + ((i % 3) + 1), sender: i % 2 ? 'Me' : 'Sample Contact', pair: ['Me', 'Sample Contact'] });
+  }
+  acceptParsedResult({
+    publicEvents: pub,
+    privateEvents: priv,
+    publicFound: [...pubFound],
+    privateFound: [13],
+    publicStats: { files: 13, skip: 0, media: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
+    privateStats: { files: 3, skip: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
+    duplicates: AG_NAMES.map(() => 0),
+    sourceLabels: [['Demo synthetic dataset', '13 public categories']],
+    chatNames: ['Me', 'Sample Contact'],
+    accountConflict: false,
+    accountVerified: false,
+    hasVerifiedWatchCoverage: false,
+    watchSourceSeen: true
+  }, true);
+}
+
+// Timezone & period helpers (B8: period list derives ONLY from publicEvents!)
+$('zone').innerHTML = [...new Set([Intl.DateTimeFormat().resolvedOptions().timeZone, 'UTC', ...(Intl.supportedValuesOf?.('timeZone') || [])])].map(z => '<option>' + z + '</option>').join('');
+for (const id of ['night', 'dawn']) $(id).innerHTML = seq(24).map(i => '<option value=' + i + '>' + agHourLabel(i) + '</option>').join('');
+$('dawn').value = 5;
+
+function populatePeriods() {
+  if (!parsed) return;
+  const loc = agLocalizeEvents(parsed.publicEvents, $('zone').value);
+  const years = [...new Set(loc.map(e => e.d.slice(0, 4)))].sort().reverse();
+  $('period').innerHTML = years.concat('All time', 'Custom').map(p => '<option>' + p + '</option>').join('');
+  if (loc.length) {
+    $('since').value = loc[0].d;
+    $('until').value = loc[loc.length - 1].d;
+  }
+}
+
+$('forget').onclick = () => {
+  if (!parsed) return;
+  parsed.privateEvents = [];
+  parsed.privateFound = [];
+  parsed.chatNames = [];
+  parsed.privateStats = { files: 0, skip: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false };
+  $('sender').replaceChildren();
+  $('dm').checked = false;
+  $('dm').disabled = true;
+  $('forget').hidden = true;
+  $('dmHelp').textContent = 'Private chat data erased.';
+  if ($('explore').open) $('explore').close();
+};
+
+function configure() {
+  if (!parsed) return;
+  preparedShare = null;
+  showPage('setup');
+  const loc = agLocalizeEvents(parsed.publicEvents, $('zone').value);
+  const w = loc.filter(e => e.k === 8);
+  const rs = agComputeReelSummary(w, {
+    partial: parsed.publicStats.bad > 0,
+    budgetExceeded: parsed.publicStats.budgetExceeded,
+    hasVerifiedWatchCoverage: parsed.hasVerifiedWatchCoverage,
+    watchDuplicates: parsed.duplicates[8] || 0
+  });
+  $('audit').innerHTML =
+    '<section class=stat>' +
+    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div><br>' : '') +
+    '<small>Total Reels Watched</small>' +
+    '<div class=reelHero>' + rs.displayValue + '</div>' +
+    '<strong>' + rs.qualifier + '</strong><br>' +
+    '<span class=muted>' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : 'Watch history unavailable') + '</span>' +
+    (parsed.publicStats.bad ? '<div style="margin-top:8px"><strong>Partial public import: ' + N(parsed.publicStats.bad) + ' unreadable or skipped public items.</strong></div>' : '') +
+    (parsed.privateStats.bad ? '<div class=muted>Private chat diagnostics: ' + N(parsed.privateStats.bad) + ' skipped/unreadable optional chat items (does not affect public cards).</div>' : '') +
+    '</section>';
+  updateFilter();
+}
+
+function updateFilter() {
+  if (!parsed) return;
+  $('identity').hidden = !$('dm').checked;
+  const p = $('period').value;
+  $('dates').hidden = p !== 'Custom';
+  $('minutes').value = $('gap').value;
+  const err = p === 'Custom' && (!$('since').value || !$('until').value || $('since').value > $('until').value)
+    ? 'Choose valid start and end dates.'
+    : ($('night').value === $('dawn').value ? 'Choose different night start and end hours.' : '');
+  $('ready').textContent = err || 'Ready to generate recap.';
+  $('unwrap').disabled = Boolean(err);
+}
+$('setup').onchange = e => {
+  if (e.target === $('zone')) { populatePeriods(); configure(); }
+  else updateFilter();
+};
+$('gap').oninput = () => { $('minutes').value = $('gap').value; };
+
+function build(replay = true) {
+  updateFilter();
+  if (!parsed || $('unwrap').disabled) return;
+  preparedShare = null;
+  publicModel = agBuildPublicModel({
+    publicEvents: parsed.publicEvents,
+    publicFound: new Set(parsed.publicFound),
+    publicStats: parsed.publicStats,
+    duplicates: parsed.duplicates,
+    period: $('period').value,
+    since: $('since').value,
+    until: $('until').value,
+    zone: $('zone').value,
+    ownerHandle: agHandle($('me').value),
+    mask: $('mask').checked,
+    gapMin: Number($('gap').value),
+    nightStart: Number($('night').value),
+    nightEnd: Number($('dawn').value),
+    isDemo,
+    hasVerifiedWatchCoverage: parsed.hasVerifiedWatchCoverage
+  });
+
+  if (replay) {
+    $('reduce').checked = $('still').checked;
+    include = AG_TITLES.map(() => true);
+    showPage('pack');
+  }
+
+  const rs = publicModel.reelSummary;
+  $('headline').innerHTML =
+    '<section class=stat>' +
+    (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div><br>' : '') +
+    '<small>Total Reels Watched</small>' +
+    '<div class=reelHero id=headlineCounter aria-hidden=true>' + rs.displayValue + '</div>' +
+    '<strong>' + rs.qualifier + '</strong><br>' +
+    '<span class=muted>' + publicModel.periodLabel + ' · ' + publicModel.zone +
+    (rs.firstDate ? ' · Watch span: ' + rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : '') +
+    '</span></section>';
+  $('reelAnnounce').textContent = `Total Reels Watched: ${rs.displayValue}. ${rs.qualifier}. ${publicModel.periodLabel}.` + (isDemo ? ' Demo sample data.' : '');
+
+  $('methods').innerHTML =
+    '<p><strong>Confirmed Reels</strong>: ' + N(rs.confirmed) + ' · <strong>Known non-Reel videos</strong>: ' + N(rs.nonReelVideos) + ' · <strong>Unclassified/ambiguous</strong>: ' + N(rs.unclassified) + ' · <strong>Combined</strong>: ' + N(rs.combined) + '</p>' +
+    '<p>Inclusive calendar days are used for all averages (e.g. Oct 22 through Dec 4 = 44 days). Personality requires confirmed Reel evidence for <em>Reels Regular</em>; otherwise high video volume is labeled <em>Video Regular</em>. Oldest save is scoped to the selected period.</p>';
+
+  renderGallery();
+  updateBulk();
+
+  // Animate headline counter once on new result (1,200 ms ease-out, monotonic clock)
+  if (replay && typeof rs.numericTarget === 'number' && rs.numericTarget > 0) {
+    clock.setReducedMotion($('reduce').checked);
+    clock.startCounter();
+    startHeadlineCounter(rs.numericTarget);
+  }
+}
+
+let counterRaf = null;
+function startHeadlineCounter(target) {
+  if (counterRaf) cancelAnimationFrame(counterRaf);
+  const el = $('headlineCounter');
+  if (!el) return;
+  if (clock.reducedMotion) {
+    el.textContent = N(target);
+    return;
+  }
+  const stepFrame = () => {
+    if (!publicModel) return;
+    clock.tick();
+    el.textContent = N(clock.counterValue(target));
+    if (clock.counterProgress() < 1) {
+      counterRaf = requestAnimationFrame(stepFrame);
+    } else {
+      el.textContent = N(target);
+      counterRaf = null;
+    }
+  };
+  counterRaf = requestAnimationFrame(stepFrame);
+}
+
+// 1080×1920 Canvas Renderer — strictly reads immutable publicModel!
+const COLORS = ['#c1a5fd', '#ff7046', '#d4fa77', '#22212a', '#ffd585', '#bba0ff', '#23212a', '#ff7752', '#ffd8eb', '#c1a5fd', '#d4fa77', '#fff7df'];
+function drawCard(canvas, i) {
+  if (!publicModel) return;
+  const g = canvas.getContext('2d');
+  const c = publicModel.cards[i];
+  const dark = i === 3 || i === 6;
+  const ink = dark ? '#fff8e8' : '#211f29';
+  const accent = dark ? '#cbadff' : (i === 7 || i === 1 ? '#ffe4a4' : '#ff5930');
+  const bg = COLORS[i];
+  g.save();
+  g.scale(canvas.width / 1080, canvas.width / 1080);
+  g.fillStyle = bg;
+  g.fillRect(0, 0, 1080, 1920);
+  const rect = (x, y, w, h, col) => { g.fillStyle = col; g.fillRect(x, y, w, h); };
+  const txt = (str, x, y, size, max = 936, col = ink, bold = true) => {
+    g.fillStyle = col; g.font = (bold ? 'bold ' : '') + size + 'px Arial'; g.fillText(String(str), x, y, max);
+  };
+  txt('✳︎ afterglow', 70, 115, 50);
+  txt((publicModel.isDemo ? 'DEMO · ' : '') + agPad(i + 1) + ' / 12', 660, 112, 36, 350);
+  rect(70, 159, 940, 4, ink);
+  txt(c.title.toUpperCase(), 70, 240, 36, 560);
+  txt(publicModel.periodLabel, 660, 240, 32, 350);
+  txt(c.big, 64, 580, String(c.big).length > 10 ? 118 : 196, 952);
+  txt(c.sub, 70, 680, 62, 936);
+  if (c.qualifier) txt(c.qualifier, 70, 748, 34, 936, ink, true);
+  let yStart = c.qualifier ? 840 : 810;
+  c.lines.forEach((line, j) => {
+    const y = yStart + j * (c.chart ? 76 : Math.min(130, 680 / Math.max(1, c.lines.length)));
+    txt(line, 74, y, c.chart ? 40 : 46, 924, ink, false);
+  });
+  if (c.chart?.monthly) {
+    const rows = c.chart.monthly.slice().sort((a, b) => a[0].localeCompare(b[0]));
+    if (rows.length) {
+      const max = Math.max(...rows.map(r => r[1]), 1);
+      const bw = 920 / rows.length;
+      rows.forEach(([d, n], j) => {
+        const h = (180 * n) / max;
+        rect(76 + j * bw, 1500 - h, Math.max(2, bw * 0.8), h, ink);
+      });
+    }
+  } else if (c.chart?.wm) {
+    const rows = c.chart.wm;
+    if (rows.length) {
+      const max = Math.max(...rows.map(r => r[1]), 1);
+      const bw = 920 / rows.length;
+      rows.forEach(([d, n], j) => {
+        const h = (180 * n) / max;
+        rect(76 + j * bw, 1540 - h, Math.max(2, bw * 0.8), h, ink);
+      });
+    }
+  } else if (c.chart?.hrs) {
+    const map = new Map(c.chart.hrs);
+    const max = Math.max(...map.values(), 1);
+    for (let j = 0; j < 24; j++) {
+      const ang = (j * Math.PI) / 6;
+      const r = j < 12 ? 150 : 240;
+      const x = 540 + Math.sin(ang) * r;
+      const y = 1360 - Math.cos(ang) * r;
+      g.beginPath();
+      g.arc(x, y, 12 + 24 * (map.get(j) || 0) / max, 0, Math.PI * 2);
+      g.fillStyle = j < 12 ? accent : '#dcfa89';
+      g.fill();
+    }
+  }
+  txt(c.note, 74, 1780, 32, 932, ink, false);
+  rect(74, 1835, 932, 3, ink);
+  txt((publicModel.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY · @the.suryaputraa', 74, 1888, 28, 932);
+  g.restore();
+  canvas.setAttribute('aria-label', [c.title, c.big, c.sub, c.qualifier || '', ...c.lines, c.note].filter(Boolean).join('. '));
+}
+
+function renderGallery() {
+  const gal = $('gallery');
+  gal.replaceChildren();
+  publicModel.cards.forEach((c, i) => {
+    const box = document.createElement('div');
+    box.className = 'item';
+    const btn = document.createElement('button');
+    btn.className = 'poster';
+    btn.setAttribute('aria-label', 'Open ' + c.title);
+    btn.dataset.action = `play(${i})`;
+    const cv = document.createElement('canvas');
+    cv.width = 540; cv.height = 960;
+    btn.append(cv);
+    const row = document.createElement('div');
+    row.className = 'row';
+    const lbl = document.createElement('label');
+    const cb = document.createElement('input');
+    cb.type = 'checkbox'; cb.checked = include[i]; cb.dataset.include = String(i);
+    lbl.append(cb, ' ' + c.title);
+    const saveBtn = document.createElement('button');
+    saveBtn.textContent = 'PNG ↓';
+    saveBtn.dataset.action = `saveOne(${i})`;
+    row.append(lbl, saveBtn);
+    box.append(btn, row);
+    gal.append(box);
+    drawCard(cv, i);
+  });
+}
+
+$('mask').onchange = () => {
+  if (!$('mask').checked && !confirm('Show public usernames in the gallery and exported PNGs?')) {
+    $('mask').checked = true;
+    return;
+  }
+  preparedShare = null;
+  build(false);
+};
+$('reduce').onchange = () => {
+  clock.setReducedMotion($('reduce').checked);
+  $('still').checked = $('reduce').checked;
+};
+$('selectAllBtn').onclick = () => { include = AG_TITLES.map(() => true); renderGallery(); updateBulk(); };
+$('clearSelBtn').onclick = () => { include = AG_TITLES.map(() => false); renderGallery(); updateBulk(); };
+$('gallery').onchange = e => {
+  if (e.target.hasAttribute('data-include')) {
+    include[+e.target.dataset.include] = e.target.checked;
+    updateBulk();
+  }
+};
+function updateBulk() {
+  const n = include.filter(Boolean).length;
+  $('bulk').disabled = !n;
+  $('bulk').textContent = n ? `Download ${n} images · ZIP` : 'Select cards to export';
+}
+
+// Story playback driven by single monotonic clock (B4)
+function stopRaf() {
+  if (rafId) { cancelAnimationFrame(rafId); rafId = null; }
+}
+function startRaf() {
+  stopRaf();
+  if ($('viewer').hidden || clock.pauseReasons.size > 0) return;
+  const loop = () => {
+    if ($('viewer').hidden || !publicModel) return;
+    const { cardProgress, shouldAdvance } = clock.tick();
+    $('bar').value = index + cardProgress;
+    if (shouldAdvance) {
+      move(1);
+      return;
+    }
+    if (clock.pauseReasons.size === 0) rafId = requestAnimationFrame(loop);
+  };
+  rafId = requestAnimationFrame(loop);
+}
+function syncPauseUi() {
+  $('pauseBtn').textContent = clock.pauseReasons.has('manual') ? 'Play' : 'Pause';
+}
+function play(i) {
+  if (!publicModel) return;
+  returnTo = document.activeElement;
+  $('viewer').hidden = false;
+  document.body.style.overflow = 'hidden';
+  if ($('reduce').checked) clock.pause('manual');
+  else clock.resume('manual');
+  showCard(i);
+  $('pauseBtn').focus();
+}
+function showCard(i) {
+  index = i;
+  preparedShare = null;
+  $('shareStatus').textContent = 'Preparing preview…';
+  document.querySelector('[data-action="move(-1)"]').disabled = i === 0;
+  drawCard($('screenCard'), i);
+  $('pos').textContent = `${i + 1} / 12`;
+  $('bar').value = i;
+  clock.startCard();
+  syncPauseUi();
+  prepareShareFile(i);
+  startRaf();
+}
+function toggle() {
+  if (clock.pauseReasons.has('manual')) clock.resume('manual');
+  else clock.pause('manual');
+  syncPauseUi();
+  startRaf();
+}
+function move(n) {
+  if (index + n >= 12) closeStory();
+  else showCard(Math.max(0, index + n));
+}
+function closeStory() {
+  stopRaf();
+  preparedShare = null;
+  $('viewer').hidden = true;
+  document.body.style.overflow = '';
+  $('screenCard').removeAttribute('aria-label');
+  if (returnTo && returnTo.focus) returnTo.focus();
+}
+document.addEventListener('keydown', e => {
+  if ($('viewer').hidden || $('explore').open) return;
+  if (e.key === 'Escape') closeStory();
+  if (e.key === 'ArrowLeft') move(-1);
+  if (e.key === 'ArrowRight') move(1);
+  if (e.key === ' ' && (!e.target.matches('button') || e.target === $('pauseBtn'))) { e.preventDefault(); toggle(); }
+});
+let downTime = 0, x0 = 0;
+$('screenCard').onpointerdown = e => {
+  clock.pause('holding');
+  stopRaf();
+  downTime = Date.now();
+  x0 = e.clientX;
+  e.target.setPointerCapture(e.pointerId);
+};
+$('screenCard').onpointerup = e => {
+  const dx = e.clientX - x0;
+  clock.resume('holding');
+  if (Math.abs(dx) > 40) move(dx < 0 ? 1 : -1);
+  else if (Date.now() - downTime < 350) move(x0 < innerWidth / 2 ? -1 : 1);
+  else startRaf();
+};
+$('screenCard').onpointercancel = () => { clock.resume('holding'); startRaf(); };
+
+document.addEventListener('visibilitychange', () => {
+  if (document.hidden && parsed) conceal();
+});
+
+// Pre-rendered PNG & explicit share without silent download fallback (B3)
+function renderPng(i) {
+  const c = document.createElement('canvas');
+  c.width = 1080; c.height = 1920;
+  drawCard(c, i);
+  return new Promise((resolve, reject) => c.toBlob(b => {
+    c.width = c.height = 1;
+    b ? resolve(b) : reject(new Error('PNG failed'));
+  }, 'image/png'));
+}
+const cardFilename = i => `Afterglow-${agPad(i + 1)}.png`;
+async function prepareShareFile(i) {
+  const s = session;
+  const maskState = $('mask').checked;
+  try {
+    const blob = await renderPng(i);
+    if (s !== session || i !== index || maskState !== $('mask').checked) return;
+    preparedShare = { session: s, index: i, mask: maskState, file: new File([blob], cardFilename(i), { type: 'image/png' }) };
+    $('shareStatus').textContent = 'Ready to share or save · Tap sides · Hold to pause';
+  } catch {
+    if (s === session) $('shareStatus').textContent = 'Preview could not be prepared.';
+  }
+}
+async function saveOne(i) {
+  const s = session;
+  const blob = await renderPng(i);
+  if (s === session) download(blob, cardFilename(i));
+}
+async function share() {
+  clock.pause('sharing');
+  syncPauseUi();
+  if (!preparedShare || preparedShare.session !== session || preparedShare.index !== index || preparedShare.mask !== $('mask').checked) {
+    $('shareStatus').textContent = 'Preview is stale or still preparing. Tap Share again once ready.';
+    return;
+  }
+  const file = preparedShare.file;
+  if (!navigator.canShare?.({ files: [file] })) {
+    $('shareStatus').textContent = 'Native sharing is not supported here. Use Save PNG instead.';
+    return;
+  }
+  try {
+    await navigator.share({ files: [file] });
+    $('shareStatus').textContent = 'Shared to OS share sheet.';
+  } catch (e) {
+    $('shareStatus').textContent = e && e.name === 'AbortError'
+      ? 'Share cancelled. No file was downloaded.'
+      : 'Share unavailable or denied. Use Save PNG if you want a local copy.';
+  }
+}
+
+// B10: Non-inert export bar so Cancel and Delete stay reachable by keyboard & touch
+$('cancelExportBtn').onclick = () => {
+  exportCancelled = true;
+  $('exportProgress').textContent = 'Cancelling export…';
+};
+function zipFields(...v) {
+  const a = [];
+  for (const x of v) {
+    if (typeof x === 'number') a.push(x & 255, (x >>> 8) & 255);
+    else if (Array.isArray(x)) a.push(x[0] & 255, (x[0] >>> 8) & 255, (x[0] >>> 16) & 255, (x[0] >>> 24) & 255);
+    else a.push(...new TextEncoder().encode(x));
+  }
+  return new Uint8Array(a);
+}
+async function bundle() {
+  if (!publicModel) return;
+  const current = session;
+  exportCancelled = false;
+  $('bulk').disabled = true;
+  $('mask').disabled = true;
+  $('exportBar').hidden = false;
+  try {
+    const data = [], directory = [];
+    let offset = 0;
+    const chosen = seq(12).filter(i => include[i]);
+    if (!chosen.length) return;
+    for (const i of chosen) {
+      if (current !== session || exportCancelled) return;
+      $('exportProgress').textContent = `Rendering card ${i + 1} of 12…`;
+      const b = new Uint8Array(await (await renderPng(i)).arrayBuffer());
+      if (current !== session || exportCancelled) return;
+      const name = cardFilename(i);
+      const common = [20, 0, 0, 0, 33, [agCrc32(b)], [b.length], [b.length], name.length, 0];
+      const head = zipFields([0x04034b50], ...common, name);
+      data.push(head, b);
+      directory.push(zipFields([0x02014b50], 20, ...common, 0, 0, 0, [0], [offset], name));
+      offset += head.length + b.length;
+    }
+    if (current !== session || exportCancelled) return;
+    const n = directory.length;
+    download(new Blob([...data, ...directory, zipFields([0x06054b50], 0, 0, n, n, [directory.reduce((a, b) => a + b.length, 0)], [offset], 0)], { type: 'application/zip' }), 'Afterglow.zip');
+  } catch {
+    if (current === session) alert('Could not render this pack. Try selecting fewer cards.');
+  } finally {
+    // B10: Old job finally block never alters a new session's UI state
+    if (current === session) {
+      $('exportBar').hidden = true;
+      $('mask').disabled = false;
+      updateBulk();
+    }
+  }
+}
+
+// Explore details (private chats strictly isolated in Private chats tab)
+function detail(section = 'Overview') {
+  if (!publicModel) return;
+  clock.pause('inspecting');
+  syncPauseUi();
+  const sections = ['Overview', 'Creators', 'Watch history'];
+  if ($('dm').checked && parsed?.privateEvents?.length) sections.push('Private chats');
+  if (!sections.includes(section)) section = 'Overview';
+  $('tabs').replaceChildren();
+  for (const name of sections) {
+    const b = document.createElement('button');
+    b.textContent = name;
+    b.setAttribute('aria-pressed', String(name === section));
+    b.onclick = () => detail(name);
+    $('tabs').append(b);
+  }
+  const box = $('insights');
+  box.replaceChildren();
+  const addRow = (k, v) => {
+    const d = document.createElement('div'); d.className = 'line';
+    const b = document.createElement('b'); b.textContent = k;
+    const s = document.createElement('span'); s.textContent = v;
+    d.append(b, s); box.append(d);
+  };
+  if (section === 'Overview') {
+    addRow('Total Reels Watched', `${publicModel.reelSummary.displayValue} · ${publicModel.reelSummary.qualifier}`);
+    addRow('Period & Time zone', `${publicModel.periodLabel} · ${publicModel.zone}`);
+    addRow('Watch span', `${publicModel.explore.watchSpan} (${publicModel.explore.coverageDays} days)`);
+    addRow('Personality', publicModel.persona);
+    addRow('Strongest streak', `${publicModel.bestStreak} days`);
+  } else if (section === 'Creators') {
+    publicModel.explore.topCreators.forEach(c => addRow(c.label, `${N(c.pts)} points`));
+  } else if (section === 'Watch history') {
+    const rs = publicModel.reelSummary;
+    addRow('Confirmed Reels', N(rs.confirmed));
+    addRow('Known non-Reel videos', N(rs.nonReelVideos));
+    addRow('Unclassified / ambiguous', N(rs.unclassified));
+    addRow('Combined video views', N(rs.combined));
+  } else if (section === 'Private chats') {
+    const self = $('sender').value;
+    const byThread = new Map();
+    for (const e of parsed.privateEvents) {
+      if (!byThread.has(e.threadId)) byThread.set(e.threadId, { n: 0, own: 0 });
+      const d = byThread.get(e.threadId);
+      d.n++;
+      if (self && e.sender === self) d.own++;
+    }
+    addRow('Private only (excluded from exports)', `${N(parsed.privateEvents.length)} messages · ${byThread.size} threads`);
+    for (const [tid, d] of byThread) {
+      addRow(tid, `${N(d.n)} messages${self ? ' · ' + Math.round((d.own * 100) / d.n) + '% from you' : ''}`);
+    }
+  }
+  if (!$('explore').open) $('explore').showModal();
+}
+$('done').onclick = () => $('explore').close();
+$('explore').onclose = () => {
+  $('insights').replaceChildren();
+  $('tabs').replaceChildren();
+  clock.resume('inspecting');
+  syncPauseUi();
+  startRaf();
+};
+
+// Action dispatcher
+document.addEventListener('click', e => {
+  const action = e.target.closest('[data-action]')?.dataset.action;
+  if (!action) return;
+  const commands = {
+    'pick.click()': () => $('pick').click(),
+    'demo()': demo,
+    'build()': () => build(true),
+    'bundle()': bundle,
+    'configure()': configure,
+    'remind()': remind,
+    'move(-1)': () => move(-1),
+    'move(1)': () => move(1),
+    'toggle()': toggle,
+    'closeStory()': closeStory,
+    'saveOne(index)': () => saveOne(index),
+    'share()': share,
+    'wipe()': wipe,
+    'cancelImport()': cancelImport,
+    'conceal()': conceal,
+    'openGuide()': openGuide,
+    'detail()': () => detail()
+  };
+  if (Object.hasOwn(commands, action)) return commands[action]();
+  const m = action.match(/^(guide|play|saveOne)\((\d{1,2})\)$/);
+  if (m && +m[2] < (m[1] === 'guide' ? 3 : 12)) ({ guide, play, saveOne })[m[1]](+m[2]);
+});
+
+// Synthetic self-test (exercises real parser + PNG renderer without mutating personal state)
+$('checkDevice').onclick = async () => {
+  if (working || parsed) return;
+  $('checkDevice').disabled = true;
+  const st = agCreateState(false);
+  const lines = [navigator.onLine ? 'Browser reports online (hint only).' : 'Browser reports offline (hint only).'];
+  try {
+    const f = new Blob([Uint8Array.from(atob('UEsDBBQAAAAIAO+smF0apxb+NQAAAHMAAAATAAAAdmlkZW9zX3dhdGNoZWQuanNvbouuVirJzE0tLknMLVCyUjA0NzM3MjI1MzDQUVAqqSxIBYopBbm6+gQr1eooUKzW0sCwNhYAUEsDBBQAAAAIAO+smF1Dv6ajBAAAAAIAAAAkAAAAbWVzc2FnZXMvaW5ib3gvdGVzdF8xL21lc3NhZ2VfMS5qc29uq64FAFBLAwQUAAAACADvrJhdAAAAAAIAAAAAAAAADgAAAG1lZGlhL3Rlc3QuanBnAwBQSwECFAMUAAAACADvrJhdGqcW/jUAAABzAAAAEwAAAAAAAAAAAAAAgAEAAAAAdmlkZW9zX3dhdGNoZWQuanNvblBLAQIUAxQAAAAIAO+smF1Dv6ajBAAAAAIAAAAkAAAAAAAAAAAAAACAAWYAAABtZXNzYWdlcy9pbmJveC90ZXN0XzEvbWVzc2FnZV8xLmpzb25QSwECFAMUAAAACADvrJhdAAAAAAIAAAAAAAAADgAAAAAAAAAAAAAAgAGsAAAAbWVkaWEvdGVzdC5qcGdQSwUGAAAAAAMAAwDPAAAA2gAAAAAA'), x => x.charCodeAt(0))]);
+    await agReadZip(st, f);
+    if (st.publicStats.inflateError) throw new Error('Extract compressed ZIPs locally.');
+    if (st.publicEvents.length !== 2 || !st.publicEvents[0].r || st.duplicates[8] !== 1 || st.publicStats.skip !== 1 || st.publicStats.media !== 1) {
+      throw new Error('Parser self-test mismatch.');
+    }
+    lines.push('Passed · Compressed ZIP, Reel marker, duplicates, media & chat rejection');
+    const c = document.createElement('canvas'); c.width = 1080; c.height = 1920;
+    const blob = await new Promise((res, rej) => c.toBlob(b => b ? res(b) : rej(new Error('PNG')), 'image/png'));
+    if (!blob || blob.size < 500) throw new Error('PNG self-test failed.');
+    lines.push('Passed · 1080 × 1920 PNG canvas export');
+    setStatusPill('statusTest', 'Self-test passed', 'ok');
+  } catch (err) {
+    lines.push('Incomplete · ' + err.message);
+    setStatusPill('statusTest', 'Self-test incomplete', 'warn');
+  } finally {
+    $('checkDevice').disabled = false;
+    $('checks').textContent = lines.join('\n');
+  }
+};
+showPage('home');
 </script></html>

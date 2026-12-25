@@ -1,53 +1,124 @@
-from playwright.sync_api import sync_playwright
-from pathlib import Path
+"""Playwright browser smoke test covering P1, P2, P3, P4, P5, B1, B8, O1, O2 (restart), M2, R2."""
+import subprocess
+import time
 from io import BytesIO
+from pathlib import Path
+from tempfile import TemporaryDirectory
 from zipfile import ZipFile, ZIP_DEFLATED
+from playwright.sync_api import sync_playwright
 
-with sync_playwright() as pw:
-    browser=pw.chromium.launch()
-    ctx=browser.new_context(viewport={'width':390,'height':844})
-    p=ctx.new_page()
-    p.set_default_timeout(15000)
-    errors=[]
-    requests=[]
-    p.on('pageerror',lambda e:errors.append(str(e)))
-    ctx.on('request',lambda req:requests.append(req.url))
-    p.on('console',lambda msg:print(msg.text[:140]) if msg.type=='error' else None)
-    for path in ['http://127.0.0.1:8076/', 'http://127.0.0.1:8076/iphone/',Path('public/Afterglow.html').resolve().as_uri()]:
-        ctx.set_offline(path.startswith('file:'))
-        p.goto(path)
-        p.wait_for_selector('#status.ready')
-        ctx.set_offline(True)
-        p.reload()
-        p.wait_for_selector('#status.ready')
-        requests.clear()
-        p.click('#next')
-        assert '02' in p.inner_text('#count')
-        p.click('#diagnostics summary')
-        p.click('#checkDevice')
-        p.get_by_text('Local checks complete',exact=False).wait_for()
-        p.locator('[data-action="demo()"]').first.click()
-        p.click('#unwrap')
-        p.wait_for_selector('#viewer')
-        for i in range(11):
-            p.keyboard.press('ArrowRight')
-        assert p.inner_text('#pos')=='12 / 12'
-        p.keyboard.press('Escape')
-        assert p.locator('.poster').count()==12
-        with p.expect_download() as d:
-            p.click('#bulk')
-        with ZipFile(d.value.path()) as z:
-            assert len(z.namelist())==12 and z.testzip() is None
-        p.click('#actions button')
-        data=BytesIO()
-        with ZipFile(data,'w',ZIP_DEFLATED) as z:
-            z.writestr('reels_watched.json','[{"timestamp":1767225600},{"timestamp":1767225800}]')
-            z.writestr('messages/inbox/test_1/message_1.json','invalid')
-        p.set_input_files('#pick',dict(name='sample.zip',mimeType='application/zip',buffer=data.getvalue()))
-        p.wait_for_selector('#audit h2')
-        assert p.inner_text('#audit h2')=='2'
-        assert not p.is_checked('#dm') and p.is_checked('#mask')
-        p.click('#actions button')
-        assert p.is_visible('#home') and not p.inner_text('#audit')
-        assert not errors and not requests,(errors,requests)
-        print('Passed offline',path)
+ROOT = Path(__file__).resolve().parent
+PUB = ROOT / 'public'
+PORT = 8077
+BASE = f'http://127.0.0.1:{PORT}'
+
+
+def run_app_flow(page, is_file=False):
+    assert 'Total Reels Watched' in page.inner_text('h1')
+    # Expand self-test & run
+    page.click('#diagnostics summary')
+    page.click('#checkDevice')
+    page.get_by_text('Self-test passed', exact=False).wait_for()
+    # Demo flow
+    page.locator('[data-action="demo()"]').first.click()
+    assert 'DEMO' in page.inner_text('#audit')
+    page.click('#unwrap')
+    page.wait_for_selector('#headline')
+    assert 'DEMO' in page.inner_text('#headline')
+    assert page.locator('.poster').count() == 12
+    # Story navigation
+    page.locator('.poster').first.click()
+    page.wait_for_selector('#viewer:not([hidden])')
+    for _ in range(11):
+        page.keyboard.press('ArrowRight')
+    assert page.inner_text('#pos') == '12 / 12'
+    page.keyboard.press('Escape')
+    # ZIP download of 12 PNGs
+    with page.expect_download() as dl:
+        page.click('#bulk')
+    with ZipFile(dl.value.path()) as z:
+        assert len(z.namelist()) == 12 and z.testzip() is None
+    # Delete my data clears without reload
+    page.click('[data-action="wipe()"]')
+    assert page.is_visible('#home')
+    assert not page.inner_text('#audit')
+    # P4/P5: Upload ZIP with 2 confirmed Reels + malformed chat (chats OFF)
+    buf = BytesIO()
+    with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
+        z.writestr('reels_watched.json', '[{"timestamp":1767225600},{"timestamp":1767225800}]')
+        z.writestr('messages/inbox/secret_1/message_1.json', '{invalid')
+    page.set_input_files('#pick', {'name': 'sample.zip', 'mimeType': 'application/zip', 'buffer': buf.getvalue()})
+    page.wait_for_selector('#audit .reelHero')
+    assert page.inner_text('#audit .reelHero') == '2'
+    assert 'Partial public' not in page.inner_text('#audit')
+    assert not page.is_checked('#dm') and page.is_checked('#mask')
+    page.click('[data-action="wipe()"]')
+    assert page.is_visible('#home')
+
+
+def main():
+    srv = subprocess.Popen(
+        ['python', '-m', 'http.server', str(PORT), '--bind', '127.0.0.1', '--directory', str(PUB)],
+        stdout=subprocess.PIPE, stderr=subprocess.PIPE
+    )
+    time.sleep(1.0)
+    try:
+        with sync_playwright() as pw, TemporaryDirectory(ignore_cleanup_errors=True) as profile_dir:
+            errors = []
+            # 1. Hosted online preparation + capture ALL requests from before navigation (P1)
+            ctx = pw.chromium.launch_persistent_context(profile_dir, viewport={'width': 390, 'height': 844})
+            reqs = []
+            ctx.on('request', lambda r: reqs.append(r.url))
+            page = ctx.new_page()
+            page.set_default_timeout(15000)
+            page.on('pageerror', lambda e: errors.append(str(e)))
+            page.goto(BASE + '/')
+            page.get_by_text('Prepared · reload to verify', exact=False).wait_for()
+            # Reload online once so SW controls the page without force-claiming mid-session (B2)
+            page.reload()
+            page.wait_for_selector('#statusOffline.ok')
+            assert all(u.startswith(BASE) for u in reqs), f'Unexpected external request: {reqs}'
+            # Info pages (SEO routes)
+            for route in ['/export/', '/privacy/', '/security/', '/methods/', '/faq/']:
+                r = page.goto(BASE + route)
+                assert r.status == 200
+            ctx.close()
+
+            # 2. Cold offline browser restart with SAME persistent profile (O2)
+            ctx2 = pw.chromium.launch_persistent_context(profile_dir, viewport={'width': 390, 'height': 844})
+            ctx2.set_offline(True)
+            off_reqs = []
+            ctx2.on('request', lambda r: off_reqs.append(r.url))
+            p2 = ctx2.new_page()
+            p2.set_default_timeout(15000)
+            p2.on('pageerror', lambda e: errors.append(str(e)))
+            p2.goto(BASE + '/')
+            p2.wait_for_selector('#statusOffline.ok')
+            run_app_flow(p2)
+            assert not errors, errors
+            ctx2.close()
+            print('Passed hosted cold-offline restart (O2) & P1-P5 checks')
+
+            # 3. Portable standalone file:// offline test
+            browser = pw.chromium.launch()
+            ctx3 = browser.new_context(viewport={'width': 390, 'height': 844})
+            ctx3.set_offline(True)
+            file_reqs = []
+            ctx3.on('request', lambda r: file_reqs.append(r.url))
+            p3 = ctx3.new_page()
+            p3.set_default_timeout(15000)
+            p3.on('pageerror', lambda e: errors.append(str(e)))
+            p3.goto((PUB / 'Afterglow.html').resolve().as_uri())
+            assert 'local file opened' in p3.inner_text('#statusLocal').lower()
+            run_app_flow(p3, is_file=True)
+            assert not errors, errors
+            assert all(not u.startswith('http') for u in file_reqs), file_reqs
+            browser.close()
+            print('Passed portable file:// offline check')
+    finally:
+        srv.terminate()
+        srv.wait(timeout=5)
+
+
+if __name__ == '__main__':
+    main()

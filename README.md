@@ -1,19 +1,28 @@
-# Afterglow
+# AfterGlow
 
-A private, 12-card Instagram activity recap by @the.suryaputraa. An independent project unaffiliated with Instagram or Meta.
+An independent, offline-first Instagram recap by `@the.suryaputraa`. **Total Reels Watched** is the primary headline and first result of every recap — counting only confirmed recorded Reel views locally in your browser. No login, no uploads, no analytics, no backend.
 
-## Use without a connection
+> **Disclaimer**: AfterGlow is an independent tool for analysing your own Instagram export. It is not affiliated with or endorsed by Instagram or Meta.
 
-Download public/Afterglow.html and open the saved file in a modern browser with JavaScript enabled. It needs no server. Alternatively open the HTTPS app and wait for “Ready for aeroplane mode”. The worker answers with its built-in app files. A browser can evict it. Keep a local HTML copy for travel where supported.
+## Build & Verify (Clean Checkout)
 
-1. Request an Instagram export in JSON format while online. Save all ZIP parts on the device.
-2. Disconnect Wi-Fi and cellular data. Reopen the app and run Check this device offline.
-3. Select ZIP parts or supported JSON files. Chat counts require a separate opt-in in the import panel before selecting files.
-4. Review the data report, time zone and dates. Play the cards, check aliases and save only what you want.
-5. Delete my data clears the current recap. Remove original and saved files separately.
+```bash
+python verify.py --build   # Regenerate deterministic LF-normalized outputs & release-manifest.json
+python verify.py           # Verify artifacts, CSP SHA-256 script hashes, and zero APK policy
+node test.mjs              # Run unit, privacy, Section 6A, clock, SW, and manifest tests
+python smoke.py            # Run Playwright Chromium online, cold-offline restart, and file:// tests
+```
 
-## Development
+## Public Routes & Artifacts
 
-Edit app.html and worker.js. Run `python3 verify.py --build` and commit generated outputs. Run `python3 verify.py` and `node test.mjs` (Node 24). Serve only public with `python3 -m http.server 8076 --bind 127.0.0.1 --directory public`. With Python Playwright and its Chromium installed, run `python3 smoke.py` in another terminal. The smoke test uses only synthetic data.
+- `public/index.html` — Hosted web app (requires HTTPS or `localhost` for service worker offline prep).
+- `public/Afterglow.html` — Standalone portable HTML file (opens directly via `file://` with no server or network).
+- `public/export/`, `public/privacy/`, `public/security/`, `public/methods/`, `public/faq/` — Static documentation routes.
+- `public/iphone/` — Legacy iPhone PWA scope compatibility.
+- `release-manifest.json` — Deterministic SHA-256 manifest (**unsigned**).
 
-The static site uses no application backend or runtime dependencies. The /iphone/ path keeps existing bookmarks working. The historical recovery source is outside public and is not part of the web release. Earlier reports in docs refer to prior versions. See [release review](docs/web-review.md).
+## Documentation
+
+- [STATUS.md](STATUS.md) · [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) · [THREAT-MODEL.md](THREAT-MODEL.md)
+- [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md)
+- [ASSET-LICENSES.md](ASSET-LICENSES.md) · [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) · [ORIGINALITY-REVIEW.md](ORIGINALITY-REVIEW.md)

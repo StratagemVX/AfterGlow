@@ -1,0 +1,559 @@
+// AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
+'use strict';
+
+const AG_NAMES = [
+  'Liked posts', 'Liked comments', 'Comments', 'Saved posts', 'Following',
+  'Followers', 'Story reactions', 'Searches', 'Videos & Reels watched',
+  'Posts viewed', 'Your posts', 'Your Reels', 'Your stories', 'Private chats'
+];
+
+const AG_PATTERNS = [
+  /^liked_posts$/,
+  /^liked_comments$/,
+  /^(post_comments|reels_comments|reel_comments|comments|post_and_reel_comments)$/,
+  /^saved_(posts|collections_posts)$/,
+  /^following$/,
+  /^followers$/,
+  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
+  /^(recent_searches|.*_searches|search_history|searches)$/,
+  /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
+  /^(posts_viewed|posts_you.ve_seen|posts_seen)$/,
+  /^(posts|your_posts)$/,
+  /^(reels|your_reels)$/,
+  /^(stories|your_stories)$/
+];
+
+const AG_DEDICATED_REEL_FILE = /^(reels_watched|watched_reels|reels_watch_history)$/;
+const AG_EXCLUDED_DIR = /(^|[/])(security_and_login_information|personal_information|payment_information|contacts|passwords|login_and_account_creation|device_information)([/]|$)/i;
+const AG_MEDIA_EXT = /\.(jpe?g|png|mp4|webp|mov|aac|m4a|gif|heic)$/i;
+const AG_MAX_JSON = 96e6;
+const AG_MAX_TOTAL_BYTES = 450e6;
+const AG_MAX_PRIVATE_BYTES = 120e6;
+const AG_MAX_ROWS = 800000;
+const AG_MAX_PRIVATE_ROWS = 250000;
+const AG_MAX_CD_BYTES = 32e6;
+const AG_MAX_ENTRIES = 180000;
+const AG_MAX_PROCESSED = 1000000;
+const AG_MAX_FILES = 256;
+
+const AG_CRC_TABLE = Array.from({ length: 256 }, (_, x) => {
+  for (let i = 0; i < 8; i++) x = (x & 1) ? (0xedb88320 ^ (x >>> 1)) : (x >>> 1);
+  return x >>> 0;
+});
+
+function agCrc32(data) {
+  let x = -1;
+  for (let i = 0; i < data.length; i++) {
+    x = AG_CRC_TABLE[(x ^ data[i]) & 255] ^ (x >>> 8);
+  }
+  return (~x) >>> 0;
+}
+
+function agHandle(x) {
+  return typeof x === 'string' && /^@?[\w.]{1,30}$/.test(x) && !/^@?\d{7,}$/.test(x)
+    ? x.replace(/^@/, '').toLowerCase()
+    : '';
+}
+
+function agIsReelUrl(x) {
+  if (typeof x !== 'string' || x.length > 2048) return false;
+  if (/^\/reels?\/[^/?#\s]+/i.test(x)) return true;
+  try {
+    const u = new URL(x);
+    return (u.protocol === 'https:' || u.protocol === 'http:') &&
+      /^(www\.)?instagram\.com$/i.test(u.hostname) &&
+      /^\/reels?\/[^/?#\s]+/i.test(u.pathname);
+  } catch {
+    return false;
+  }
+}
+
+function agSupportsDeflate() {
+  try {
+    new DecompressionStream('deflate-raw');
+    return true;
+  } catch {
+    return false;
+  }
+}
+
+function agCreateState(allowChats) {
+  return {
+    allow: Boolean(allowChats),
+    processed: 0,
+    sourceLabels: [],
+    publicSignatures: new Set(),
+    privateSignatures: new Set(),
+    seenPublicFiles: new Set(),
+    seenPrivateFiles: new Set(),
+    duplicates: AG_NAMES.map(() => 0),
+    chatNames: new Set(),
+    threadAliases: new Map(),
+    publicEvents: [],
+    privateEvents: [],
+    publicFound: new Set(),
+    privateFound: new Set(),
+    accountIds: new Set(),
+    accountConflict: false,
+    hasVerifiedWatchCoverage: false,
+    watchSourceSeen: false,
+    publicStats: { files: 0, skip: 0, media: 0, bad: 0, dup: 0, bytes: 0, entries: 0, inflateError: false, budgetExceeded: false },
+    privateStats: { files: 0, skip: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
+    reelEventsById: new Map(),
+    anonWatchSeq: 0
+  };
+}
+
+// Walk JSON tokens for chat metadata only; message bodies are never returned.
+function agScanChatMetadata(raw, maxRows = AG_MAX_PRIVATE_ROWS) {
+  let p = 0;
+  const rows = [];
+  const pair = [];
+  const ws = () => { while (p < raw.length && /\s/.test(raw[p])) p++; };
+  const take = (c) => { ws(); if (raw[p++] !== c) throw new Error('Malformed JSON'); };
+  function str(keep) {
+    const start = p;
+    take('"');
+    while (p < raw.length) {
+      const c = raw[p++];
+      if (c === '"') return keep && (p - start) < 512 ? JSON.parse(raw.slice(start, p)) : '';
+      if (c === '\\') p++;
+    }
+    throw new Error('Unterminated string');
+  }
+  function read(mode, depth = 0) {
+    if (depth > 64) throw new Error('Nesting limit');
+    ws();
+    if (raw[p] === '"') return str(mode === 'keep');
+    if (raw[p] === '{') {
+      p++; ws();
+      const tmp = {};
+      if (raw[p] !== '}') {
+        while (true) {
+          ws();
+          const key = str(mode !== 'skip');
+          take(':');
+          const child = (mode === 'root' && (key === 'participants' || key === 'messages')) ? key
+            : ((mode === 'participant' && key === 'name') || (mode === 'message' && (key === 'sender_name' || key === 'timestamp_ms')))
+              ? 'keep' : 'skip';
+          const val = read(child, depth + 1);
+          if (child === 'keep' && (typeof val === 'string' || typeof val === 'number')) tmp[key] = val;
+          ws();
+          if (raw[p] !== ',') break;
+          p++;
+        }
+      }
+      take('}');
+      if (mode === 'participant') {
+        if (!tmp.name) throw new Error('Missing participant name');
+        pair.push(tmp.name);
+      }
+      if (mode === 'message') {
+        if (rows.length >= maxRows) throw new Error('Private row limit');
+        rows.push(tmp);
+      }
+      return;
+    }
+    if (raw[p] === '[') {
+      p++; ws();
+      if (raw[p] !== ']') {
+        while (true) {
+          read(mode === 'messages' ? 'message' : mode === 'participants' ? 'participant' : 'skip', depth + 1);
+          ws();
+          if (raw[p] !== ',') break;
+          p++;
+        }
+      }
+      take(']');
+      return;
+    }
+    const start = p;
+    while (p < raw.length && !/[\s,\]}]/.test(raw[p])) p++;
+    if (start === p || (p - start) > 50) throw new Error('Bad token');
+    if (mode === 'keep') return Number(raw.slice(start, p));
+  }
+  read('root');
+  ws();
+  if (p !== raw.length) throw new Error('Trailing tokens');
+  return { rows, pair };
+}
+
+function agRecordAccountId(state, val) {
+  const h = agHandle(val);
+  if (!h) return;
+  state.accountIds.add(h);
+  if (state.accountIds.size > 1) state.accountConflict = true;
+}
+
+function agNormalizeTimestamp(t) {
+  if (typeof t !== 'number' && typeof t !== 'string') return NaN;
+  let x = Number(t);
+  if (!Number.isFinite(x) && typeof t === 'string' && /^\d{4}-\d\d-\d\d/.test(t)) {
+    x = Date.parse(t);
+  }
+  if (!Number.isFinite(x)) return NaN;
+  if (x < 1e11) x *= 1000;
+  if (!(x >= Date.UTC(2010, 0) && x < Date.UTC(2100, 0))) return NaN;
+  return x;
+}
+
+async function agDigestKey(data) {
+  if (typeof crypto !== 'undefined' && crypto?.subtle?.digest) {
+    const hash = await crypto.subtle.digest('SHA-256', data);
+    return Array.from(new Uint8Array(hash)).map(b => b.toString(16).padStart(2, '0')).join('');
+  }
+  return String(agCrc32(data));
+}
+
+function agClassifyWatch(row, base, group, m, l, values) {
+  const dedicated = AG_DEDICATED_REEL_FILE.test(base) || (/reels?_watched$/.test(group) && !group.includes('video'));
+  const typeVals = [
+    row.product_type, row.media_product_type, row.type, row.media_type,
+    m['Media Type']?.value, m['Product Type']?.value, m.Type?.value, m['Content Type']?.value
+  ].filter(v => typeof v === 'string');
+  const explicitReel = dedicated ||
+    typeVals.some(x => /^(reels?|clips)$/i.test(x)) ||
+    [row.href, row.url, l.href, ...values.map(x => x?.href)].some(agIsReelUrl);
+  const explicitNonReel = typeVals.some(x => /^(video|igtv|feed|post|story|live|carousel)$/i.test(x));
+  if (explicitReel && explicitNonReel) return 'ambiguous';
+  if (explicitReel) return 'reel';
+  if (explicitNonReel) return 'video';
+  return 'unclassified';
+}
+
+function agStableStringify(value) {
+  return JSON.stringify(value, (_, obj) =>
+    obj && typeof obj === 'object' && !Array.isArray(obj)
+      ? Object.fromEntries(Object.keys(obj).sort().map(k => [k, obj[k]]))
+      : obj
+  );
+}
+
+async function agIngestEntry(state, path, len, readFn, opts = {}) {
+  const isCancelled = opts.isCancelled || (() => false);
+  const onProgress = opts.onProgress || (() => {});
+  const maxJson = opts.maxJson || AG_MAX_JSON;
+  const maxTotal = opts.maxTotal || AG_MAX_TOTAL_BYTES;
+  const maxPrivBytes = opts.maxPrivateBytes || AG_MAX_PRIVATE_BYTES;
+  const maxRows = opts.maxRows || AG_MAX_ROWS;
+  const maxPrivRows = opts.maxPrivateRows || AG_MAX_PRIVATE_ROWS;
+
+  if (isCancelled()) return;
+  if (typeof path !== 'string' || path.startsWith('/') || path.includes('\\') || path.includes('\0') || path.split('/').includes('..') || path.length > 2048) {
+    state.publicStats.skip++;
+    return;
+  }
+  const name = path.toLowerCase().split('/').pop();
+  if (!name.endsWith('.json')) {
+    if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
+    return;
+  }
+  if (AG_EXCLUDED_DIR.test(path)) {
+    state.publicStats.skip++;
+    return;
+  }
+
+  const base = name.replace(/(_\d+)?\.json$/, '');
+  const isChatPath = /(^|\/)messages\//i.test(path) || base === 'message';
+  let kind = AG_PATTERNS.findIndex(r => r.test(base));
+  if (isChatPath) {
+    if (!state.allow || !/\/inbox\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
+      // Rejected BEFORE decompression when chats are off or not a 1:1 inbox file
+      if (state.allow) state.privateStats.skip++;
+      else state.publicStats.skip++;
+      return;
+    }
+    kind = 13;
+  }
+  if (kind < 0) {
+    state.publicStats.skip++;
+    return;
+  }
+
+  // Separate public and private handling (B8)
+  if (kind === 13) {
+    try {
+      if (len > maxJson || (state.privateStats.bytes + len) > maxPrivBytes || state.privateEvents.length >= maxPrivRows) {
+        state.privateStats.budgetExceeded = true;
+        throw new Error('Private budget exceeded');
+      }
+      state.privateStats.bytes += len;
+      const data = await readFn();
+      if (isCancelled()) return;
+      const digest = await agDigestKey(data);
+      const rawThreadKey = path.split('/').at(-2) || 'thread';
+      const fileKey = `13_${rawThreadKey}_${len}_${digest}`;
+      if (state.seenPrivateFiles.has(fileKey)) {
+        state.privateStats.dup++;
+        return;
+      }
+      state.seenPrivateFiles.add(fileKey);
+      const raw = new TextDecoder('utf-8', { fatal: true }).decode(data);
+      const parsed = agScanChatMetadata(raw, maxPrivRows);
+      if (parsed.pair.length !== 2) {
+        state.privateStats.skip++;
+        return;
+      }
+      if (!state.threadAliases.has(rawThreadKey)) {
+        state.threadAliases.set(rawThreadKey, `Thread ${state.threadAliases.size + 1}`);
+      }
+      const threadId = state.threadAliases.get(rawThreadKey);
+      const before = state.privateEvents.length;
+      parsed.pair.forEach(x => state.chatNames.add(x));
+      for (const m of parsed.rows) {
+        if (++state.processed > AG_MAX_PROCESSED || isCancelled()) throw new Error('Cancelled or row limit');
+        const sig = JSON.stringify([threadId, m.timestamp_ms, m.sender_name || '']);
+        if (state.privateSignatures.has(sig)) {
+          state.duplicates[13]++;
+          continue;
+        }
+        state.privateSignatures.add(sig);
+        const t = agNormalizeTimestamp(m.timestamp_ms);
+        if (!Number.isFinite(t)) {
+          state.privateStats.bad++;
+          continue;
+        }
+        if (state.privateEvents.length >= maxPrivRows) {
+          state.privateStats.budgetExceeded = true;
+          throw new Error('Private row cap');
+        }
+        state.privateEvents.push({ t, k: 13, threadId, sender: m.sender_name || '', pair: parsed.pair.slice() });
+      }
+      if (state.privateEvents.length > before) state.privateFound.add(13);
+      state.privateStats.files++;
+    } catch {
+      state.privateStats.bad++;
+    }
+    return;
+  }
+
+  // Public category ingestion
+  try {
+    if (len > maxJson || (state.publicStats.bytes + len) > maxTotal || state.publicEvents.length >= maxRows) {
+      state.publicStats.budgetExceeded = true;
+      throw new Error('Public budget exceeded');
+    }
+    state.publicStats.bytes += len;
+    const data = await readFn();
+    if (isCancelled()) return;
+    const digest = await agDigestKey(data);
+    const isDedicated = kind === 8 && AG_DEDICATED_REEL_FILE.test(base);
+    const fileKey = `${kind}_${isDedicated ? 'ded_' : ''}${len}_${digest}`;
+    if (state.seenPublicFiles.has(fileKey)) {
+      state.publicStats.dup++;
+      return;
+    }
+    state.seenPublicFiles.add(fileKey);
+
+    const raw = new TextDecoder('utf-8', { fatal: true }).decode(data);
+    const j = JSON.parse(raw);
+    if (j && typeof j === 'object' && !Array.isArray(j)) {
+      if (j.account_username) agRecordAccountId(state, j.account_username);
+      if (j.account_id) agRecordAccountId(state, String(j.account_id));
+      if (j.owner) agRecordAccountId(state, j.owner);
+      if (kind === 8 && j.complete_coverage === true) state.hasVerifiedWatchCoverage = true;
+    }
+    if (kind === 8) state.watchSourceSeen = true;
+
+    const groups = Array.isArray(j)
+      ? [['', j]]
+      : Object.entries(j).filter(([key, v]) => Array.isArray(v) && !/messages|participants|attachments/.test(key));
+    if (!groups.length) throw new Error('No supported array');
+
+    const before = state.publicEvents.length;
+    for (const [group, rows] of groups) {
+      for (const row of rows) {
+        if (++state.processed % 4096 === 0) {
+          onProgress(state.processed);
+          await new Promise(r => setTimeout(r, 0));
+        }
+        if (isCancelled() || state.processed > AG_MAX_PROCESSED) throw new Error('Cancelled or row limit');
+        if (!row || typeof row !== 'object' || Array.isArray(row)) {
+          state.publicStats.bad++;
+          continue;
+        }
+        if (row.account_username) agRecordAccountId(state, row.account_username);
+
+        const m = row.string_map_data || {};
+        const l = (Array.isArray(row.string_list_data) && row.string_list_data[0]) || {};
+        const values = Object.values(m);
+        if (values.length > 512) {
+          state.publicStats.bad++;
+          continue;
+        }
+        const time = m.Time?.timestamp ?? m['Time Watched']?.timestamp ?? m['Saved on']?.timestamp ??
+          row.timestamp ?? row.creation_timestamp ?? row.media?.[0]?.creation_timestamp ??
+          l.timestamp ?? values.find(v => v?.timestamp)?.timestamp ?? row.timestamp_ms;
+        const t = agNormalizeTimestamp(time);
+        if (!Number.isFinite(t)) {
+          state.publicStats.bad++;
+          continue;
+        }
+        const a = [
+          m.Author?.value, m['Account Name']?.value, m['Media Owner']?.value,
+          m['Media owner']?.value, m['Owner']?.value, m.Username?.value,
+          row.author, row.username, kind === 5 ? l.value : null,
+          [0, 1, 3, 4, 6, 8].includes(kind) ? row.title : null
+        ].map(agHandle).find(Boolean) || '';
+
+        if (kind === 8) {
+          const watchClass = agClassifyWatch(row, base, group, m, l, values);
+          const isReel = watchClass === 'reel';
+          const eventId = typeof row.view_event_id === 'string' && row.view_event_id.length <= 128
+            ? row.view_event_id
+            : (typeof row.event_id === 'string' && row.event_id.length <= 128 ? row.event_id : null);
+
+          if (eventId) {
+            const existing = state.reelEventsById.get(eventId);
+            if (existing) {
+              // Dedicated/explicit Reel marker upgrades a matching copy once
+              if (watchClass === 'reel' && existing.watchClass !== 'reel') {
+                existing.watchClass = 'reel';
+                existing.r = true;
+              } else if (watchClass === 'video' && existing.watchClass === 'reel') {
+                existing.watchClass = 'ambiguous';
+                existing.r = false;
+              }
+              state.duplicates[8]++;
+              continue;
+            }
+            if (state.publicEvents.length >= maxRows) {
+              state.publicStats.budgetExceeded = true;
+              throw new Error('Public row limit');
+            }
+            const ev = { t, k: 8, a, r: isReel, watchClass, eventId };
+            state.reelEventsById.set(eventId, ev);
+            state.publicEvents.push(ev);
+            continue;
+          }
+
+          const sig = agStableStringify([8, watchClass, row]);
+          if (state.publicSignatures.has(sig)) {
+            state.duplicates[8]++;
+            continue;
+          }
+          state.publicSignatures.add(sig);
+          if (state.publicEvents.length >= maxRows) {
+            state.publicStats.budgetExceeded = true;
+            throw new Error('Public row limit');
+          }
+          state.publicEvents.push({ t, k: 8, a, r: isReel, watchClass, eventId: `anon_${++state.anonWatchSeq}` });
+          continue;
+        }
+
+        const sig = agStableStringify([kind, row]);
+        if (state.publicSignatures.has(sig)) {
+          state.duplicates[kind]++;
+          continue;
+        }
+        state.publicSignatures.add(sig);
+        if (state.publicEvents.length >= maxRows) {
+          state.publicStats.budgetExceeded = true;
+          throw new Error('Public row limit');
+        }
+        state.publicEvents.push({ t, k: kind, a, r: false });
+      }
+    }
+    if (state.publicEvents.length > before) state.publicFound.add(kind);
+    state.sourceLabels.push([AG_NAMES[kind], `${(state.publicEvents.length - before).toLocaleString('en-US')} records · ${Math.ceil(len / 1024)} KB`]);
+    state.publicStats.files++;
+  } catch {
+    state.publicStats.bad++;
+  }
+}
+
+async function agReadZip(state, file, opts = {}) {
+  const isCancelled = opts.isCancelled || (() => false);
+  const view = async (p, n) => new DataView(await file.slice(p, p + n).arrayBuffer());
+  const u32 = (v, p) => v.getUint32(p, true);
+  const u16 = (v, p) => v.getUint16(p, true);
+  const u64 = (v, p) => Number(v.getBigUint64(p, true));
+
+  if (file.size < 22) throw new Error('ZIP too small');
+  const off = Math.max(0, file.size - 65557);
+  let v = await view(off, file.size - off);
+  let p = v.byteLength - 22;
+  while (p >= 0 && u32(v, p) !== 0x06054b50) p--;
+  if (p < 0 || p + 22 + u16(v, p + 20) !== v.byteLength || u16(v, p + 4) || u16(v, p + 6)) {
+    throw new Error('Invalid ZIP directory');
+  }
+  let size = u32(v, p + 12);
+  let at = u32(v, p + 16);
+  if (size === 0xffffffff || at === 0xffffffff || u16(v, p + 10) === 0xffff) {
+    const loc = await view(off + p - 20, 20);
+    if (u32(loc, 0) === 0x07064b50) {
+      const z = await view(u64(loc, 8), 56);
+      if (u32(z, 0) !== 0x06064b50) throw new Error('Invalid ZIP64');
+      size = u64(z, 40);
+      at = u64(z, 48);
+    }
+  }
+  if (!Number.isSafeInteger(size) || !Number.isSafeInteger(at) || size > AG_MAX_CD_BYTES || at + size > file.size) {
+    throw new Error('ZIP bounds exceeded');
+  }
+  v = await view(at, size);
+  for (p = 0; p < size;) {
+    if (isCancelled()) throw new Error('Cancelled');
+    if (++state.publicStats.entries > (opts.maxEntries || AG_MAX_ENTRIES)) throw new Error('ZIP entry limit');
+    if (u32(v, p) !== 0x02014b50) throw new Error('Bad central header');
+    const method = u16(v, p + 10);
+    const check = u32(v, p + 16);
+    let packed = u32(v, p + 20);
+    let len = u32(v, p + 24);
+    let pos = u32(v, p + 42);
+    const a = p + 46;
+    const b = a + u16(v, p + 28);
+    const e = b + u16(v, p + 30);
+    const name = new TextDecoder().decode(new Uint8Array(v.buffer, v.byteOffset + a, b - a));
+    const encrypted = u16(v, p + 8) & 1;
+    for (let j = b; j + 4 <= e; j += 4 + u16(v, j + 2)) {
+      if (u16(v, j) === 1) {
+        let k = j + 4;
+        if (len === 0xffffffff) { len = u64(v, k); k += 8; }
+        if (packed === 0xffffffff) { packed = u64(v, k); k += 8; }
+        if (pos === 0xffffffff) pos = u64(v, k);
+      }
+    }
+    p = e + u16(v, p + 32);
+
+    await agIngestEntry(state, name, len, async () => {
+      if (!Number.isSafeInteger(pos) || pos < 0 || !Number.isSafeInteger(len) || !Number.isSafeInteger(packed) ||
+          encrypted || (method !== 0 && method !== 8) || packed > 100e6) {
+        throw new Error('Unsupported entry');
+      }
+      const h = await view(pos, 30);
+      const q = pos + 30 + u16(h, 26) + u16(h, 28);
+      if (u32(h, 0) !== 0x04034b50 || (u16(h, 6) & 1) || u16(h, 8) !== method || q + packed > at || u16(h, 26) > 2048) {
+        throw new Error('Header mismatch');
+      }
+      const localName = new TextDecoder().decode(await file.slice(pos + 30, pos + 30 + u16(h, 26)).arrayBuffer());
+      if (localName !== name) throw new Error('Filename mismatch');
+      let stream = file.slice(q, q + packed).stream();
+      if (method && !agSupportsDeflate()) {
+        state.publicStats.inflateError = true;
+        throw new Error('No deflate support');
+      }
+      if (method) stream = stream.pipeThrough(new DecompressionStream('deflate-raw'));
+      const reader = stream.getReader();
+      const buf = new Uint8Array(len);
+      let n = 0;
+      while (true) {
+        const { value, done } = await reader.read();
+        if (isCancelled()) { await reader.cancel(); throw new Error('Cancelled'); }
+        if (done) break;
+        if (n + value.length > len) { await reader.cancel(); throw new Error('Size mismatch'); }
+        buf.set(value, n);
+        n += value.length;
+      }
+      if (n !== len || agCrc32(buf) !== check) throw new Error('CRC mismatch');
+      return buf;
+    }, opts);
+  }
+}
+
+if (typeof module !== 'undefined' && module.exports) {
+  module.exports = {
+    AG_NAMES, AG_PATTERNS, agCrc32, agHandle, agIsReelUrl, agCreateState,
+    agScanChatMetadata, agNormalizeTimestamp, agClassifyWatch, agIngestEntry, agReadZip
+  };
+}
