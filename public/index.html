@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-6x6F0YEBrqJAdxR957UAyPKo4UgmsH0upr7sPSQ/mvU='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-we0451Si3Aemw+fbqEkcmVimL5yHMc7gNa7x48pLgFg='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -60,6 +60,26 @@ summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
 .pill.ok:before{content:'';width:7px;height:7px;border-radius:50%;background:#1f7a49}
 .pill.warn{background:#fff0df;color:#7a3e00;border-color:#7a3e0033}
 .stage{text-align:center;min-width:0;padding:16px 0;position:relative}
+#heroAurora{position:fixed;inset:0;width:100vw;height:100vh;z-index:-1;pointer-events:none;opacity:.42;filter:blur(48px);transform:scale(1.12)}
+:root[data-theme="dark"] #heroAurora{opacity:.68;filter:blur(54px)}
+#viewerAurora{position:absolute;inset:-60px;width:calc(100% + 120px);height:calc(100% + 120px);z-index:0;pointer-events:none;filter:blur(52px);opacity:.9}
+.viewerShell{position:relative;z-index:1;display:grid;justify-items:center;align-content:center;gap:12px;width:100%;max-width:1100px;margin:auto}
+.viewerTop{display:flex;align-items:center;justify-content:space-between;width:min(92vw,420px);gap:10px}
+.viewerMid{display:grid;grid-template-columns:auto 1fr auto;align-items:center;gap:18px;width:100%;max-width:740px;justify-items:center}
+.roundNav{width:46px;height:46px;padding:0!important;border-radius:50%!important;font-size:18px;display:inline-flex;align-items:center;justify-content:center;background:#ffffff18!important;border:1px solid #ffffff38!important;color:#fff!important;backdrop-filter:blur(10px)}
+.roundNav:hover{background:#ffffff30!important}
+@media(max-width:600px){.viewerMid{grid-template-columns:1fr;gap:8px}.viewerMid .roundNav{display:none}}
+.importSplit{display:grid;grid-template-columns:1fr 1fr;gap:18px;align-items:stretch;margin:16px 0}
+.importSplit > section,.importSplit > details{margin:0;height:100%}
+.zipCircle{width:76px;height:76px;border-radius:50%;margin:0 auto 12px;display:grid;place-content:center;background:linear-gradient(145deg,#ffffff1c,#00000014);border:1.5px dashed var(--accent);color:var(--ink);font:900 13px monospace}
+.trustMini{display:grid;grid-template-columns:repeat(3,1fr);gap:8px;margin-top:12px}
+.trustMini div{background:var(--bg);border:1px solid var(--line);border-radius:12px;padding:10px;font-size:12px;line-height:1.35}
+@media(max-width:860px){.importSplit{grid-template-columns:1fr}.trustMini{grid-template-columns:1fr}}
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,168px),1fr));gap:14px}
+.cardFoot{display:flex;align-items:center;justify-content:space-between;gap:6px;margin-top:8px;padding:4px 8px;border-radius:12px;background:var(--surface);border:1px solid var(--line)}
+.cardFoot label{margin:0;font-size:12px;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
+.cardFoot button{min-height:30px;padding:4px 9px;font-size:12px;border-radius:8px}
+@media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
 #deck{position:relative;width:62%;max-width:290px;aspect-ratio:.62;margin:0 auto 26px;perspective:1200px;transform-style:preserve-3d;touch-action:pan-y;cursor:grab}
 #deck:active{cursor:grabbing}
 .deckOrb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(26px);opacity:.48;z-index:0}
@@ -185,6 +205,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 @media(prefers-reduced-motion:reduce){.sample,.item,button,a.btn,#viewer canvas{transition:none;animation:none!important}}
 @media print{header,main,footer,#viewer,dialog,#concealed{display:none!important}#printNote{display:block!important;padding:40px;font:16px Arial,sans-serif}}
 </style>
+<canvas id=heroAurora aria-hidden="true"></canvas>
 <div id=printNote>AfterGlow keeps personal Instagram recap data out of print output. Use explicit Save PNG inside the app to export reviewed cards.</div>
 <header>
   <div class=logo>afterglow</div>
@@ -341,20 +362,37 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       <button data-action="demo()" style="background:#d4fa77;color:#1f1c24;border:none">Try live demo →</button>
     </div>
   </section>
-  <section>
-    <h3>Import your data</h3>
-    <div class=drop id=drop>
-      Drop all ZIP parts from one export here<br>
-      <p style="margin:8px auto">Choose JSON format in Instagram. Photos and videos are skipped.</p>
-      <button data-action="pick.click()">Select ZIP or JSON</button>
-      <button data-action="demo()">Use demo data</button>
-    </div>
-    <label><input id=chats type=checkbox autocomplete=off> Count one-to-one chats (optional)</label>
-    <p class=muted>Off by default. When off, message files are rejected before decompression. When enabled, raw chat bytes pass through the local reader solely to count participant metadata; message text is discarded and never appears on cards.</p>
-    <input id=pick hidden type=file multiple accept=".json,.zip">
-    <button hidden id=cancel data-action="cancelImport()">Cancel import</button>
-    <div id=notice role=status aria-live=polite></div>
-  </section>
+  <div class=importSplit>
+    <section>
+      <h3>Drop your ZIP</h3>
+      <div class=drop id=drop>
+        <div class=zipCircle>.ZIP</div>
+        <p style="margin:6px auto 12px">Choose JSON format in Instagram. Got multiple parts? Drop them all at once.</p>
+        <button class=go data-action="pick.click()">Choose file →</button>
+        <button data-action="demo()">Use demo data</button>
+      </div>
+      <label><input id=chats type=checkbox autocomplete=off> Count one-to-one chats (optional)</label>
+      <p class=muted style="font-size:13px;margin:4px 0 0">Off by default. Message text is never read or placed on cards.</p>
+      <input id=pick hidden type=file multiple accept=".json,.zip">
+      <button hidden id=cancel data-action="cancelImport()">Cancel import</button>
+      <div id=notice role=status aria-live=polite></div>
+      <div class=trustMini>
+        <div><strong>In browser</strong><br>Media skipped</div>
+        <div><strong>Chats private</strong><br>Off by default</div>
+        <div><strong>No storage</strong><br>Clear anytime</div>
+      </div>
+    </section>
+    <details id=guide open>
+      <summary>How to get your Instagram export</summary>
+      <nav class=tabs id=devices></nav>
+      <div id=walk hidden><small>Original schematic guide · labels may vary</small><div id=illustration></div></div>
+      <div class=steps id=steps></div>
+      <nav><button id=backStep>Previous</button><button id=nextStep>Walk through steps</button><button id=allSteps>Show all</button></nav>
+      <p style="font-size:13px">Requesting an export requires internet. Download every ZIP part locally. <a href="./export/">Visual 6-step guide ↗</a></p>
+      <button data-action="remind()">Calendar reminder (.ics)</button>
+      <a class=btn id=gcalBtn href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Download+Instagram+export&amp;details=Request+your+Instagram+data+in+JSON+format+for+AfterGlow" target=_blank rel="noopener noreferrer">Google Calendar ↗</a>
+    </details>
+  </div>
   <details id=diagnostics>
     <summary>Offline readiness &amp; device self-test</summary>
     <p>Save the portable offline HTML for use without a server or keep the hosted app prepared in this browser. The self-test uses a tiny synthetic archive in memory.</p>
@@ -363,16 +401,6 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <button id=removeOffline>Remove offline app cache</button>
     <div id=checks role=status aria-live=polite></div>
     <p class=muted>Browser online status is only a hint. This check cannot verify physical radios, saved files, or future cold launches.</p>
-  </details>
-  <details id=guide>
-    <summary>How to get your Instagram export</summary>
-    <nav class=tabs id=devices></nav>
-    <div id=walk hidden><small>Original schematic guide · labels may vary</small><div id=illustration></div></div>
-    <div class=steps id=steps></div>
-    <nav><button id=backStep>Previous</button><button id=nextStep>Walk through steps</button><button id=allSteps>Show all</button></nav>
-    <p>Requesting an export requires internet. Download every ZIP part and keep them on local storage. <a href="./export/">Full export guide</a></p>
-    <button data-action="remind()">Calendar reminder (.ics)</button>
-    <a class=btn id=gcalBtn href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Download+Instagram+export&amp;details=Request+your+Instagram+data+in+JSON+format+for+AfterGlow" target=_blank rel="noopener noreferrer">Google Calendar ↗ (online)</a>
   </details>
   <div class=honestGrid aria-label="How metrics are labeled">
     <div class=honestCard><span class="tagBadge counted">Counted</span><p style="margin:0;font-size:14px">Exact counts from your export: likes, comments, saves, story reactions, and confirmed Reel views.</p></div>
@@ -441,25 +469,32 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 </dialog>
 <dialog id=explore aria-label="Recap details"><div class=row><h3>Explore your recap</h3><button id=done>Close</button></div><nav id=tabs class=tabs></nav><div id=insights></div></dialog>
 <div id=viewer aria-modal=true hidden role=dialog aria-label="Story">
-  <div id=segBars class=segBars aria-hidden=true></div>
-  <nav>
-    <button data-action="move(-1)">←</button>
-    <span id=pos aria-live=polite></span>
-    <button id=pauseBtn data-action="toggle()">Pause</button>
-    <button data-action="move(1)">→</button>
-    <button data-action="closeStory()">Close</button>
-  </nav>
-  <canvas width=1080 height=1920 id=screenCard></canvas>
-  <div id=viewerQuick hidden style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap">
-    <span id=viewerCount aria-hidden=true style="font:900 18px/1 monospace;color:#d4fa77;font-variant-numeric:tabular-nums"></span>
-    <button id=viewerInspectBtn hidden style="min-height:34px;padding:5px 12px;font-size:12px"></button>
+  <canvas id=viewerAurora aria-hidden="true"></canvas>
+  <div class=viewerShell>
+    <div id=segBars class=segBars aria-hidden=true></div>
+    <div class=viewerTop>
+      <span id=pos aria-live=polite style="font:700 13px monospace;letter-spacing:.04em"></span>
+      <div style="display:flex;gap:8px">
+        <button id=pauseBtn class=roundNav data-action="toggle()" aria-label="Pause or play">❚❚</button>
+        <button class=roundNav data-action="closeStory()" aria-label="Close story">×</button>
+      </div>
+    </div>
+    <div class=viewerMid>
+      <button class=roundNav data-action="move(-1)" aria-label="Previous card">←</button>
+      <canvas width=1080 height=1920 id=screenCard></canvas>
+      <button class=roundNav data-action="move(1)" aria-label="Next card">→</button>
+    </div>
+    <div id=viewerQuick hidden style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap">
+      <span id=viewerCount aria-hidden=true style="font:900 18px/1 monospace;color:#d4fa77;font-variant-numeric:tabular-nums"></span>
+      <button id=viewerInspectBtn hidden style="min-height:34px;padding:5px 12px;font-size:12px"></button>
+    </div>
+    <nav>
+      <button data-action="detail()">Details</button>
+      <button data-action="saveOne(index)">Save PNG</button>
+      <button id=shareBtn data-action="share()">Share card</button>
+    </nav>
+    <small id=shareStatus role=status aria-live=polite style="opacity:.82">← → to move · Space to pause · Hold to pause</small>
   </div>
-  <nav>
-    <button data-action="detail()">Details</button>
-    <button data-action="saveOne(index)">Save PNG</button>
-    <button id=shareBtn data-action="share()">Share card</button>
-  </nav>
-  <small id=shareStatus role=status aria-live=polite>Tap sides · Hold to pause · Swipe</small>
 </div>
 <footer>
   <span>AfterGlow is an independent tool for analysing your own Instagram export. It is not affiliated with or endorsed by Instagram or Meta.</span>
@@ -474,7 +509,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '7071dad3a2927744a988aac52c2826bed18e904a03ee002eee5d4ccd45b3e1d3';
+const BUILD_ID = 'a37dbfe80a648682332cf9c795b128688cb0dc2ba158133cebbca53bb042abd4';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -1586,6 +1621,48 @@ const seq = n => Array.from({ length: n }, (_, i) => i);
 
 $('chapters').innerHTML = AG_TITLES.map(t => '<li>' + t + '</li>').join('');
 
+// Live procedural smoky liquid aurora background (GPU-friendly low-res canvas, color-synced per card)
+function createAurora(canvas, getPalette) {
+  if (!canvas) return () => {};
+  const ctx = canvas.getContext('2d');
+  const W = 96, H = 64;
+  canvas.width = W; canvas.height = H;
+  let raf = null;
+  function paint(ts) {
+    const t = ts * 0.00028;
+    const cols = getPalette();
+    ctx.fillStyle = cols[0];
+    ctx.fillRect(0, 0, W, H);
+    const blobs = [
+      [0.25 + Math.sin(t * 1.1) * 0.22, 0.35 + Math.cos(t * 0.9) * 0.2, 0.52, cols[1]],
+      [0.75 + Math.cos(t * 0.8) * 0.2, 0.55 + Math.sin(t * 1.2) * 0.24, 0.56, cols[2]],
+      [0.48 + Math.sin(t * 0.65 + 2) * 0.25, 0.72 + Math.cos(t * 1.05 + 1) * 0.18, 0.48, cols[3] || cols[1]]
+    ];
+    for (const [bx, by, br, col] of blobs) {
+      const gx = bx * W, gy = by * H, gr = br * Math.max(W, H);
+      const rg = ctx.createRadialGradient(gx, gy, 0, gx, gy, gr);
+      rg.addColorStop(0, col);
+      rg.addColorStop(1, 'rgba(0,0,0,0)');
+      ctx.fillStyle = rg;
+      ctx.fillRect(0, 0, W, H);
+    }
+    if (!matchMedia('(prefers-reduced-motion: reduce)').matches && !document.hidden) {
+      raf = requestAnimationFrame(paint);
+    }
+  }
+  const start = () => { if (!raf) raf = requestAnimationFrame(paint); };
+  requestAnimationFrame(paint);
+  return () => { if (raf) { cancelAnimationFrame(raf); raf = null; } start(); };
+}
+const HERO_AURORA_LIGHT = ['#faf6eb', '#ffd0ad', '#d7c8ff', '#ffe2b8'];
+const HERO_AURORA_DARK = ['#130b0d', '#7c2419', '#3b1c4f', '#522014'];
+createAurora($('heroAurora'), () => document.documentElement.dataset.theme === 'dark' ? HERO_AURORA_DARK : HERO_AURORA_LIGHT);
+const updateViewerAurora = createAurora($('viewerAurora'), () => {
+  const i = typeof index === 'number' ? index : 0;
+  const p = (typeof PALETTES !== 'undefined' && PALETTES[i]) || { bg1: '#2d2152', bg2: '#130f21', accent: '#ff7849' };
+  return ['#0b0910', p.bg1, p.bg2, p.accent];
+});
+
 // Session-only theme toggle (zero localStorage / zero cookies)
 function setTheme(dark) {
   document.documentElement.dataset.theme = dark ? 'dark' : 'light';
@@ -2548,13 +2625,14 @@ function renderGallery() {
     cv.width = 540; cv.height = 960;
     btn.append(cv);
     const row = document.createElement('div');
-    row.className = 'row';
+    row.className = 'cardFoot';
     const lbl = document.createElement('label');
     const cb = document.createElement('input');
     cb.type = 'checkbox'; cb.checked = include[i]; cb.dataset.include = String(i);
     lbl.append(cb, ' ' + c.title);
     const saveBtn = document.createElement('button');
-    saveBtn.textContent = 'PNG ↓';
+    saveBtn.textContent = '↓';
+    saveBtn.setAttribute('aria-label', 'Save ' + c.title + ' PNG');
     saveBtn.dataset.action = `saveOne(${i})`;
     row.append(lbl, saveBtn);
     box.append(btn, row);
@@ -2628,7 +2706,8 @@ function startRaf() {
   rafId = requestAnimationFrame(loop);
 }
 function syncPauseUi() {
-  $('pauseBtn').textContent = clock.pauseReasons.has('manual') ? 'Play' : 'Pause';
+  $('pauseBtn').textContent = clock.pauseReasons.has('manual') ? '▶' : '❚❚';
+  $('pauseBtn').setAttribute('aria-label', clock.pauseReasons.has('manual') ? 'Play story' : 'Pause story');
 }
 function play(i) {
   if (!publicModel) return;
@@ -2649,7 +2728,8 @@ function showCard(i) {
   document.querySelector('[data-action="move(-1)"]').disabled = i === 0;
   const cv = $('screenCard');
   const p = PALETTES[i] || PALETTES[0];
-  $('viewer').style.background = `radial-gradient(ellipse at 50% 28%, ${p.bg1}66 0%, #0e0d14 72%)`;
+  $('viewer').style.background = `radial-gradient(ellipse at 50% 28%, ${p.bg1}55 0%, #09080d 76%)`;
+  if (typeof updateViewerAurora === 'function') updateViewerAurora();
   drawCard(cv, i);
   const mapTabs = { 2: ['Months', 'Inspect months ↗'], 3: ['Creators', 'Inspect creators ↗'], 6: ['Hours', 'Inspect 24h clock ↗'], 7: ['Watch history', 'Inspect watch split ↗'] };
   const quick = $('viewerQuick'), ibtn = $('viewerInspectBtn'), vcnt = $('viewerCount');
