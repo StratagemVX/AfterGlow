@@ -240,20 +240,30 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
   const list = (q, n = 4) => q.slice(0, n).map(([x, y], i) => `${i + 1}   ${alias(x)}   ·   ${agFmtNum(y)}`);
   const memoryLine = (label, e) => e ? `${label} · ${e.d} ${e.time}${who(e) ? ' · ' + alias(who(e)) : ''}` : null;
 
+  const heroBig = reelSummary.confirmed > 0
+    ? reelSummary.displayValue
+    : (reelSummary.combined > 0 ? agFmtNum(reelSummary.combined) : agFmtNum(actions.length || selected.length));
+  const heroSub = reelSummary.confirmed > 0
+    ? 'Total Reels Watched'
+    : (reelSummary.combined > 0 ? 'Videos & Reels watched' : 'Activities in this period');
+  const heroNote = reelSummary.confirmed > 0
+    ? reelSummary.qualifier
+    : (reelSummary.combined > 0 ? `${agFmtNum(reelSummary.combined)} watched videos & Reels recorded` : `${agFmtNum(actions.length || selected.length)} activities recorded`);
+
   const cards = [
     {
       id: 'cover', title: 'Cover',
-      big: reelSummary.displayValue,
-      sub: 'Total Reels Watched',
-      qualifier: reelSummary.qualifier,
+      big: heroBig,
+      sub: heroSub,
+      qualifier: heroNote,
       lines: [
         isDemo ? 'DEMO · SAMPLE DATA' : '',
         `${agFmtNum(actions.length)} likes, saves & reactions`,
-        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} combined video & Reel views` : 'Watch history unavailable',
+        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} videos & Reels watched` : '',
         `${periodLabel} · ${zone}`,
         reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${reelSummary.coverageDays} days)` : ''
       ].filter(Boolean),
-      note: isDemo ? 'Synthetic demo dataset. Never represents a personal export.' : 'Made offline on this device. Counts recorded views only.',
+      note: isDemo ? 'Sample dataset · runs privately on your device' : 'Made on your device · zero uploads.',
       chart: 'burst'
     },
     {
@@ -267,7 +277,7 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
         `Liked comments    ${count(1)}`,
         `Comments    ${count(2)}`
       ],
-      note: 'Based on exported interactions. A dash means category unavailable.'
+      note: 'All dated interactions found in your Instagram export.'
     },
     {
       id: 'calendar', title: 'Calendar',
@@ -279,16 +289,16 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
         `${best} days in a row`,
         `${top.length} creators reached`
       ],
-      note: 'Dated likes, comments, saves and story reactions.',
+      note: 'Likes, comments, saves and story reactions over the period.',
       chart: { daily, monthly }
     },
     {
       id: 'creators', title: 'Creators',
-      big: top.length ? alias(top[0][0]) : 'Unknown',
+      big: top.length ? alias(top[0][0]) : '—',
       sub: 'your inner circle',
       lines: list(top, 10),
       creatorsList: top.slice(0, 10).map(([x, y], idx) => ({ rank: idx + 1, name: alias(x), pts: y })),
-      note: 'Score: like/reaction +1, save +2, comment +3. Private chats excluded.',
+      note: 'Ranked by likes, saves, comments & story reactions.',
     },
     {
       id: 'saves', title: 'Saves',
@@ -305,13 +315,13 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     {
       id: 'personality', title: 'Personality',
       big: persona,
-      sub: 'your scroll personality',
+      sub: 'your Instagram style',
       lines: [
         `${Math.round(100 * nightRate)}% late at night`,
-        w.length ? `${videoDaily.toFixed(1)} videos/day (${confirmedDaily.toFixed(1)} confirmed Reels/day)` : 'Watch rate unavailable',
+        w.length ? `${videoDaily.toFixed(1)} videos/day` : `${agFmtNum(actions.length)} total interactions`,
         `${count(3)} saves`
       ],
-      note: 'Playful deterministic label. Not a psychological assessment.',
+      note: 'Based on your daily activity & viewing habits.',
       chart: 'burst'
     },
     {
@@ -327,48 +337,47 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       chart: { hrs }
     },
     {
-      id: 'reels', title: 'Total Reels Watched',
-      big: reelSummary.displayValue,
-      sub: 'Total Reels Watched',
-      qualifier: reelSummary.qualifier,
+      id: 'reels', title: heroSub,
+      big: heroBig,
+      sub: heroSub,
+      qualifier: heroNote,
       lines: [
-        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} combined video views` : 'No watch history',
-        reelSummary.unclassified ? `${agFmtNum(reelSummary.unclassified)} unclassified / ambiguous` : '',
-        reelSummary.nonReelVideos ? `${agFmtNum(reelSummary.nonReelVideos)} known non-Reel videos` : '',
+        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} total watched entries` : 'No watch history in export',
+        reelSummary.confirmed > 0 ? `${agFmtNum(reelSummary.confirmed)} explicit Reels · ${agFmtNum(reelSummary.unclassified)} generic videos` : '',
         reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${coverageDays} days)` : '',
-        w.length ? `Peak · ${watchDays[0][0]} / ${agFmtNum(watchDays[0][1])}` : '',
+        w.length ? `Peak day · ${watchDays[0][0]} (${agFmtNum(watchDays[0][1])})` : '',
         watched.length ? `Most watched · ${alias(watched[0][0])}` : ''
       ].filter(Boolean),
-      note: reelSummary.qualifier + '. Rewatches count again.',
+      note: heroNote,
       chart: { wm, reelMonthly: reelSummary.monthly }
     },
     {
       id: 'sessions', title: 'Sessions',
       big: w.length ? agFmtNum(binge.length) : '—',
-      sub: 'long scrolls · estimate',
+      sub: 'long scroll sessions',
       lines: w.length ? [
-        `${scroll.length} scrolling sessions`,
+        `${scroll.length} total watch sessions`,
         `${scroll.filter(x => late(x.start)).length} started late at night`,
-        `Longest · ${agMins(longest.span)} / ${longest.n} views`,
+        `Longest · ${agMins(longest.span)} (${longest.n} views)`,
         `Most in one go · ${scroll.reduce((n, s) => Math.max(n, s.n), 0)}`,
         `${agMins(wt / coverageDays)} daily average`,
         `${agMins(wt)} across ${coverageDays} days`
       ] : ['Watch history unavailable'],
-      note: `Includes watched videos. Break after ${gapMin} min. Estimate only.`
+      note: `Grouped by ${gapMin}-min quiet gaps between views.`
     },
     {
-      id: 'time', title: 'Time',
-      big: selected.length ? agFmtNum(Math.round(totalSec / 60)) : '—',
-      sub: 'minutes · estimate',
+      id: 'time', title: 'Rhythm',
+      big: selected.length ? agFmtNum(activeDays) : '—',
+      sub: 'active days',
       lines: selected.length ? [
-        `${agFmtNum(app.length)} sessions on ${activeDays} days`,
+        `${agFmtNum(app.length)} total sessions · ≈ ${agMins(totalSec)}`,
         `${agMins(totalSec / activeDays)} per active day`,
         `${agMins(app.reduce((n, s) => Math.max(n, s.sec), 0))} longest session`,
-        `${(app.length / activeDays).toFixed(1)} sessions per active day`,
-        w.length ? `${agMins(agSessions(selected.filter(e => e.d >= w[0].d && e.d <= w[w.length - 1].d), 10, 60).reduce((s, x) => s + x.sec, 0) / coverageDays)} daily in watch window` : '',
-        beforeWatch.length ? `${agMins(agSessions(beforeWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / agInclusiveDays(beforeWatch[0].d, beforeWatch[beforeWatch.length - 1].d))} daily before watch history` : ''
+        `${(app.length / activeDays).toFixed(1)} sessions per day`,
+        w.length ? `${agMins(agSessions(selected.filter(e => e.d >= w[0].d && e.d <= w[w.length - 1].d), 10, 60).reduce((s, x) => s + x.sec, 0) / coverageDays)} daily during watch window` : '',
+        beforeWatch.length ? `${agMins(agSessions(beforeWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / agInclusiveDays(beforeWatch[0].d, beforeWatch[beforeWatch.length - 1].d))} daily earlier in period` : ''
       ].filter(Boolean) : ['Activity unavailable'],
-      note: 'Estimated from timestamps (10-min break + 60 s/session). Actual screen time unknown.',
+      note: `Session pace across ${activeDays} active days.`,
       chart: { wm: appMonthly }
     },
     {
@@ -387,18 +396,18 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     },
     {
       id: 'keepsake', title: 'Keepsake',
-      big: reelSummary.displayValue,
-      sub: 'Total Reels Watched',
-      qualifier: reelSummary.qualifier,
+      big: heroBig,
+      sub: heroSub,
+      qualifier: heroNote,
       lines: [
         `${daily.length} active days  /  ${busy}`,
         `Likes ${count(0)}  ·  Comments ${count(2)}`,
         `Saves ${count(3)}  ·  Stories ${count(6)}`,
         `Top creator  ${alias(top[0]?.[0])}`,
         `${peak}  /  ${persona}`,
-        `App time ≈ ${selected.length ? agMins(totalSec) : '—'}`
+        `Following ${count(4)}  ·  Followers ${count(5)}`
       ],
-      note: `${periodLabel} · ${isDemo ? 'DEMO SAMPLE · ' : ''}@the.suryaputraa · Independent tool`
+      note: `${periodLabel} · ${isDemo ? 'DEMO SAMPLE · ' : ''}@the.suryaputraa`
     }
   ];
 

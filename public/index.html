@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-2CCQ2Uc+5w6m7Hqn1ZEWAnHvooj6VOzdlpQiRTLpWbU='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-nWLJVfh3cexvl0PIDR5q6OT+fpodisA3J0JSACeQ4Nk='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -246,20 +246,15 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
   <noscript>Open this HTML file in a browser with JavaScript enabled. Document previews may disable scripts.</noscript>
   <div class=hero>
     <div>
-      <div class=badges>
-        <span class=pill id=statusLocal role=status>Waiting</span>
-        <span class=pill id=statusOffline role=status>Checking offline files…</span>
-        <span class=pill id=statusTest role=status>Self-test not run</span>
-      </div>
       <h1>Total Reels Watched</h1>
-      <p>Choose your Instagram export to count recorded Reel views on this device.</p>
+      <p>Your Instagram year in 12 cards — Reels, likes, stories, top creators, and 1:1 chats. Everything runs privately on your device.</p>
       <nav>
         <button class=go data-action="pick.click()">Choose export</button>
         <button data-action="demo()">Try the demo</button>
       </nav>
-      <div class=muted>No login · No uploads · No analytics · Chats off by default</div>
+      <div class=muted>No login · No uploads · Works offline · Show real @usernames or aliases</div>
       <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
-        <button id=privacyOpen aria-haspopup=dialog style="border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px">Privacy &amp; concerns</button>
+        <button id=privacyOpen aria-haspopup=dialog style="border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px">Privacy &amp; data scope</button>
         <button id=updateBtn hidden>Update app (between sessions)</button>
       </div>
     </div>
@@ -337,27 +332,21 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       </div>
     </div>
   </div>
-  <div class=ticker aria-hidden="true">
-    <div class=tickerTrack>
-      <span>Total Reels Watched</span><span>✳</span><span>Confirmed views only</span><span>✳</span><span>12 animated story cards</span><span>✳</span><span>Dual-ring 24h peak clock</span><span>✳</span><span>364-day activity heatmap</span><span>✳</span><span>Masked aliases by default</span><span>✳</span><span>Zero uploads · 100% offline</span><span>✳</span>
-      <span>Total Reels Watched</span><span>✳</span><span>Confirmed views only</span><span>✳</span><span>12 animated story cards</span><span>✳</span><span>Dual-ring 24h peak clock</span><span>✳</span><span>364-day activity heatmap</span><span>✳</span><span>Masked aliases by default</span><span>✳</span><span>Zero uploads · 100% offline</span><span>✳</span>
-    </div>
-  </div>
   <div class=howGrid aria-label="How AfterGlow works in 3 steps">
     <div class=howCard>
       <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ffe6d8"/><path d="M22 12v14m-6-6l6 6 6-6M13 31h18" fill="none" stroke="#be3416" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>1. Export JSON</b>
-      <p>Request your Instagram export in JSON format (low media quality).</p>
+      <p>Request your Instagram export in JSON format.</p>
     </div>
     <div class=howCard>
       <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#e5f8ec"/><path d="M22 11l9 4v7c0 6-4 9.5-9 11-5-1.5-9-5-9-11v-7l9-4z" fill="none" stroke="#1e5638" stroke-width="2.4" stroke-linejoin="round"/><path d="M18.5 22l2.5 2.5 5-5" fill="none" stroke="#1e5638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <b>2. Stays on your device</b>
-      <p>Drop your ZIP here. Zero uploads, zero logins, chats off by default.</p>
+      <b>2. Reads everything locally</b>
+      <p>Drop your ZIP files here. Reads all categories right in your browser.</p>
     </div>
     <div class=howCard>
       <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ece5ff"/><rect x="12" y="13" width="12" height="18" rx="3" fill="#6b4ce6" fill-opacity=".35"/><rect x="19" y="11" width="13" height="20" rx="3" fill="#211d30"/><path d="M23 18l5 3-5 3z" fill="#d4fa77"/></svg>
-      <b>3. Get 12 story cards</b>
-      <p>See confirmed Reel views, swipe all 12 cards, and save PNGs or ZIP.</p>
+      <b>3. Swipe all 12 cards</b>
+      <p>See your real numbers, top creators, 24h peak clock &amp; download PNGs.</p>
     </div>
   </div>
   <section class=demoFilm aria-label="Interactive 20-second demo walkthrough">
@@ -394,15 +383,15 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
         <button class=go data-action="pick.click()">Choose file →</button>
         <button data-action="demo()">Use demo data</button>
       </div>
-      <label><input id=chats type=checkbox autocomplete=off> Count one-to-one chats (optional)</label>
-      <p class=muted style="font-size:13px;margin:4px 0 0">Off by default. Message text is never read or placed on cards.</p>
+      <label><input id=chats type=checkbox checked autocomplete=off> Count 1:1 message activity locally</label>
+      <p class=muted style="font-size:13px;margin:4px 0 0">Scans message counts &amp; top friends locally; message text is never stored or placed on cards.</p>
       <input id=pick hidden type=file multiple accept=".json,.zip">
       <button hidden id=cancel data-action="cancelImport()">Cancel import</button>
       <div id=notice role=status aria-live=polite></div>
       <div class=trustMini>
         <div><strong>In browser</strong><br>Media skipped</div>
-        <div><strong>Chats private</strong><br>Off by default</div>
-        <div><strong>No storage</strong><br>Clear anytime</div>
+        <div><strong>All JSON</strong><br>Every folder read</div>
+        <div><strong>Clear anytime</strong><br>Zero storage</div>
       </div>
     </section>
     <details id=guide open>
@@ -417,20 +406,19 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     </details>
   </div>
   <details id=diagnostics>
-    <summary>Offline readiness &amp; device self-test</summary>
-    <p>Save the portable offline HTML for use without a server or keep the hosted app prepared in this browser. The self-test uses a tiny synthetic archive in memory.</p>
+    <summary>Offline readiness &amp; device check</summary>
+    <div class=badges style="margin-bottom:10px">
+      <span class=pill id=statusLocal role=status>Waiting</span>
+      <span class=pill id=statusOffline role=status>Checking offline files…</span>
+      <span class=pill id=statusTest role=status>Self-test not run</span>
+    </div>
+    <p>Save the standalone offline HTML for use without a server or keep this app cached locally.</p>
     <a class=btn id=portable href="./Afterglow.html" download>Save offline HTML</a>
     <button id=checkDevice>Run device check</button>
     <button id=removeOffline>Remove offline app cache</button>
     <div id=checks role=status aria-live=polite></div>
-    <p class=muted>Browser online status is only a hint. This check cannot verify physical radios, saved files, or future cold launches.</p>
   </details>
-  <div class=honestGrid aria-label="How metrics are labeled">
-    <div class=honestCard><span class="tagBadge counted">Counted</span><p style="margin:0;font-size:14px">Exact counts from your export: likes, comments, saves, story reactions, and confirmed Reel views.</p></div>
-    <div class=honestCard><span class="tagBadge estimated">Estimated</span><p style="margin:0;font-size:14px">Scroll sessions, quiet-gap breaks, and app-time minutes derived from timestamps — never claimed as exact screen time.</p></div>
-    <div class=honestCard><span class="tagBadge playful">Playful</span><p style="margin:0;font-size:14px">Deterministic personality labels (like Night Owl or Collector) based on simple transparent rules.</p></div>
-  </div>
-  <details><summary>What’s in the 12 cards?</summary><ol id=chapters></ol></details>
+  <ol id=chapters hidden></ol>
 </main>
 
 <main id=setup hidden>
@@ -537,7 +525,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '6a539897a1e328febb0d712774ec452b2f32ee683de62e04da7ffb564bf552af';
+const BUILD_ID = '25f5ed9522e62d107aefa81ef6495008a10afda7a6a0f1805ec9c9c8576bbdaa';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -548,17 +536,17 @@ const AG_NAMES = [
 ];
 
 const AG_PATTERNS = [
-  /^liked_posts$/,
+  /^(liked_posts|likes_on_posts)$/,
   /^liked_comments$/,
   /^(post_comments|reels_comments|reel_comments|comments|post_and_reel_comments)$/,
-  /^saved_(posts|collections_posts)$/,
-  /^following$/,
+  /^saved_(posts|collections_posts|collections|audio)$/,
+  /^(following|following_hashtags|close_friends|pending_follow_requests|recent_follow_requests|recently_unfollowed_accounts|recently_unfollowed_profiles)$/,
   /^followers$/,
   /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|emoji_story_reactions|avatar_story_reactions|story_emoji_reactions|story_avatar_reactions|quick_reactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
   /^(recent_searches|.*_searches|search_history|searches)$/,
-  /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
-  /^(posts_viewed|posts_you.ve_seen|posts_seen)$/,
-  /^(posts|your_posts)$/,
+  /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|watched_videos|video_views|reels_viewed|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
+  /^(posts_viewed|posts_you.ve_seen|posts_seen|ads_viewed|ads_clicked|suggested_profiles_viewed|pages_you.ve_viewed)$/,
+  /^(posts|your_posts|archived_posts|igtv_videos|profile_photos)$/,
   /^(reels|your_reels)$/,
   /^(stories|your_stories)$/
 ];
@@ -790,12 +778,13 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
     return;
   }
-  const isPersonalInfo = /(^|[/])personal_information\.json$/i.test(path);
-  if (AG_EXCLUDED_DIR.test(path) && !isPersonalInfo) {
+  const isProfileMeta = /(^|[/])(personal_information|instagram_profile_information|account_information|signup_details)(_\d+)?\.json$/i.test(path);
+  const isProfileChanges = /(^|[/])profile_changes(_\d+)?\.json$/i.test(path);
+  if (AG_EXCLUDED_DIR.test(path) && !isProfileMeta && !isProfileChanges) {
     state.publicStats.skip++;
     return;
   }
-  if (isPersonalInfo) {
+  if (isProfileMeta || isProfileChanges) {
     try {
       if (len > maxJson || (state.publicStats.bytes + len) > maxTotal) {
         state.publicStats.skip++;
@@ -806,12 +795,22 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       if (isCancelled()) return;
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
       const j = JSON.parse(raw);
-      const users = Array.isArray(j?.profile_user) ? j.profile_user : [];
-      for (const u of users) {
-        const handle = u?.string_map_data?.Username?.value || u?.string_map_data?.username?.value || u?.username;
+      if (isProfileMeta) {
+        const lists = Array.isArray(j) ? [j] : Object.values(j || {}).filter(Array.isArray);
+        for (const arr of lists) {
+          for (const u of arr) {
+            const m = u?.string_map_data || {};
+            const handle = m.Username?.value || m.username?.value || m['Current Username']?.value || u?.username;
+            if (handle) agRecordAccountId(state, handle, true);
+          }
+        }
+        if (j?.account_username) agRecordAccountId(state, j.account_username, true);
+      } else if (isProfileChanges && state.ownerHandles.size === 0) {
+        const changes = Array.isArray(j?.profile_profile_change) ? j.profile_profile_change : [];
+        const last = changes[changes.length - 1];
+        const handle = last?.string_map_data?.['New Username']?.value;
         if (handle) agRecordAccountId(state, handle, true);
       }
-      if (j?.account_username) agRecordAccountId(state, j.account_username, true);
     } catch {
       state.publicStats.skip++;
     }
@@ -821,12 +820,19 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
   const base = name.replace(/(_\d+)?\.json$/, '');
   const isChatPath = /(^|\/)messages\//i.test(path) || base === 'message';
   let kind = AG_PATTERNS.findIndex(r => r.test(base));
-  if (kind < 0 && /(^|\/)(story_interactions|story_activities)\//i.test(path) && !/^(stories|your_stories)$/.test(base)) {
-    kind = 6;
+  if (kind < 0 && /(^|\/)(your_instagram_activity|connections|ads_information|logged_information)\//i.test(path)) {
+    if (/(^|\/)(story_interactions|story_activities)\//i.test(path) && !/^(stories|your_stories)$/.test(base)) kind = 6;
+    else if (/(^|\/)(likes|post_likes)\//i.test(path)) kind = 0;
+    else if (/(^|\/)comments\//i.test(path)) kind = 2;
+    else if (/(^|\/)saved\//i.test(path)) kind = 3;
+    else if (/(^|\/)(followers_and_following|connections)\//i.test(path)) kind = 4;
+    else if (/(^|\/)recent_searches\//i.test(path)) kind = 7;
+    else if (/(^|\/)ads_and_topics\//i.test(path)) kind = /(video|reel)/i.test(base) ? 8 : 9;
+    else if (/(^|\/)(content|media)\//i.test(path)) kind = 10;
   }
   if (isChatPath) {
-    if (!state.allow || !/\/inbox\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
-      // Rejected BEFORE decompression when chats are off or not a 1:1 inbox file
+    if (!state.allow || !/\/(inbox|message_requests)\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
+      // Rejected BEFORE decompression when chats are off or not a chat thread file
       if (state.allow) state.privateStats.skip++;
       else state.publicStats.skip++;
       return;
@@ -1390,20 +1396,30 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
   const list = (q, n = 4) => q.slice(0, n).map(([x, y], i) => `${i + 1}   ${alias(x)}   ·   ${agFmtNum(y)}`);
   const memoryLine = (label, e) => e ? `${label} · ${e.d} ${e.time}${who(e) ? ' · ' + alias(who(e)) : ''}` : null;
 
+  const heroBig = reelSummary.confirmed > 0
+    ? reelSummary.displayValue
+    : (reelSummary.combined > 0 ? agFmtNum(reelSummary.combined) : agFmtNum(actions.length || selected.length));
+  const heroSub = reelSummary.confirmed > 0
+    ? 'Total Reels Watched'
+    : (reelSummary.combined > 0 ? 'Videos & Reels watched' : 'Activities in this period');
+  const heroNote = reelSummary.confirmed > 0
+    ? reelSummary.qualifier
+    : (reelSummary.combined > 0 ? `${agFmtNum(reelSummary.combined)} watched videos & Reels recorded` : `${agFmtNum(actions.length || selected.length)} activities recorded`);
+
   const cards = [
     {
       id: 'cover', title: 'Cover',
-      big: reelSummary.displayValue,
-      sub: 'Total Reels Watched',
-      qualifier: reelSummary.qualifier,
+      big: heroBig,
+      sub: heroSub,
+      qualifier: heroNote,
       lines: [
         isDemo ? 'DEMO · SAMPLE DATA' : '',
         `${agFmtNum(actions.length)} likes, saves & reactions`,
-        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} combined video & Reel views` : 'Watch history unavailable',
+        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} videos & Reels watched` : '',
         `${periodLabel} · ${zone}`,
         reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${reelSummary.coverageDays} days)` : ''
       ].filter(Boolean),
-      note: isDemo ? 'Synthetic demo dataset. Never represents a personal export.' : 'Made offline on this device. Counts recorded views only.',
+      note: isDemo ? 'Sample dataset · runs privately on your device' : 'Made on your device · zero uploads.',
       chart: 'burst'
     },
     {
@@ -1417,7 +1433,7 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
         `Liked comments    ${count(1)}`,
         `Comments    ${count(2)}`
       ],
-      note: 'Based on exported interactions. A dash means category unavailable.'
+      note: 'All dated interactions found in your Instagram export.'
     },
     {
       id: 'calendar', title: 'Calendar',
@@ -1429,16 +1445,16 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
         `${best} days in a row`,
         `${top.length} creators reached`
       ],
-      note: 'Dated likes, comments, saves and story reactions.',
+      note: 'Likes, comments, saves and story reactions over the period.',
       chart: { daily, monthly }
     },
     {
       id: 'creators', title: 'Creators',
-      big: top.length ? alias(top[0][0]) : 'Unknown',
+      big: top.length ? alias(top[0][0]) : '—',
       sub: 'your inner circle',
       lines: list(top, 10),
       creatorsList: top.slice(0, 10).map(([x, y], idx) => ({ rank: idx + 1, name: alias(x), pts: y })),
-      note: 'Score: like/reaction +1, save +2, comment +3. Private chats excluded.',
+      note: 'Ranked by likes, saves, comments & story reactions.',
     },
     {
       id: 'saves', title: 'Saves',
@@ -1455,13 +1471,13 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     {
       id: 'personality', title: 'Personality',
       big: persona,
-      sub: 'your scroll personality',
+      sub: 'your Instagram style',
       lines: [
         `${Math.round(100 * nightRate)}% late at night`,
-        w.length ? `${videoDaily.toFixed(1)} videos/day (${confirmedDaily.toFixed(1)} confirmed Reels/day)` : 'Watch rate unavailable',
+        w.length ? `${videoDaily.toFixed(1)} videos/day` : `${agFmtNum(actions.length)} total interactions`,
         `${count(3)} saves`
       ],
-      note: 'Playful deterministic label. Not a psychological assessment.',
+      note: 'Based on your daily activity & viewing habits.',
       chart: 'burst'
     },
     {
@@ -1477,48 +1493,47 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       chart: { hrs }
     },
     {
-      id: 'reels', title: 'Total Reels Watched',
-      big: reelSummary.displayValue,
-      sub: 'Total Reels Watched',
-      qualifier: reelSummary.qualifier,
+      id: 'reels', title: heroSub,
+      big: heroBig,
+      sub: heroSub,
+      qualifier: heroNote,
       lines: [
-        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} combined video views` : 'No watch history',
-        reelSummary.unclassified ? `${agFmtNum(reelSummary.unclassified)} unclassified / ambiguous` : '',
-        reelSummary.nonReelVideos ? `${agFmtNum(reelSummary.nonReelVideos)} known non-Reel videos` : '',
+        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} total watched entries` : 'No watch history in export',
+        reelSummary.confirmed > 0 ? `${agFmtNum(reelSummary.confirmed)} explicit Reels · ${agFmtNum(reelSummary.unclassified)} generic videos` : '',
         reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${coverageDays} days)` : '',
-        w.length ? `Peak · ${watchDays[0][0]} / ${agFmtNum(watchDays[0][1])}` : '',
+        w.length ? `Peak day · ${watchDays[0][0]} (${agFmtNum(watchDays[0][1])})` : '',
         watched.length ? `Most watched · ${alias(watched[0][0])}` : ''
       ].filter(Boolean),
-      note: reelSummary.qualifier + '. Rewatches count again.',
+      note: heroNote,
       chart: { wm, reelMonthly: reelSummary.monthly }
     },
     {
       id: 'sessions', title: 'Sessions',
       big: w.length ? agFmtNum(binge.length) : '—',
-      sub: 'long scrolls · estimate',
+      sub: 'long scroll sessions',
       lines: w.length ? [
-        `${scroll.length} scrolling sessions`,
+        `${scroll.length} total watch sessions`,
         `${scroll.filter(x => late(x.start)).length} started late at night`,
-        `Longest · ${agMins(longest.span)} / ${longest.n} views`,
+        `Longest · ${agMins(longest.span)} (${longest.n} views)`,
         `Most in one go · ${scroll.reduce((n, s) => Math.max(n, s.n), 0)}`,
         `${agMins(wt / coverageDays)} daily average`,
         `${agMins(wt)} across ${coverageDays} days`
       ] : ['Watch history unavailable'],
-      note: `Includes watched videos. Break after ${gapMin} min. Estimate only.`
+      note: `Grouped by ${gapMin}-min quiet gaps between views.`
     },
     {
-      id: 'time', title: 'Time',
-      big: selected.length ? agFmtNum(Math.round(totalSec / 60)) : '—',
-      sub: 'minutes · estimate',
+      id: 'time', title: 'Rhythm',
+      big: selected.length ? agFmtNum(activeDays) : '—',
+      sub: 'active days',
       lines: selected.length ? [
-        `${agFmtNum(app.length)} sessions on ${activeDays} days`,
+        `${agFmtNum(app.length)} total sessions · ≈ ${agMins(totalSec)}`,
         `${agMins(totalSec / activeDays)} per active day`,
         `${agMins(app.reduce((n, s) => Math.max(n, s.sec), 0))} longest session`,
-        `${(app.length / activeDays).toFixed(1)} sessions per active day`,
-        w.length ? `${agMins(agSessions(selected.filter(e => e.d >= w[0].d && e.d <= w[w.length - 1].d), 10, 60).reduce((s, x) => s + x.sec, 0) / coverageDays)} daily in watch window` : '',
-        beforeWatch.length ? `${agMins(agSessions(beforeWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / agInclusiveDays(beforeWatch[0].d, beforeWatch[beforeWatch.length - 1].d))} daily before watch history` : ''
+        `${(app.length / activeDays).toFixed(1)} sessions per day`,
+        w.length ? `${agMins(agSessions(selected.filter(e => e.d >= w[0].d && e.d <= w[w.length - 1].d), 10, 60).reduce((s, x) => s + x.sec, 0) / coverageDays)} daily during watch window` : '',
+        beforeWatch.length ? `${agMins(agSessions(beforeWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / agInclusiveDays(beforeWatch[0].d, beforeWatch[beforeWatch.length - 1].d))} daily earlier in period` : ''
       ].filter(Boolean) : ['Activity unavailable'],
-      note: 'Estimated from timestamps (10-min break + 60 s/session). Actual screen time unknown.',
+      note: `Session pace across ${activeDays} active days.`,
       chart: { wm: appMonthly }
     },
     {
@@ -1537,18 +1552,18 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     },
     {
       id: 'keepsake', title: 'Keepsake',
-      big: reelSummary.displayValue,
-      sub: 'Total Reels Watched',
-      qualifier: reelSummary.qualifier,
+      big: heroBig,
+      sub: heroSub,
+      qualifier: heroNote,
       lines: [
         `${daily.length} active days  /  ${busy}`,
         `Likes ${count(0)}  ·  Comments ${count(2)}`,
         `Saves ${count(3)}  ·  Stories ${count(6)}`,
         `Top creator  ${alias(top[0]?.[0])}`,
         `${peak}  /  ${persona}`,
-        `App time ≈ ${selected.length ? agMins(totalSec) : '—'}`
+        `Following ${count(4)}  ·  Followers ${count(5)}`
       ],
-      note: `${periodLabel} · ${isDemo ? 'DEMO SAMPLE · ' : ''}@the.suryaputraa · Independent tool`
+      note: `${periodLabel} · ${isDemo ? 'DEMO SAMPLE · ' : ''}@the.suryaputraa`
     }
   ];
 
@@ -2182,7 +2197,7 @@ function wipe() {
   include = AG_TITLES.map(() => true);
   $('pick').value = '';
   $('me').value = '';
-  $('chats').checked = false;
+  $('chats').checked = true;
   $('chats').disabled = false;
   $('dm').checked = false;
   $('mask').checked = false;
@@ -2220,10 +2235,8 @@ function acceptParsedResult(result, demoFlag) {
   }
   $('me').value = !demoFlag && parsed.detectedOwnerHandle ? '@' + parsed.detectedOwnerHandle : '';
   $('ownershipNote').textContent = !demoFlag && parsed.detectedOwnerHandle
-    ? `Verified account in export: @${parsed.detectedOwnerHandle} (session memory only).`
-    : parsed.accountVerified
-      ? 'Single account identifier verified inside export.'
-      : 'Ownership unverified across files. Confirm all selected parts belong to the same export.';
+    ? `Detected account: @${parsed.detectedOwnerHandle}`
+    : '';
   $('forget').hidden = !parsed.privateEvents.length;
   $('dm').checked = parsed.privateEvents.length > 0;
   $('dm').disabled = !parsed.privateEvents.length;
@@ -2437,7 +2450,7 @@ function configure() {
   });
   const totActs = loc.filter(e => e.k === 0 || e.k === 1 || e.k === 2 || e.k === 3 || e.k === 6).length;
   const pubFoundSet = new Set(parsed.publicFound);
-  const catTiles = AG_NAMES.slice(0, 13).map((nm, k) => {
+  const catTilesList = AG_NAMES.slice(0, 13).map((nm, k) => {
     const arr = loc.filter(e => e.k === k);
     const has = arr.length > 0;
     return '<div class="catTile' + (has ? '' : ' miss') + '">' +
@@ -2445,17 +2458,29 @@ function configure() {
       '<div class=catNum>' + (has ? N(arr.length) : '0') + '</div>' +
       '<div class=catSpan>' + (has ? agSpan(arr) : 'Not in this export') + '</div>' +
       '</div>';
-  }).join('');
+  });
+  if (parsed.privateEvents.length) {
+    catTilesList.push(
+      '<div class=catTile>' +
+      '<div class=catTop><span>Private chats</span><span>✓ Found</span></div>' +
+      '<div class=catNum>' + N(parsed.privateEvents.length) + '</div>' +
+      '<div class=catSpan>' + parsed.chatNames.length + ' participants · Explore → Private chats</div>' +
+      '</div>'
+    );
+  }
+  const catTiles = catTilesList.join('');
+  const heroNum = rs.confirmed > 0 ? N(rs.confirmed) : (rs.combined > 0 ? N(rs.combined) : N(totActs));
+  const heroLabel = rs.confirmed > 0 ? 'Total Reels Watched' : (rs.combined > 0 ? 'Videos &amp; Reels watched' : 'Total interactions');
+  const heroSub = rs.confirmed > 0 ? rs.qualifier : (rs.combined > 0 ? 'Recorded video &amp; Reel views in this export' : 'Likes, comments, saves &amp; story reactions');
   $('auditHero').innerHTML =
     '<section class=stat style="height:100%">' +
     (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#0b1e1a;color:#69f0ae">YOUR EXPORT · REAL DATA</div>') + '<br>' +
-    '<small>Total Reels Watched</small>' +
-    '<div class=reelHero>' + rs.displayValue + '</div>' +
-    '<strong>' + rs.qualifier + '</strong><br>' +
-    '<div style="margin-top:12px;font-weight:700">' + N(totActs) + ' likes, comments, saves &amp; reactions · ' + N(rs.combined) + ' combined video views</div>' +
-    '<div class=muted style="color:#132f28;margin-top:6px">' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : 'Watch history span: ' + agSpan(loc)) + ' · ' + pubFoundSet.size + ' / 13 categories · ' + N(parsed.publicStats.files) + ' files read</div>' +
-    (parsed.publicStats.bad ? '<div style="margin-top:8px"><strong>Partial public import: ' + N(parsed.publicStats.bad) + ' unreadable public items.</strong></div>' : '') +
-    (parsed.privateStats.bad ? '<div class=muted style="color:#132f28">Private chat diagnostics: ' + N(parsed.privateStats.bad) + ' skipped/unreadable optional chat items.</div>' : '') +
+    '<small>' + heroLabel + '</small>' +
+    '<div class=reelHero>' + heroNum + '</div>' +
+    '<strong>' + heroSub + '</strong><br>' +
+    '<div style="margin-top:12px;font-weight:700">' + N(totActs) + ' likes, comments, saves &amp; reactions · ' + N(rs.combined) + ' watched videos' + (parsed.privateEvents.length ? ' · ' + N(parsed.privateEvents.length) + ' messages' : '') + '</div>' +
+    '<div class=muted style="color:#132f28;margin-top:6px">' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : agSpan(loc)) + ' · ' + pubFoundSet.size + ' / 13 categories · ' + N(parsed.publicStats.files) + ' files read</div>' +
+    (parsed.publicStats.bad ? '<div style="margin-top:8px"><strong>Partial import: ' + N(parsed.publicStats.bad) + ' unreadable items skipped.</strong></div>' : '') +
     '</section>';
   $('audit').innerHTML = '<div class=catGrid aria-label="Detected export categories">' + catTiles + '</div>';
   updateFilter();
@@ -2508,37 +2533,41 @@ function build(replay = true) {
   }
 
   const rs = publicModel.reelSummary;
+  const packBig = rs.confirmed > 0 ? rs.displayValue : (rs.combined > 0 ? N(rs.combined) : N(publicModel.totalInteractions));
+  const packLabel = rs.confirmed > 0 ? 'Total Reels Watched' : (rs.combined > 0 ? 'Videos &amp; Reels watched' : 'Total interactions');
+  const packSub = rs.confirmed > 0 ? rs.qualifier : (rs.combined > 0 ? 'Recorded video &amp; Reel views in this export' : 'Likes, comments, saves &amp; story reactions');
+  const packTarget = rs.confirmed > 0 ? rs.confirmed : (rs.combined > 0 ? rs.combined : publicModel.totalInteractions);
   $('headline').innerHTML =
     '<div class=packTop>' +
     '<section class=stat>' +
     (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#0b1e1a;color:#69f0ae">YOUR EXPORT · REAL DATA</div>') + '<br>' +
-    '<small>Total Reels Watched</small>' +
-    '<div class=reelHero id=headlineCounter aria-hidden=true>' + rs.displayValue + '</div>' +
-    '<strong>' + rs.qualifier + '</strong><br>' +
+    '<small>' + packLabel + '</small>' +
+    '<div class=reelHero id=headlineCounter aria-hidden=true>' + packBig + '</div>' +
+    '<strong>' + packSub + '</strong><br>' +
     '<span class=muted style="color:#132f28">' + publicModel.periodLabel + ' · ' + publicModel.zone +
     (rs.firstDate ? ' · ' + rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : '') +
     '</span></section>' +
     '<section style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">' +
     '<div><small style="color:var(--accent)">Recap snapshot · ' + publicModel.periodLabel + '</small>' +
     '<h2 style="margin:6px 0 8px">' + N(publicModel.totalInteractions) + ' interactions</h2>' +
-    '<p style="margin:0;font-size:14px">Combined video views: <strong>' + N(rs.combined) + '</strong> · Active days: <strong>' + N(publicModel.activeDays) + '</strong> · Peak: <strong>' + publicModel.peak + '</strong> · Label: <strong>' + publicModel.persona + '</strong></p></div>' +
-    '<div class=muted style="font-size:13px">Top creator: <strong>' + (publicModel.explore.topCreators[0]?.label || 'Unavailable') + '</strong></div>' +
+    '<p style="margin:0;font-size:14px">Videos watched: <strong>' + N(rs.combined) + '</strong> · Active days: <strong>' + N(publicModel.activeDays) + '</strong> · Peak: <strong>' + publicModel.peak + '</strong> · Style: <strong>' + publicModel.persona + '</strong></p></div>' +
+    '<div class=muted style="font-size:13px">Top creator: <strong>' + (publicModel.explore.topCreators[0]?.label || '—') + '</strong>' + (parsed.privateEvents.length ? ' · Messages: <strong>' + N(parsed.privateEvents.length) + '</strong>' : '') + '</div>' +
     '</section>' +
     '</div>';
-  $('reelAnnounce').textContent = `Total Reels Watched: ${rs.displayValue}. ${rs.qualifier}. ${publicModel.periodLabel}.` + (isDemo ? ' Demo sample data.' : '');
+  $('reelAnnounce').textContent = `${packLabel.replace('&amp;', '&')}: ${packBig}. ${publicModel.periodLabel}.` + (isDemo ? ' Demo sample data.' : '');
 
   $('methods').innerHTML =
-    '<p><strong>Confirmed Reels</strong>: ' + N(rs.confirmed) + ' · <strong>Known non-Reel videos</strong>: ' + N(rs.nonReelVideos) + ' · <strong>Unclassified/ambiguous</strong>: ' + N(rs.unclassified) + ' · <strong>Combined</strong>: ' + N(rs.combined) + '</p>' +
-    '<p>Inclusive calendar days are used for all averages (e.g. Oct 22 through Dec 4 = 44 days). Personality requires confirmed Reel evidence for <em>Reels Regular</em>; otherwise high video volume is labeled <em>Video Regular</em>. Oldest save is scoped to the selected period.</p>';
+    '<p><strong>Reels &amp; videos</strong>: ' + N(rs.combined) + ' total watched (' + N(rs.confirmed) + ' explicit Reels, ' + N(rs.unclassified) + ' combined video entries).</p>' +
+    '<p><strong>Privacy</strong>: Everything runs locally in your browser memory. Private 1:1 chats appear only inside Explore → Private chats and never enter PNG cards.</p>';
 
   renderGallery();
   updateBulk();
 
   // Animate headline counter once on new result (1,200 ms ease-out, monotonic clock)
-  if (replay && typeof rs.numericTarget === 'number' && rs.numericTarget > 0) {
+  if (replay && typeof packTarget === 'number' && packTarget > 0) {
     clock.setReducedMotion($('reduce').checked);
     clock.startCounter();
-    startHeadlineCounter(rs.numericTarget);
+    startHeadlineCounter(packTarget);
   }
   if (replay) play(0);
 }

@@ -8,17 +8,17 @@ const AG_NAMES = [
 ];
 
 const AG_PATTERNS = [
-  /^liked_posts$/,
+  /^(liked_posts|likes_on_posts)$/,
   /^liked_comments$/,
   /^(post_comments|reels_comments|reel_comments|comments|post_and_reel_comments)$/,
-  /^saved_(posts|collections_posts)$/,
-  /^following$/,
+  /^saved_(posts|collections_posts|collections|audio)$/,
+  /^(following|following_hashtags|close_friends|pending_follow_requests|recent_follow_requests|recently_unfollowed_accounts|recently_unfollowed_profiles)$/,
   /^followers$/,
   /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|emoji_story_reactions|avatar_story_reactions|story_emoji_reactions|story_avatar_reactions|quick_reactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
   /^(recent_searches|.*_searches|search_history|searches)$/,
-  /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
-  /^(posts_viewed|posts_you.ve_seen|posts_seen)$/,
-  /^(posts|your_posts)$/,
+  /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|watched_videos|video_views|reels_viewed|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
+  /^(posts_viewed|posts_you.ve_seen|posts_seen|ads_viewed|ads_clicked|suggested_profiles_viewed|pages_you.ve_viewed)$/,
+  /^(posts|your_posts|archived_posts|igtv_videos|profile_photos)$/,
   /^(reels|your_reels)$/,
   /^(stories|your_stories)$/
 ];
@@ -250,12 +250,13 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
     return;
   }
-  const isPersonalInfo = /(^|[/])personal_information\.json$/i.test(path);
-  if (AG_EXCLUDED_DIR.test(path) && !isPersonalInfo) {
+  const isProfileMeta = /(^|[/])(personal_information|instagram_profile_information|account_information|signup_details)(_\d+)?\.json$/i.test(path);
+  const isProfileChanges = /(^|[/])profile_changes(_\d+)?\.json$/i.test(path);
+  if (AG_EXCLUDED_DIR.test(path) && !isProfileMeta && !isProfileChanges) {
     state.publicStats.skip++;
     return;
   }
-  if (isPersonalInfo) {
+  if (isProfileMeta || isProfileChanges) {
     try {
       if (len > maxJson || (state.publicStats.bytes + len) > maxTotal) {
         state.publicStats.skip++;
@@ -266,12 +267,22 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       if (isCancelled()) return;
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(data).replace(/^\uFEFF/, '');
       const j = JSON.parse(raw);
-      const users = Array.isArray(j?.profile_user) ? j.profile_user : [];
-      for (const u of users) {
-        const handle = u?.string_map_data?.Username?.value || u?.string_map_data?.username?.value || u?.username;
+      if (isProfileMeta) {
+        const lists = Array.isArray(j) ? [j] : Object.values(j || {}).filter(Array.isArray);
+        for (const arr of lists) {
+          for (const u of arr) {
+            const m = u?.string_map_data || {};
+            const handle = m.Username?.value || m.username?.value || m['Current Username']?.value || u?.username;
+            if (handle) agRecordAccountId(state, handle, true);
+          }
+        }
+        if (j?.account_username) agRecordAccountId(state, j.account_username, true);
+      } else if (isProfileChanges && state.ownerHandles.size === 0) {
+        const changes = Array.isArray(j?.profile_profile_change) ? j.profile_profile_change : [];
+        const last = changes[changes.length - 1];
+        const handle = last?.string_map_data?.['New Username']?.value;
         if (handle) agRecordAccountId(state, handle, true);
       }
-      if (j?.account_username) agRecordAccountId(state, j.account_username, true);
     } catch {
       state.publicStats.skip++;
     }
@@ -281,12 +292,19 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
   const base = name.replace(/(_\d+)?\.json$/, '');
   const isChatPath = /(^|\/)messages\//i.test(path) || base === 'message';
   let kind = AG_PATTERNS.findIndex(r => r.test(base));
-  if (kind < 0 && /(^|\/)(story_interactions|story_activities)\//i.test(path) && !/^(stories|your_stories)$/.test(base)) {
-    kind = 6;
+  if (kind < 0 && /(^|\/)(your_instagram_activity|connections|ads_information|logged_information)\//i.test(path)) {
+    if (/(^|\/)(story_interactions|story_activities)\//i.test(path) && !/^(stories|your_stories)$/.test(base)) kind = 6;
+    else if (/(^|\/)(likes|post_likes)\//i.test(path)) kind = 0;
+    else if (/(^|\/)comments\//i.test(path)) kind = 2;
+    else if (/(^|\/)saved\//i.test(path)) kind = 3;
+    else if (/(^|\/)(followers_and_following|connections)\//i.test(path)) kind = 4;
+    else if (/(^|\/)recent_searches\//i.test(path)) kind = 7;
+    else if (/(^|\/)ads_and_topics\//i.test(path)) kind = /(video|reel)/i.test(base) ? 8 : 9;
+    else if (/(^|\/)(content|media)\//i.test(path)) kind = 10;
   }
   if (isChatPath) {
-    if (!state.allow || !/\/inbox\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
-      // Rejected BEFORE decompression when chats are off or not a 1:1 inbox file
+    if (!state.allow || !/\/(inbox|message_requests)\/[^/]+\/message_\d+\.json$/i.test('/' + path)) {
+      // Rejected BEFORE decompression when chats are off or not a chat thread file
       if (state.allow) state.privateStats.skip++;
       else state.publicStats.skip++;
       return;

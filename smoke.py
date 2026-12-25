@@ -40,20 +40,20 @@ def run_app_flow(page, is_file=False):
     page.click('[data-action="wipe()"]')
     assert page.is_visible('#home')
     assert not page.inner_text('#audit') and not page.inner_text('#auditHero')
-    # P4/P5: Upload real multi-file Instagram-style ZIP directly while on #pack (switches from demo -> real!)
+    # P4/P5: Upload real multi-file Instagram-style ZIP (includes chats by default + personal_information)
     buf = BytesIO()
     with ZipFile(buf, 'w', ZIP_DEFLATED) as z:
         z.writestr('personal_information/personal_information/personal_information.json', '{"profile_user":[{"string_map_data":{"Email":{"value":"secret@example.com"},"Username":{"value":"chethan_owner"}}}]}')
-        z.writestr('ads_information/ads_and_topics/reels_watched.json', '[{"timestamp":1767225600},{"timestamp":1767225800}]')
+        z.writestr('ads_information/ads_and_topics/videos_watched.json', '[{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225600}}},{"string_map_data":{"Author":{"value":"reel_creator"},"Time":{"timestamp":1767225800}}}]')
         z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_a","string_list_data":[{"timestamp":1767226000}]}]}')
-        z.writestr('messages/inbox/secret_1/message_1.json', '{invalid')
+        z.writestr('your_instagram_activity/messages/inbox/friend_1/message_1.json', '{"participants":[{"name":"chethan_owner"},{"name":"friend_one"}],"messages":[{"sender_name":"friend_one","timestamp_ms":1767226200000,"content":"secret_dm_body"}]}')
     page.set_input_files('#pick', {'name': 'instagram-real-export.zip', 'mimeType': 'application/zip', 'buffer': buf.getvalue()})
     page.wait_for_selector('#auditHero .reelHero')
     assert 'YOUR EXPORT · REAL DATA' in page.inner_text('#auditHero')
     assert page.inner_text('#auditHero .reelHero') == '2'
-    assert 'Partial public' not in page.inner_text('#auditHero')
+    assert 'Private chats' in page.inner_text('#audit')
     assert page.input_value('#me') == '@chethan_owner'
-    assert not page.is_checked('#dm') and page.is_checked('#showHandles') and not page.is_checked('#mask')
+    assert page.is_checked('#dm') and page.is_checked('#showHandles') and not page.is_checked('#mask')
     page.click('#unwrap')
     page.wait_for_selector('#viewer:not([hidden])')
     page.keyboard.press('Escape')
@@ -64,6 +64,17 @@ def run_app_flow(page, is_file=False):
     page.click('[data-action="wipe()"]')
     assert page.is_visible('#home')
     assert page.input_value('#me') == ''
+    # Opting out of chats ignores private message entries completely
+    page.uncheck('#chats')
+    buf2 = BytesIO()
+    with ZipFile(buf2, 'w', ZIP_DEFLATED) as z:
+        z.writestr('your_instagram_activity/likes/liked_posts.json', '{"likes_media_likes":[{"title":"creator_b","string_list_data":[{"timestamp":1767226000}]}]}')
+        z.writestr('messages/inbox/secret_1/message_1.json', '{invalid')
+    page.set_input_files('#pick', {'name': 'no-chats.zip', 'mimeType': 'application/zip', 'buffer': buf2.getvalue()})
+    page.wait_for_selector('#auditHero .reelHero')
+    assert not page.is_checked('#dm') and 'Partial' not in page.inner_text('#auditHero')
+    page.click('[data-action="wipe()"]')
+    assert page.is_visible('#home')
 
 
 def main():
@@ -83,10 +94,10 @@ def main():
             page.set_default_timeout(15000)
             page.on('pageerror', lambda e: errors.append(str(e)))
             page.goto(BASE + '/')
-            page.get_by_text('Prepared · reload to verify', exact=False).wait_for()
+            page.wait_for_function("() => document.querySelector('#statusOffline')?.textContent?.includes('Prepared')")
             # Reload online once so SW controls the page without force-claiming mid-session (B2)
             page.reload()
-            page.wait_for_selector('#statusOffline.ok')
+            page.wait_for_selector('#statusOffline.ok', state='attached')
             assert all(u.startswith(BASE) for u in reqs), f'Unexpected external request: {reqs}'
             # Info pages (SEO routes)
             for route in ['/export/', '/privacy/', '/security/', '/methods/', '/faq/']:
@@ -103,7 +114,7 @@ def main():
             p2.set_default_timeout(15000)
             p2.on('pageerror', lambda e: errors.append(str(e)))
             p2.goto(BASE + '/')
-            p2.wait_for_selector('#statusOffline.ok')
+            p2.wait_for_selector('#statusOffline.ok', state='attached')
             run_app_flow(p2)
             assert not errors, errors
             ctx2.close()
@@ -119,7 +130,7 @@ def main():
             p3.set_default_timeout(15000)
             p3.on('pageerror', lambda e: errors.append(str(e)))
             p3.goto((PUB / 'Afterglow.html').resolve().as_uri())
-            assert 'local file opened' in p3.inner_text('#statusLocal').lower()
+            assert 'local file opened' in p3.text_content('#statusLocal').lower()
             run_app_flow(p3, is_file=True)
             assert not errors, errors
             assert all(not u.startswith('http') for u in file_reqs), file_reqs

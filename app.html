@@ -246,20 +246,15 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
   <noscript>Open this HTML file in a browser with JavaScript enabled. Document previews may disable scripts.</noscript>
   <div class=hero>
     <div>
-      <div class=badges>
-        <span class=pill id=statusLocal role=status>Waiting</span>
-        <span class=pill id=statusOffline role=status>Checking offline files…</span>
-        <span class=pill id=statusTest role=status>Self-test not run</span>
-      </div>
       <h1>Total Reels Watched</h1>
-      <p>Choose your Instagram export to count recorded Reel views on this device.</p>
+      <p>Your Instagram year in 12 cards — Reels, likes, stories, top creators, and 1:1 chats. Everything runs privately on your device.</p>
       <nav>
         <button class=go data-action="pick.click()">Choose export</button>
         <button data-action="demo()">Try the demo</button>
       </nav>
-      <div class=muted>No login · No uploads · No analytics · Chats off by default</div>
+      <div class=muted>No login · No uploads · Works offline · Show real @usernames or aliases</div>
       <div style="margin-top:10px;display:flex;gap:14px;flex-wrap:wrap;align-items:center">
-        <button id=privacyOpen aria-haspopup=dialog style="border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px">Privacy &amp; concerns</button>
+        <button id=privacyOpen aria-haspopup=dialog style="border:0;padding:4px 0;text-decoration:underline;text-underline-offset:4px">Privacy &amp; data scope</button>
         <button id=updateBtn hidden>Update app (between sessions)</button>
       </div>
     </div>
@@ -337,27 +332,21 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       </div>
     </div>
   </div>
-  <div class=ticker aria-hidden="true">
-    <div class=tickerTrack>
-      <span>Total Reels Watched</span><span>✳</span><span>Confirmed views only</span><span>✳</span><span>12 animated story cards</span><span>✳</span><span>Dual-ring 24h peak clock</span><span>✳</span><span>364-day activity heatmap</span><span>✳</span><span>Masked aliases by default</span><span>✳</span><span>Zero uploads · 100% offline</span><span>✳</span>
-      <span>Total Reels Watched</span><span>✳</span><span>Confirmed views only</span><span>✳</span><span>12 animated story cards</span><span>✳</span><span>Dual-ring 24h peak clock</span><span>✳</span><span>364-day activity heatmap</span><span>✳</span><span>Masked aliases by default</span><span>✳</span><span>Zero uploads · 100% offline</span><span>✳</span>
-    </div>
-  </div>
   <div class=howGrid aria-label="How AfterGlow works in 3 steps">
     <div class=howCard>
       <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ffe6d8"/><path d="M22 12v14m-6-6l6 6 6-6M13 31h18" fill="none" stroke="#be3416" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
       <b>1. Export JSON</b>
-      <p>Request your Instagram export in JSON format (low media quality).</p>
+      <p>Request your Instagram export in JSON format.</p>
     </div>
     <div class=howCard>
       <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#e5f8ec"/><path d="M22 11l9 4v7c0 6-4 9.5-9 11-5-1.5-9-5-9-11v-7l9-4z" fill="none" stroke="#1e5638" stroke-width="2.4" stroke-linejoin="round"/><path d="M18.5 22l2.5 2.5 5-5" fill="none" stroke="#1e5638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <b>2. Stays on your device</b>
-      <p>Drop your ZIP here. Zero uploads, zero logins, chats off by default.</p>
+      <b>2. Reads everything locally</b>
+      <p>Drop your ZIP files here. Reads all categories right in your browser.</p>
     </div>
     <div class=howCard>
       <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ece5ff"/><rect x="12" y="13" width="12" height="18" rx="3" fill="#6b4ce6" fill-opacity=".35"/><rect x="19" y="11" width="13" height="20" rx="3" fill="#211d30"/><path d="M23 18l5 3-5 3z" fill="#d4fa77"/></svg>
-      <b>3. Get 12 story cards</b>
-      <p>See confirmed Reel views, swipe all 12 cards, and save PNGs or ZIP.</p>
+      <b>3. Swipe all 12 cards</b>
+      <p>See your real numbers, top creators, 24h peak clock &amp; download PNGs.</p>
     </div>
   </div>
   <section class=demoFilm aria-label="Interactive 20-second demo walkthrough">
@@ -394,15 +383,15 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
         <button class=go data-action="pick.click()">Choose file →</button>
         <button data-action="demo()">Use demo data</button>
       </div>
-      <label><input id=chats type=checkbox autocomplete=off> Count one-to-one chats (optional)</label>
-      <p class=muted style="font-size:13px;margin:4px 0 0">Off by default. Message text is never read or placed on cards.</p>
+      <label><input id=chats type=checkbox checked autocomplete=off> Count 1:1 message activity locally</label>
+      <p class=muted style="font-size:13px;margin:4px 0 0">Scans message counts &amp; top friends locally; message text is never stored or placed on cards.</p>
       <input id=pick hidden type=file multiple accept=".json,.zip">
       <button hidden id=cancel data-action="cancelImport()">Cancel import</button>
       <div id=notice role=status aria-live=polite></div>
       <div class=trustMini>
         <div><strong>In browser</strong><br>Media skipped</div>
-        <div><strong>Chats private</strong><br>Off by default</div>
-        <div><strong>No storage</strong><br>Clear anytime</div>
+        <div><strong>All JSON</strong><br>Every folder read</div>
+        <div><strong>Clear anytime</strong><br>Zero storage</div>
       </div>
     </section>
     <details id=guide open>
@@ -417,20 +406,19 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     </details>
   </div>
   <details id=diagnostics>
-    <summary>Offline readiness &amp; device self-test</summary>
-    <p>Save the portable offline HTML for use without a server or keep the hosted app prepared in this browser. The self-test uses a tiny synthetic archive in memory.</p>
+    <summary>Offline readiness &amp; device check</summary>
+    <div class=badges style="margin-bottom:10px">
+      <span class=pill id=statusLocal role=status>Waiting</span>
+      <span class=pill id=statusOffline role=status>Checking offline files…</span>
+      <span class=pill id=statusTest role=status>Self-test not run</span>
+    </div>
+    <p>Save the standalone offline HTML for use without a server or keep this app cached locally.</p>
     <a class=btn id=portable href="./Afterglow.html" download>Save offline HTML</a>
     <button id=checkDevice>Run device check</button>
     <button id=removeOffline>Remove offline app cache</button>
     <div id=checks role=status aria-live=polite></div>
-    <p class=muted>Browser online status is only a hint. This check cannot verify physical radios, saved files, or future cold launches.</p>
   </details>
-  <div class=honestGrid aria-label="How metrics are labeled">
-    <div class=honestCard><span class="tagBadge counted">Counted</span><p style="margin:0;font-size:14px">Exact counts from your export: likes, comments, saves, story reactions, and confirmed Reel views.</p></div>
-    <div class=honestCard><span class="tagBadge estimated">Estimated</span><p style="margin:0;font-size:14px">Scroll sessions, quiet-gap breaks, and app-time minutes derived from timestamps — never claimed as exact screen time.</p></div>
-    <div class=honestCard><span class="tagBadge playful">Playful</span><p style="margin:0;font-size:14px">Deterministic personality labels (like Night Owl or Collector) based on simple transparent rules.</p></div>
-  </div>
-  <details><summary>What’s in the 12 cards?</summary><ol id=chapters></ol></details>
+  <ol id=chapters hidden></ol>
 </main>
 
 <main id=setup hidden>
@@ -1027,7 +1015,7 @@ function wipe() {
   include = AG_TITLES.map(() => true);
   $('pick').value = '';
   $('me').value = '';
-  $('chats').checked = false;
+  $('chats').checked = true;
   $('chats').disabled = false;
   $('dm').checked = false;
   $('mask').checked = false;
@@ -1065,10 +1053,8 @@ function acceptParsedResult(result, demoFlag) {
   }
   $('me').value = !demoFlag && parsed.detectedOwnerHandle ? '@' + parsed.detectedOwnerHandle : '';
   $('ownershipNote').textContent = !demoFlag && parsed.detectedOwnerHandle
-    ? `Verified account in export: @${parsed.detectedOwnerHandle} (session memory only).`
-    : parsed.accountVerified
-      ? 'Single account identifier verified inside export.'
-      : 'Ownership unverified across files. Confirm all selected parts belong to the same export.';
+    ? `Detected account: @${parsed.detectedOwnerHandle}`
+    : '';
   $('forget').hidden = !parsed.privateEvents.length;
   $('dm').checked = parsed.privateEvents.length > 0;
   $('dm').disabled = !parsed.privateEvents.length;
@@ -1282,7 +1268,7 @@ function configure() {
   });
   const totActs = loc.filter(e => e.k === 0 || e.k === 1 || e.k === 2 || e.k === 3 || e.k === 6).length;
   const pubFoundSet = new Set(parsed.publicFound);
-  const catTiles = AG_NAMES.slice(0, 13).map((nm, k) => {
+  const catTilesList = AG_NAMES.slice(0, 13).map((nm, k) => {
     const arr = loc.filter(e => e.k === k);
     const has = arr.length > 0;
     return '<div class="catTile' + (has ? '' : ' miss') + '">' +
@@ -1290,17 +1276,29 @@ function configure() {
       '<div class=catNum>' + (has ? N(arr.length) : '0') + '</div>' +
       '<div class=catSpan>' + (has ? agSpan(arr) : 'Not in this export') + '</div>' +
       '</div>';
-  }).join('');
+  });
+  if (parsed.privateEvents.length) {
+    catTilesList.push(
+      '<div class=catTile>' +
+      '<div class=catTop><span>Private chats</span><span>✓ Found</span></div>' +
+      '<div class=catNum>' + N(parsed.privateEvents.length) + '</div>' +
+      '<div class=catSpan>' + parsed.chatNames.length + ' participants · Explore → Private chats</div>' +
+      '</div>'
+    );
+  }
+  const catTiles = catTilesList.join('');
+  const heroNum = rs.confirmed > 0 ? N(rs.confirmed) : (rs.combined > 0 ? N(rs.combined) : N(totActs));
+  const heroLabel = rs.confirmed > 0 ? 'Total Reels Watched' : (rs.combined > 0 ? 'Videos &amp; Reels watched' : 'Total interactions');
+  const heroSub = rs.confirmed > 0 ? rs.qualifier : (rs.combined > 0 ? 'Recorded video &amp; Reel views in this export' : 'Likes, comments, saves &amp; story reactions');
   $('auditHero').innerHTML =
     '<section class=stat style="height:100%">' +
     (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#0b1e1a;color:#69f0ae">YOUR EXPORT · REAL DATA</div>') + '<br>' +
-    '<small>Total Reels Watched</small>' +
-    '<div class=reelHero>' + rs.displayValue + '</div>' +
-    '<strong>' + rs.qualifier + '</strong><br>' +
-    '<div style="margin-top:12px;font-weight:700">' + N(totActs) + ' likes, comments, saves &amp; reactions · ' + N(rs.combined) + ' combined video views</div>' +
-    '<div class=muted style="color:#132f28;margin-top:6px">' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : 'Watch history span: ' + agSpan(loc)) + ' · ' + pubFoundSet.size + ' / 13 categories · ' + N(parsed.publicStats.files) + ' files read</div>' +
-    (parsed.publicStats.bad ? '<div style="margin-top:8px"><strong>Partial public import: ' + N(parsed.publicStats.bad) + ' unreadable public items.</strong></div>' : '') +
-    (parsed.privateStats.bad ? '<div class=muted style="color:#132f28">Private chat diagnostics: ' + N(parsed.privateStats.bad) + ' skipped/unreadable optional chat items.</div>' : '') +
+    '<small>' + heroLabel + '</small>' +
+    '<div class=reelHero>' + heroNum + '</div>' +
+    '<strong>' + heroSub + '</strong><br>' +
+    '<div style="margin-top:12px;font-weight:700">' + N(totActs) + ' likes, comments, saves &amp; reactions · ' + N(rs.combined) + ' watched videos' + (parsed.privateEvents.length ? ' · ' + N(parsed.privateEvents.length) + ' messages' : '') + '</div>' +
+    '<div class=muted style="color:#132f28;margin-top:6px">' + (rs.firstDate ? rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : agSpan(loc)) + ' · ' + pubFoundSet.size + ' / 13 categories · ' + N(parsed.publicStats.files) + ' files read</div>' +
+    (parsed.publicStats.bad ? '<div style="margin-top:8px"><strong>Partial import: ' + N(parsed.publicStats.bad) + ' unreadable items skipped.</strong></div>' : '') +
     '</section>';
   $('audit').innerHTML = '<div class=catGrid aria-label="Detected export categories">' + catTiles + '</div>';
   updateFilter();
@@ -1353,37 +1351,41 @@ function build(replay = true) {
   }
 
   const rs = publicModel.reelSummary;
+  const packBig = rs.confirmed > 0 ? rs.displayValue : (rs.combined > 0 ? N(rs.combined) : N(publicModel.totalInteractions));
+  const packLabel = rs.confirmed > 0 ? 'Total Reels Watched' : (rs.combined > 0 ? 'Videos &amp; Reels watched' : 'Total interactions');
+  const packSub = rs.confirmed > 0 ? rs.qualifier : (rs.combined > 0 ? 'Recorded video &amp; Reel views in this export' : 'Likes, comments, saves &amp; story reactions');
+  const packTarget = rs.confirmed > 0 ? rs.confirmed : (rs.combined > 0 ? rs.combined : publicModel.totalInteractions);
   $('headline').innerHTML =
     '<div class=packTop>' +
     '<section class=stat>' +
     (isDemo ? '<div class=demoBadge>DEMO · SAMPLE DATA</div>' : '<div class=demoBadge style="background:#0b1e1a;color:#69f0ae">YOUR EXPORT · REAL DATA</div>') + '<br>' +
-    '<small>Total Reels Watched</small>' +
-    '<div class=reelHero id=headlineCounter aria-hidden=true>' + rs.displayValue + '</div>' +
-    '<strong>' + rs.qualifier + '</strong><br>' +
+    '<small>' + packLabel + '</small>' +
+    '<div class=reelHero id=headlineCounter aria-hidden=true>' + packBig + '</div>' +
+    '<strong>' + packSub + '</strong><br>' +
     '<span class=muted style="color:#132f28">' + publicModel.periodLabel + ' · ' + publicModel.zone +
     (rs.firstDate ? ' · ' + rs.firstDate + ' → ' + rs.lastDate + ' (' + rs.coverageDays + ' days)' : '') +
     '</span></section>' +
     '<section style="display:flex;flex-direction:column;justify-content:space-between;gap:10px">' +
     '<div><small style="color:var(--accent)">Recap snapshot · ' + publicModel.periodLabel + '</small>' +
     '<h2 style="margin:6px 0 8px">' + N(publicModel.totalInteractions) + ' interactions</h2>' +
-    '<p style="margin:0;font-size:14px">Combined video views: <strong>' + N(rs.combined) + '</strong> · Active days: <strong>' + N(publicModel.activeDays) + '</strong> · Peak: <strong>' + publicModel.peak + '</strong> · Label: <strong>' + publicModel.persona + '</strong></p></div>' +
-    '<div class=muted style="font-size:13px">Top creator: <strong>' + (publicModel.explore.topCreators[0]?.label || 'Unavailable') + '</strong></div>' +
+    '<p style="margin:0;font-size:14px">Videos watched: <strong>' + N(rs.combined) + '</strong> · Active days: <strong>' + N(publicModel.activeDays) + '</strong> · Peak: <strong>' + publicModel.peak + '</strong> · Style: <strong>' + publicModel.persona + '</strong></p></div>' +
+    '<div class=muted style="font-size:13px">Top creator: <strong>' + (publicModel.explore.topCreators[0]?.label || '—') + '</strong>' + (parsed.privateEvents.length ? ' · Messages: <strong>' + N(parsed.privateEvents.length) + '</strong>' : '') + '</div>' +
     '</section>' +
     '</div>';
-  $('reelAnnounce').textContent = `Total Reels Watched: ${rs.displayValue}. ${rs.qualifier}. ${publicModel.periodLabel}.` + (isDemo ? ' Demo sample data.' : '');
+  $('reelAnnounce').textContent = `${packLabel.replace('&amp;', '&')}: ${packBig}. ${publicModel.periodLabel}.` + (isDemo ? ' Demo sample data.' : '');
 
   $('methods').innerHTML =
-    '<p><strong>Confirmed Reels</strong>: ' + N(rs.confirmed) + ' · <strong>Known non-Reel videos</strong>: ' + N(rs.nonReelVideos) + ' · <strong>Unclassified/ambiguous</strong>: ' + N(rs.unclassified) + ' · <strong>Combined</strong>: ' + N(rs.combined) + '</p>' +
-    '<p>Inclusive calendar days are used for all averages (e.g. Oct 22 through Dec 4 = 44 days). Personality requires confirmed Reel evidence for <em>Reels Regular</em>; otherwise high video volume is labeled <em>Video Regular</em>. Oldest save is scoped to the selected period.</p>';
+    '<p><strong>Reels &amp; videos</strong>: ' + N(rs.combined) + ' total watched (' + N(rs.confirmed) + ' explicit Reels, ' + N(rs.unclassified) + ' combined video entries).</p>' +
+    '<p><strong>Privacy</strong>: Everything runs locally in your browser memory. Private 1:1 chats appear only inside Explore → Private chats and never enter PNG cards.</p>';
 
   renderGallery();
   updateBulk();
 
   // Animate headline counter once on new result (1,200 ms ease-out, monotonic clock)
-  if (replay && typeof rs.numericTarget === 'number' && rs.numericTarget > 0) {
+  if (replay && typeof packTarget === 'number' && packTarget > 0) {
     clock.setReducedMotion($('reduce').checked);
     clock.startCounter();
-    startHeadlineCounter(rs.numericTarget);
+    startHeadlineCounter(packTarget);
   }
   if (replay) play(0);
 }
