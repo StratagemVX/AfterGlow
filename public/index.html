@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-MNFfyzU1jfhXvVnmI92IZDbV9BCcQ4mmrZUpTiSkLIE='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-Kold1CnjEMecWG6jov5LzvvDD5C1ZXdv+MDmbKkAC/w='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -526,7 +526,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '17aba3395e51a2b2f5d3fd48a063bfa0328ae88a9fa2b2e67eeaa93b17fe4409';
+const BUILD_ID = '4efe3ec1ccb980ed398ad06bf98798762d80c6504525592b186000ca27695c77';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -1992,7 +1992,18 @@ if (IS_PORTABLE || location.protocol === 'file:') {
   setStatusPill('statusOffline', 'Offline not yet verified', 'warn');
   if ('serviceWorker' in navigator) {
     let waitingWorker = null;
+    let swReg = null;
     let userRequestedUpdate = false;
+    const applyIdleUpdate = (w) => {
+      if (!w) return;
+      waitingWorker = w;
+      if (!working && !parsed && !publicModel && !$('home').hidden) {
+        userRequestedUpdate = true;
+        w.postMessage({ type: 'apply-update' });
+      } else {
+        $('updateBtn').hidden = false;
+      }
+    };
     const verifyController = () => {
       const gen = ++swCheckGen;
       const controller = navigator.serviceWorker.controller;
@@ -2018,7 +2029,8 @@ if (IS_PORTABLE || location.protocol === 'file:') {
         if (ok) {
           setStatusPill('statusOffline', 'Offline files verified', 'ok');
         } else {
-          setStatusPill('statusOffline', 'Version mismatch · Retry', 'warn');
+          setStatusPill('statusOffline', 'Version mismatch · Updating…', 'warn');
+          swReg?.update().catch(() => {});
         }
         channel.port1.close();
       };
@@ -2037,21 +2049,19 @@ if (IS_PORTABLE || location.protocol === 'file:') {
       }
       verifyController();
     });
-    navigator.serviceWorker.register('./sw.js').then(reg => {
-      if (reg.waiting) {
-        waitingWorker = reg.waiting;
-        $('updateBtn').hidden = false;
-      }
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      swReg = reg;
+      if (reg.waiting) applyIdleUpdate(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         if (!nw) return;
         nw.addEventListener('statechange', () => {
           if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            waitingWorker = nw;
-            $('updateBtn').hidden = false;
+            applyIdleUpdate(nw);
           }
         });
       });
+      reg.update().catch(() => {});
       return navigator.serviceWorker.ready;
     }).then(verifyController).catch(() => setStatusPill('statusOffline', 'Offline setup unavailable', 'warn'));
     $('updateBtn').onclick = () => {

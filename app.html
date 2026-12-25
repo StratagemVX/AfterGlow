@@ -768,7 +768,18 @@ if (IS_PORTABLE || location.protocol === 'file:') {
   setStatusPill('statusOffline', 'Offline not yet verified', 'warn');
   if ('serviceWorker' in navigator) {
     let waitingWorker = null;
+    let swReg = null;
     let userRequestedUpdate = false;
+    const applyIdleUpdate = (w) => {
+      if (!w) return;
+      waitingWorker = w;
+      if (!working && !parsed && !publicModel && !$('home').hidden) {
+        userRequestedUpdate = true;
+        w.postMessage({ type: 'apply-update' });
+      } else {
+        $('updateBtn').hidden = false;
+      }
+    };
     const verifyController = () => {
       const gen = ++swCheckGen;
       const controller = navigator.serviceWorker.controller;
@@ -794,7 +805,8 @@ if (IS_PORTABLE || location.protocol === 'file:') {
         if (ok) {
           setStatusPill('statusOffline', 'Offline files verified', 'ok');
         } else {
-          setStatusPill('statusOffline', 'Version mismatch · Retry', 'warn');
+          setStatusPill('statusOffline', 'Version mismatch · Updating…', 'warn');
+          swReg?.update().catch(() => {});
         }
         channel.port1.close();
       };
@@ -813,21 +825,19 @@ if (IS_PORTABLE || location.protocol === 'file:') {
       }
       verifyController();
     });
-    navigator.serviceWorker.register('./sw.js').then(reg => {
-      if (reg.waiting) {
-        waitingWorker = reg.waiting;
-        $('updateBtn').hidden = false;
-      }
+    navigator.serviceWorker.register('./sw.js', { updateViaCache: 'none' }).then(reg => {
+      swReg = reg;
+      if (reg.waiting) applyIdleUpdate(reg.waiting);
       reg.addEventListener('updatefound', () => {
         const nw = reg.installing;
         if (!nw) return;
         nw.addEventListener('statechange', () => {
           if (nw.state === 'installed' && navigator.serviceWorker.controller) {
-            waitingWorker = nw;
-            $('updateBtn').hidden = false;
+            applyIdleUpdate(nw);
           }
         });
       });
+      reg.update().catch(() => {});
       return navigator.serviceWorker.ready;
     }).then(verifyController).catch(() => setStatusPill('statusOffline', 'Offline setup unavailable', 'warn'));
     $('updateBtn').onclick = () => {
