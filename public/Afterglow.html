@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-7UUy25BWr0LmRIRSPEuzyetrRGxpaL430VV79fKIr/c='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-0TrV/zP2fbpcOPh2hImhE1bIXPE/Uoy6N7PqMWvLK/g='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -99,19 +99,18 @@ body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .cardFoot label{margin:0;font-size:12px;gap:6px;overflow:hidden;text-overflow:ellipsis;white-space:nowrap}
 .cardFoot button{min-height:30px;padding:4px 9px;font-size:12px;border-radius:8px}
 @media(max-width:600px){.grid{grid-template-columns:repeat(2,1fr);gap:10px}}
-#deck{position:relative;width:62%;max-width:290px;aspect-ratio:.62;margin:0 auto 26px;perspective:1200px;transform-style:preserve-3d;touch-action:pan-y;cursor:grab}
+#deck{position:relative;width:62%;max-width:276px;aspect-ratio:.62;margin:0 auto 24px;perspective:1200px;touch-action:pan-y;cursor:grab}
 #deck:active{cursor:grabbing}
 .deckOrb{position:absolute;border-radius:50%;pointer-events:none;filter:blur(26px);opacity:.48;z-index:0}
-.deckOrb.o1{width:170px;height:170px;background:#ff9468;top:6%;right:6%;animation:orbDrift 8s ease-in-out infinite}
-.deckOrb.o2{width:150px;height:150px;background:#9c82ff;bottom:14%;left:4%;animation:orbDrift 10s ease-in-out infinite reverse}
+.deckOrb.o1{width:170px;height:170px;background:#69f0ae;top:6%;right:6%;animation:orbDrift 8s ease-in-out infinite}
+.deckOrb.o2{width:150px;height:150px;background:#9ecbff;bottom:14%;left:4%;animation:orbDrift 10s ease-in-out infinite reverse}
 @keyframes orbDrift{0%,100%{transform:translate3d(0,0,0)}50%{transform:translate3d(0,-14px,0)}}
-.sample{position:absolute;inset:0;border-radius:26px;padding:22px 20px;overflow:hidden;text-align:left;box-shadow:0 24px 48px #23150f38,inset 0 0 0 1px #ffffff44;font:700 18px/1.1 Arial;letter-spacing:-.03em;transition:transform .58s var(--ease),opacity .45s var(--ease),box-shadow .35s ease;z-index:2;display:flex;flex-direction:column;justify-content:space-between;will-change:transform;backface-visibility:hidden}
-.howGrid{display:grid;grid-template-columns:repeat(3,1fr);gap:14px;margin:8px 0 6px}
-.howCard{background:var(--surface);border:1px solid var(--line);border-radius:20px;padding:18px;box-shadow:0 6px 20px #251d1b0a;display:flex;flex-direction:column;gap:8px;transition:transform .25s var(--ease)}
-.howCard:hover{transform:translateY(-3px)}
-.howCard svg{width:44px;height:44px;flex:none}
-.howCard b{font-size:16px;letter-spacing:-.02em}
-.howCard p{font-size:14px;margin:0;line-height:1.45}
+.sample{position:absolute;inset:0;border-radius:24px;padding:18px 16px;overflow:hidden;text-align:left;box-shadow:0 24px 48px #040d1070,inset 0 0 0 1px #ffffff38;font:700 16px/1.15 Arial;letter-spacing:-.02em;transition:transform .58s var(--ease),opacity .45s var(--ease),box-shadow .35s ease;z-index:5;display:flex;flex-direction:column;justify-content:space-between;will-change:transform;backface-visibility:hidden}
+.catPills{display:flex;flex-wrap:wrap;gap:6px;margin:10px 0 12px}
+.catPill{padding:4px 10px;border-radius:18px;border:1px solid var(--line);background:#ffffff0d;font-size:12px;color:var(--ink)}
+.guideBanner{display:flex;align-items:center;justify-content:space-between;gap:12px;padding:12px 14px;border-radius:14px;background:linear-gradient(135deg,#69f0ae22,#9ecbff1c);border:1px solid #69f0ae44;margin-bottom:12px;text-decoration:none;color:var(--ink)}
+.guideBanner strong{display:block;font-size:14px}
+.guideBanner small{display:block;font-size:12px;color:var(--muted);text-transform:none;letter-spacing:0;font-family:Arial,sans-serif;font-weight:400}
 .demoFilm{background:linear-gradient(155deg,#1d172e 0%,#0f0c18 100%);color:#fff8ee;border-radius:24px;padding:22px;margin:18px 0;box-shadow:0 20px 52px #170f2836;border:1px solid #ffffff1c}
 .filmStage{min-height:210px;display:grid;place-content:center;text-align:center;gap:12px;padding:20px 14px;border-radius:18px;background:radial-gradient(ellipse at 50% 25%,#46327466,transparent 72%),#ffffff0a;border:1px solid #ffffff14}
 .filmNum{font:900 clamp(44px,8vw,72px)/1 Arial;font-variant-numeric:tabular-nums;color:#d4fa77;letter-spacing:-.05em}
@@ -143,9 +142,9 @@ body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;back
 @keyframes slowSpin{from{transform:translate(-50%,-50%) rotate(0deg)}to{transform:translate(-50%,-50%) rotate(360deg)}}
 @media(max-width:760px){.howGrid,.honestGrid{grid-template-columns:1fr}.demoFilm{padding:16px}.filmStage{min-height:190px}.deckRing.r2{display:none}}
 @media(prefers-reduced-motion:reduce){.tickerTrack,.deckRing,.deckOrb,.filmIcon{animation:none!important}}
-.sample:before{content:'';position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 80% 78%,#ffffff28,transparent 48%)}
-.sample svg{width:100%;height:auto;display:block;margin:8px 0;pointer-events:none}
-.sample strong{display:block;font-size:clamp(28px,3.2vw,38px);line-height:.98;letter-spacing:-.05em;margin-top:10px;position:relative;z-index:1}
+.sample:before{content:'';position:absolute;inset:-20%;pointer-events:none;background:radial-gradient(circle at 80% 78%,#ffffff22,transparent 48%)}
+.sample svg{width:100%;height:auto;max-height:110px;display:block;margin:6px 0;pointer-events:none}
+.sample strong{display:block;font-size:clamp(20px,2.3vw,27px);line-height:1.02;letter-spacing:-.04em;margin-top:8px;position:relative;z-index:1}
 .sample small{position:relative;z-index:1;opacity:.85}
 .sample.c0{background:linear-gradient(155deg,#2d2152 0%,#130f21 100%);color:#fff6e5}
 .sample.c1{background:linear-gradient(155deg,#ff6d45 0%,#cf3417 100%);color:#fff8ef}
@@ -160,8 +159,8 @@ body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .sample.c10{background:linear-gradient(155deg,#d8fb84 0%,#9fe051 100%);color:#1f1c24}
 .sample.c11{background:linear-gradient(155deg,#fcf7ec 0%,#efe7d6 100%);color:#221c1a}
 .sample.hidden{opacity:0;pointer-events:none;transform:scale(.82) translateY(10px);z-index:0}
-.sample.left{transform:translate(-38%,6%) rotate(-13deg) scale(.86);z-index:1;opacity:.9;filter:saturate(.92)}
-.sample.right{transform:translate(38%,5%) rotate(13deg) scale(.86);z-index:1;opacity:.9;filter:saturate(.92)}
+.sample.left{transform:translate(-34%,6%) rotate(-10deg) scale(.84);z-index:2;opacity:.88;filter:saturate(.92)}
+.sample.right{transform:translate(34%,5%) rotate(10deg) scale(.84);z-index:2;opacity:.88;filter:saturate(.92)}
 .pager{display:flex;align-items:center;gap:12px;justify-content:center}
 .pager button{width:44px;padding:0;font-size:18px}
 .drop{border:2px dashed #928781;padding:28px;text-align:center;border-radius:18px;margin:12px 0;transition:background .2s ease,border-color .2s ease,transform .2s var(--ease)}
@@ -333,23 +332,6 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       </div>
     </div>
   </div>
-  <div class=howGrid aria-label="How AfterGlow works in 3 steps">
-    <div class=howCard>
-      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ffe6d8"/><path d="M22 12v14m-6-6l6 6 6-6M13 31h18" fill="none" stroke="#be3416" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <b>1. Export JSON</b>
-      <p>Request your Instagram export in JSON format.</p>
-    </div>
-    <div class=howCard>
-      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#e5f8ec"/><path d="M22 11l9 4v7c0 6-4 9.5-9 11-5-1.5-9-5-9-11v-7l9-4z" fill="none" stroke="#1e5638" stroke-width="2.4" stroke-linejoin="round"/><path d="M18.5 22l2.5 2.5 5-5" fill="none" stroke="#1e5638" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"/></svg>
-      <b>2. Reads everything locally</b>
-      <p>Drop your ZIP files here. Reads all categories right in your browser.</p>
-    </div>
-    <div class=howCard>
-      <svg viewBox="0 0 44 44" aria-hidden="true"><rect width="44" height="44" rx="14" fill="#ece5ff"/><rect x="12" y="13" width="12" height="18" rx="3" fill="#6b4ce6" fill-opacity=".35"/><rect x="19" y="11" width="13" height="20" rx="3" fill="#211d30"/><path d="M23 18l5 3-5 3z" fill="#d4fa77"/></svg>
-      <b>3. Swipe all 12 cards</b>
-      <p>See your real numbers, top creators, 24h peak clock &amp; download PNGs.</p>
-    </div>
-  </div>
   <section class=demoFilm aria-label="Interactive 20-second demo walkthrough">
     <div class=row style="margin-bottom:12px">
       <strong style="letter-spacing:-.02em">▶ Visual walkthrough: Instagram export → AfterGlow recap (20s)</strong>
@@ -396,14 +378,19 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       </div>
     </section>
     <details id=guide open>
-      <summary>How to get your Instagram export</summary>
+      <summary>How to get your export</summary>
+      <a class=guideBanner href="./export/"><div><strong>See every step with Instagram screens</strong><small>What to tap highlighted for Android, iPhone &amp; Web</small></div><span>→</span></a>
       <nav class=tabs id=devices></nav>
       <div id=walk hidden><small>Original schematic guide · labels may vary</small><div id=illustration></div></div>
       <div class=steps id=steps></div>
       <nav><button id=backStep>Previous</button><button id=nextStep>Walk through steps</button><button id=allSteps>Show all</button></nav>
-      <p style="font-size:13px">Requesting an export requires internet. Download every ZIP part locally. <a href="./export/">Visual 6-step guide ↗</a></p>
-      <button data-action="remind()">Calendar reminder (.ics)</button>
-      
+      <p style="font-size:13px;margin:10px 0 6px"><strong>Request it now, come back tomorrow.</strong> Meta takes a few minutes to a couple days — set a reminder:</p>
+      <div style="display:flex;gap:8px;flex-wrap:wrap;margin-bottom:10px">
+        
+        <button data-action="remind()">Apple / Outlook (.ics)</button>
+      </div>
+      <div style="font-size:12px;font-weight:700;color:var(--muted)">Best categories to include</div>
+      <div class=catPills><span class=catPill>Likes</span><span class=catPill>Comments</span><span class=catPill>Saved</span><span class=catPill>Followers &amp; following</span><span class=catPill>Content</span><span class=catPill>Story interactions</span><span class=catPill>Recent searches</span><span class=catPill>Ads info (videos watched, posts viewed)</span><span class=catPill>Messages (optional)</span></div>
     </details>
   </div>
   <details id=diagnostics>
@@ -526,7 +513,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = true;
-const BUILD_ID = '4efe3ec1ccb980ed398ad06bf98798762d80c6504525592b186000ca27695c77';
+const BUILD_ID = '0eec1854cd6e266b6000bd41f86d8b305c4af60bee3cd3b670718eb8e52ad196';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -543,7 +530,7 @@ const AG_PATTERNS = [
   /^saved_(posts|collections_posts|collections|audio)$/,
   /^(following|following_hashtags|close_friends|pending_follow_requests|recent_follow_requests|recently_unfollowed_accounts|recently_unfollowed_profiles)$/,
   /^followers$/,
-  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|emoji_story_reactions|avatar_story_reactions|story_emoji_reactions|story_avatar_reactions|quick_reactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
+  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|story_reaction_sticker_reactions|emoji_story_reactions|avatar_story_reactions|story_emoji_reactions|story_avatar_reactions|quick_reactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
   /^(recent_searches|.*_searches|search_history|searches)$/,
   /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|watched_videos|video_views|reels_viewed|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
   /^(posts_viewed|posts_you.ve_seen|posts_seen|ads_viewed|ads_clicked|suggested_profiles_viewed|pages_you.ve_viewed)$/,
@@ -866,7 +853,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     else if (/(^|\/)(content|media)\//i.test(normPath)) kind = 10;
   }
   if (isChatPath) {
-    if (!state.allow || !/\/(inbox|message_requests|e2ee_cutover)\/[^/]+\/message_\d+\.json$/i.test('/' + normPath)) {
+    if (!state.allow || !/\/(inbox|message_requests|e2ee_cutover)\/[^/]+\/message(?:_\d+)?\.json$/i.test('/' + normPath)) {
       // Rejected BEFORE decompression when chats are off or not a chat thread file
       if (state.allow) state.privateStats.skip++;
       else state.publicStats.skip++;
@@ -899,7 +886,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       state.seenPrivateFiles.add(fileKey);
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(data);
       const parsed = agScanChatMetadata(raw, maxPrivRows);
-      if (parsed.pair.length !== 2) {
+      if (parsed.pair.length < 1 && !parsed.rows.length) {
         state.privateStats.skip++;
         return;
       }
@@ -1386,7 +1373,30 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     watchSkipped: 0
   });
 
-  const top = agRank(actions, who, e => [1, 1, 3, 2, 0, 0, 1][e.k]);
+  const topMap = new Map();
+  for (const e of actions) {
+    const k = who(e);
+    if (!k) continue;
+    if (!topMap.has(k)) topMap.set(k, { pts: 0, likes: 0, reactions: 0, saves: 0, comments: 0 });
+    const rec = topMap.get(k);
+    const wgt = [1, 1, 3, 2, 0, 0, 1][e.k];
+    rec.pts += wgt;
+    if (e.k === 0 || e.k === 1) rec.likes++;
+    else if (e.k === 6) rec.reactions++;
+    else if (e.k === 3) rec.saves++;
+    else if (e.k === 2) rec.comments++;
+  }
+  const top = [...topMap.entries()].sort((a, b) => b[1].pts - a[1].pts).map(([k, rec]) => [k, rec.pts]);
+  const creatorParts = (k) => {
+    const rec = topMap.get(k);
+    if (!rec) return '';
+    const bits = [];
+    if (rec.likes) bits.push(`♥ ${agFmtNum(rec.likes)}`);
+    if (rec.reactions) bits.push(`✦ ${agFmtNum(rec.reactions)}`);
+    if (rec.saves) bits.push(`⚑ ${agFmtNum(rec.saves)}`);
+    if (rec.comments) bits.push(`💬 ${agFmtNum(rec.comments)}`);
+    return bits.slice(0, 3).join(' · ') || `${agFmtNum(rec.pts)} pts`;
+  };
   const saved = agRank(saves, who);
   const watched = agRank(w, who);
   const monthly = agRank(actions, e => e.d.slice(0, 7));
@@ -1417,14 +1427,31 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
   // B5: Personality rule distinguishes confirmed Reels from generic video activity
   const confirmedDaily = coverageDays ? (reelSummary.confirmed / coverageDays) : 0;
   const videoDaily = coverageDays ? (w.length / coverageDays) : 0;
+  const reactCommentPct = actions.length ? Math.round(100 * (by(2).length + by(6).length) / actions.length) : 0;
+  const nightPct = Math.round(100 * nightRate);
+  const savePct = actions.length ? Math.round(100 * saves.length / actions.length) : 0;
   const persona = !selected.length ? 'Unknown'
     : confirmedDaily >= 40 ? 'Reels Regular'
       : videoDaily >= 40 ? 'Video Regular'
         : !actions.length ? 'Unknown'
           : nightRate >= 0.25 ? 'Night Owl'
             : (saves.length >= actions.length * 0.2 && saves.length) ? 'Collector'
-              : by(2).length > by(0).length ? 'Conversationalist'
-                : 'Explorer';
+              : reactCommentPct >= 65 ? 'Social Butterfly'
+                : by(2).length > by(0).length ? 'Conversationalist'
+                  : 'Explorer';
+  const personaWhy = persona === 'Reels Regular'
+    ? `You averaged ${confirmedDaily.toFixed(1)} confirmed Reels a day across ${coverageDays} days.`
+    : persona === 'Video Regular'
+      ? `You averaged ${videoDaily.toFixed(1)} watched videos a day across ${coverageDays} days.`
+      : persona === 'Night Owl'
+        ? `${nightPct}% of your activity happened between ${agHourLabel(nightStart)} and ${agHourLabel(nightEnd)}.`
+        : persona === 'Collector'
+          ? `${savePct}% of your interactions were saving posts to revisit later (${agFmtNum(saves.length)} saves).`
+          : persona === 'Social Butterfly'
+            ? `${reactCommentPct}% of your activity was commenting and reacting to stories.`
+            : persona === 'Conversationalist'
+              ? `You wrote more comments (${agFmtNum(by(2).length)}) than likes (${agFmtNum(by(0).length)}).`
+              : `${agFmtNum(actions.length)} total interactions spread across ${top.length} creators.`;
 
   const count = k => publicFound.has(k) ? agFmtNum(by(k).length) : '—';
   const periodLabel = period === 'Custom' ? `${since} – ${until}` : period;
@@ -1496,8 +1523,8 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       big: top.length ? alias(top[0][0]) : '—',
       sub: 'your inner circle',
       lines: list(top, 10),
-      creatorsList: top.slice(0, 10).map(([x, y], idx) => ({ rank: idx + 1, name: alias(x), pts: y })),
-      note: 'Ranked by likes, saves, comments & story reactions.',
+      creatorsList: top.slice(0, 10).map(([x, y], idx) => ({ rank: idx + 1, name: alias(x), pts: y, breakdown: creatorParts(x) })),
+      note: 'Ranked by likes, story reactions, saves & comments. Private chats excluded.',
     },
     {
       id: 'saves', title: 'Saves',
@@ -1515,12 +1542,13 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       id: 'personality', title: 'Personality',
       big: persona,
       sub: 'your Instagram style',
+      qualifier: personaWhy,
       lines: [
-        `${Math.round(100 * nightRate)}% late at night`,
-        w.length ? `${videoDaily.toFixed(1)} videos/day` : `${agFmtNum(actions.length)} total interactions`,
-        `${count(3)} saves`
+        `${nightPct}% active between ${agHourLabel(nightStart)} and ${agHourLabel(nightEnd)}`,
+        w.length ? `${videoDaily.toFixed(1)} videos/day watched` : `${agFmtNum(actions.length)} total interactions`,
+        `${count(3)} saves · ${count(6)} story reactions`
       ],
-      note: 'Based on your daily activity & viewing habits.',
+      note: 'Based on your activity timestamps and interaction split.',
       chart: 'burst'
     },
     {
@@ -1542,13 +1570,17 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       qualifier: heroNote,
       lines: [
         reelSummary.combined ? `${agFmtNum(reelSummary.combined)} total watched entries` : 'No watch history in export',
-        reelSummary.confirmed > 0 ? `${agFmtNum(reelSummary.confirmed)} explicit Reels · ${agFmtNum(reelSummary.unclassified)} generic videos` : '',
+        reelSummary.confirmed > 0 && reelSummary.unclassified > 0 ? `${agFmtNum(reelSummary.confirmed)} explicit Reels · ${agFmtNum(reelSummary.unclassified)} generic videos` : '',
         reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${coverageDays} days)` : '',
         w.length ? `Peak day · ${watchDays[0][0]} (${agFmtNum(watchDays[0][1])})` : '',
         watched.length ? `Most watched · ${alias(watched[0][0])}` : ''
       ].filter(Boolean),
       note: heroNote,
-      chart: { wm, reelMonthly: reelSummary.monthly }
+      chart: {
+        wm: coverageDays > 0 && coverageDays <= 45 ? watchDays.slice().sort((a, b) => a[0].localeCompare(b[0])) : wm,
+        isDailyWatch: coverageDays > 0 && coverageDays <= 45,
+        reelMonthly: reelSummary.monthly
+      }
     },
     {
       id: 'sessions', title: 'Sessions',
@@ -1599,12 +1631,15 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       sub: heroSub,
       qualifier: heroNote,
       lines: [
-        `${daily.length} active days  /  ${busy}`,
-        `Likes ${count(0)}  ·  Comments ${count(2)}`,
-        `Saves ${count(3)}  ·  Stories ${count(6)}`,
-        `Top creator  ${alias(top[0]?.[0])}`,
-        `${peak}  /  ${persona}`,
-        `Following ${count(4)}  ·  Followers ${count(5)}`
+        `Likes:${count(0)}`,
+        `Comments:${count(2)}`,
+        `Saves:${count(3)}`,
+        `Story reactions:${count(6)}`,
+        `Top creator:${alias(top[0]?.[0])}`,
+        `Busiest month:${busy}`,
+        `Peak hour:${peak}`,
+        `Active days:${agFmtNum(activeDays)}`,
+        `Personality:${persona}`
       ],
       note: `${periodLabel} · ${isDemo ? 'DEMO SAMPLE · ' : ''}@the.suryaputraa`
     }
@@ -2747,12 +2782,12 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
     g.globalAlpha = 1;
   } else if (i === 5) {
     g.save();
-    g.translate(860, 360);
+    g.translate(860, 265);
     g.rotate(prog * 0.42);
-    g.globalAlpha = 0.22 * prog;
-    burst(0, 0, 260 * (0.65 + 0.35 * prog), p.ink, 24);
-    g.globalAlpha = 0.92 * prog;
-    burst(0, 0, 118 * (0.65 + 0.35 * prog), p.ink, 20);
+    g.globalAlpha = 0.14 * prog;
+    burst(0, 0, 220 * (0.65 + 0.35 * prog), p.ink, 24);
+    g.globalAlpha = 0.85 * prog;
+    burst(0, 0, 74 * (0.65 + 0.35 * prog), p.ink, 20);
     g.restore();
     g.globalAlpha = 1;
   } else if (i === 3) {
@@ -2767,39 +2802,58 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
     g.globalAlpha = 1;
   }
 
-  // Card 12 Keepsake: crisp white paper receipt sliding & printing cleanly
+  // Card 12 Keepsake: crisp paper receipt unrolling from top slot with dot-leader totals & barcode animation
   if (i === 11) {
-    const slipY = (1 - prog) * 34;
+    const roll = Math.max(0.08, prog);
     g.save();
+    txt('✳︎ afterglow', 70, 112, 44, 460, '#fff8eb', true);
+    rrect(760, 68, 250, 56, 28, 'rgba(255,255,255,0.16)');
+    txt((publicModel.isDemo ? 'DEMO · ' : '') + '12 / 12', 792, 107, 30, 200, '#fff8eb', true, 'monospace');
+    g.beginPath();
+    g.rect(40, 168, 1000, 1590 * roll + 30);
+    g.clip();
+    const slipY = (1 - prog) * -60;
     g.translate(0, slipY);
     rrect(68, 175, 944, 1545, 28, '#fcf9f2');
-    txt('✳︎ afterglow', 70, 112 - slipY, 44, 460, '#fff8eb', true);
-    rrect(760, 68 - slipY, 250, 56, 28, 'rgba(255,255,255,0.16)');
-    txt((publicModel.isDemo ? 'DEMO · ' : '') + '12 / 12', 792, 107 - slipY, 30, 200, '#fff8eb', true, 'monospace');
-    txt('KEEPSAKE RECEIPT', 120, 256, 30, 500, p.sub, true, 'monospace');
-    txt(publicModel.periodLabel, 960, 256, 30, 300, p.sub, true, 'monospace', 'right');
-    txt(c.big, 120, 412, String(c.big).length > 10 ? 96 : 138, 840, p.ink, true);
-    txt(c.sub + (c.qualifier ? ' · ' + c.qualifier : ''), 120, 472, 30, 840, p.sub, true);
-    rect(120, 514, 840 * prog, 3, 'rgba(28,24,33,0.16)');
+    // Serrated bottom edge
+    g.fillStyle = p.bg2;
+    for (let sx = 86; sx < 996; sx += 28) {
+      g.beginPath();
+      g.moveTo(sx, 1722); g.lineTo(sx + 14, 1702); g.lineTo(sx + 28, 1722);
+      g.closePath(); g.fill();
+    }
+    txt('KEEPSAKE RECEIPT', 120, 252, 30, 500, p.sub, true, 'monospace');
+    txt(publicModel.periodLabel, 960, 252, 30, 300, p.sub, true, 'monospace', 'right');
+    txt(c.big, 120, 392, String(c.big).length > 10 ? 94 : 132, 840, p.ink, true);
+    txt(c.sub + (c.qualifier ? ' · ' + c.qualifier : ''), 120, 448, 28, 840, p.sub, true);
+    rect(120, 484, 840 * prog, 3, 'rgba(28,24,33,0.18)');
     c.lines.forEach((line, j) => {
-      const a = stag(j * 0.07, 0.4);
+      const a = stag(j * 0.055, 0.35);
       g.globalAlpha = a;
-      const y = 595 + j * 106;
-      txt(line, 120, y + (1 - a) * 14, 36, 840, p.ink, false);
-      rect(120, y + 34, 840 * a, 2, 'rgba(28,24,33,0.09)');
+      const y = 550 + j * 86 + (1 - a) * 10;
+      const parts = String(line).split(':');
+      if (parts.length === 2) {
+        txt(parts[0].trim(), 120, y, 32, 520, p.sub, false);
+        txt(parts[1].trim(), 960, y, 32, 420, p.ink, true, 'monospace', 'right');
+      } else {
+        txt(line, 120, y, 32, 840, p.ink, false);
+      }
+      rect(120, y + 26, 840 * a, 1.5, 'rgba(28,24,33,0.08)');
     });
     g.globalAlpha = 1;
-    const pattern = [4, 2, 6, 3, 2, 5, 4, 2, 3, 7, 2, 4, 5, 2, 3, 6, 2, 4, 3, 5, 2, 6, 4, 3, 2, 5, 4, 2, 3, 6, 4, 2];
-    let bx = 180;
-    for (let k = 0; k < pattern.length && bx < 900; k++) {
-      const w = pattern[k] * 3.4;
-      const bh = 120 * stag(0.35 + k * 0.012, 0.35);
-      if (k % 2 === 0 && bh > 1) rect(bx, 1405 + (120 - bh), w, bh, p.ink);
-      bx += w + 6;
+    const pattern = [5, 3, 8, 4, 3, 7, 5, 3, 4, 9, 3, 6, 7, 3, 4, 8, 3, 5, 4, 7, 3, 8, 5, 4, 3, 7, 5, 3, 4, 8, 6, 3, 5, 4, 7, 3];
+    const widths = pattern.map(v => v * 3.8);
+    const totalBw = widths.reduce((acc, w) => acc + w + 7, -7);
+    let bx = (1080 - totalBw) / 2;
+    for (let k = 0; k < widths.length; k++) {
+      const w = widths[k];
+      const bh = 112 * stag(0.32 + k * 0.011, 0.35);
+      if (k % 2 === 0 && bh > 1) rect(bx, 1380 + (112 - bh), w, bh, p.ink);
+      bx += w + 7;
     }
     g.globalAlpha = stag(0.55, 0.4);
-    txt('THANK YOU FOR SCROLLING  ·  KEEP THIS RECEIPT', 540, 1575, 24, 840, p.sub, true, 'monospace', 'center');
-    txt(c.note, 540, 1650, 26, 840, p.sub, false, 'Arial', 'center');
+    txt('THANK YOU FOR SCROLLING  ·  KEEP THIS RECEIPT', 540, 1554, 24, 840, p.sub, true, 'monospace', 'center');
+    txt(c.note, 540, 1624, 26, 840, p.sub, false, 'Arial', 'center');
     g.globalAlpha = 1;
     g.restore();
     txt((publicModel.partial ? 'PARTIAL · ' : '') + 'LOCAL ONLY  •  @the.suryaputraa', 74, 1880, 25, 932, '#dcd1f5', true, 'monospace');
@@ -2843,7 +2897,7 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
       rrect(x, y - 48, 448, 140, 18, 'rgba(255,255,255,0.12)');
       txt(String(cr.rank), x + 22, y + 18, 44, 60, p.accent, true);
       txt(cr.name, x + 84, y + 4, 34, 340, p.ink, true);
-      txt(`${N(cr.pts)} points`, x + 84, y + 54, 26, 340, p.sub, false, 'monospace');
+      txt(cr.breakdown || `${N(cr.pts)} points`, x + 84, y + 54, 24, 340, p.sub, false, 'monospace');
     });
     g.globalAlpha = 1;
   } else if (c.lines.length) {
@@ -2917,7 +2971,10 @@ function drawCard(canvas, i, overrideBig = null, animProg = 1) {
         const bp = stag(j * 0.04, 0.55);
         const h = Math.max(14 * bp, ((220 * n) / max) * bp);
         if (h > 1) rrect(90 + j * bw, 1560 - h, Math.max(8, bw * 0.68), h, 10, p.bar);
-        txt(AG_MONTHS[+d.slice(5, 7) - 1][0], 90 + j * bw + bw * 0.34, 1602, 24, 40, p.sub, true, 'monospace', 'center');
+        const lbl = c.chart.isDailyWatch ? d.slice(5).replace('-', '/') : AG_MONTHS[+d.slice(5, 7) - 1][0];
+        if (!c.chart.isDailyWatch || j === 0 || j === rows.length - 1 || j % Math.max(1, Math.floor(rows.length / 6)) === 0) {
+          txt(lbl, 90 + j * bw + bw * 0.34, 1602, c.chart.isDailyWatch ? 20 : 24, 70, p.sub, true, 'monospace', 'center');
+        }
       });
     }
   } else if (c.chart?.hrs) {
@@ -3119,11 +3176,11 @@ function showCard(i) {
     };
     cardAnimRaf = requestAnimationFrame(animCard);
   }
-  const mapTabs = { 2: ['Months', 'Inspect months ↗'], 3: ['Creators', 'Inspect creators ↗'], 6: ['Hours', 'Inspect 24h clock ↗'], 7: ['Watch history', 'Inspect watch split ↗'] };
+  const mapTabs = { 2: ['Months', 'Inspect months ↗'], 3: ['Creators', ($('dm').checked && parsed?.privateEvents?.length) ? 'Public vs Private chats ↗' : 'Inspect creators ↗'], 6: ['Hours', 'Inspect 24h clock ↗'], 7: ['Watch history', 'Inspect watch split ↗'] };
   const quick = $('viewerQuick'), ibtn = $('viewerInspectBtn'), vcnt = $('viewerCount');
   if (mapTabs[i]) {
     ibtn.textContent = mapTabs[i][1];
-    ibtn.onclick = () => detail(mapTabs[i][0]);
+    ibtn.onclick = () => detail(i === 3 && $('dm').checked && parsed?.privateEvents?.length ? 'Private chats' : mapTabs[i][0]);
     ibtn.hidden = false;
   } else {
     ibtn.hidden = true;

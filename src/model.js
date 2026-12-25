@@ -187,7 +187,30 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     watchSkipped: 0
   });
 
-  const top = agRank(actions, who, e => [1, 1, 3, 2, 0, 0, 1][e.k]);
+  const topMap = new Map();
+  for (const e of actions) {
+    const k = who(e);
+    if (!k) continue;
+    if (!topMap.has(k)) topMap.set(k, { pts: 0, likes: 0, reactions: 0, saves: 0, comments: 0 });
+    const rec = topMap.get(k);
+    const wgt = [1, 1, 3, 2, 0, 0, 1][e.k];
+    rec.pts += wgt;
+    if (e.k === 0 || e.k === 1) rec.likes++;
+    else if (e.k === 6) rec.reactions++;
+    else if (e.k === 3) rec.saves++;
+    else if (e.k === 2) rec.comments++;
+  }
+  const top = [...topMap.entries()].sort((a, b) => b[1].pts - a[1].pts).map(([k, rec]) => [k, rec.pts]);
+  const creatorParts = (k) => {
+    const rec = topMap.get(k);
+    if (!rec) return '';
+    const bits = [];
+    if (rec.likes) bits.push(`♥ ${agFmtNum(rec.likes)}`);
+    if (rec.reactions) bits.push(`✦ ${agFmtNum(rec.reactions)}`);
+    if (rec.saves) bits.push(`⚑ ${agFmtNum(rec.saves)}`);
+    if (rec.comments) bits.push(`💬 ${agFmtNum(rec.comments)}`);
+    return bits.slice(0, 3).join(' · ') || `${agFmtNum(rec.pts)} pts`;
+  };
   const saved = agRank(saves, who);
   const watched = agRank(w, who);
   const monthly = agRank(actions, e => e.d.slice(0, 7));
@@ -218,14 +241,31 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
   // B5: Personality rule distinguishes confirmed Reels from generic video activity
   const confirmedDaily = coverageDays ? (reelSummary.confirmed / coverageDays) : 0;
   const videoDaily = coverageDays ? (w.length / coverageDays) : 0;
+  const reactCommentPct = actions.length ? Math.round(100 * (by(2).length + by(6).length) / actions.length) : 0;
+  const nightPct = Math.round(100 * nightRate);
+  const savePct = actions.length ? Math.round(100 * saves.length / actions.length) : 0;
   const persona = !selected.length ? 'Unknown'
     : confirmedDaily >= 40 ? 'Reels Regular'
       : videoDaily >= 40 ? 'Video Regular'
         : !actions.length ? 'Unknown'
           : nightRate >= 0.25 ? 'Night Owl'
             : (saves.length >= actions.length * 0.2 && saves.length) ? 'Collector'
-              : by(2).length > by(0).length ? 'Conversationalist'
-                : 'Explorer';
+              : reactCommentPct >= 65 ? 'Social Butterfly'
+                : by(2).length > by(0).length ? 'Conversationalist'
+                  : 'Explorer';
+  const personaWhy = persona === 'Reels Regular'
+    ? `You averaged ${confirmedDaily.toFixed(1)} confirmed Reels a day across ${coverageDays} days.`
+    : persona === 'Video Regular'
+      ? `You averaged ${videoDaily.toFixed(1)} watched videos a day across ${coverageDays} days.`
+      : persona === 'Night Owl'
+        ? `${nightPct}% of your activity happened between ${agHourLabel(nightStart)} and ${agHourLabel(nightEnd)}.`
+        : persona === 'Collector'
+          ? `${savePct}% of your interactions were saving posts to revisit later (${agFmtNum(saves.length)} saves).`
+          : persona === 'Social Butterfly'
+            ? `${reactCommentPct}% of your activity was commenting and reacting to stories.`
+            : persona === 'Conversationalist'
+              ? `You wrote more comments (${agFmtNum(by(2).length)}) than likes (${agFmtNum(by(0).length)}).`
+              : `${agFmtNum(actions.length)} total interactions spread across ${top.length} creators.`;
 
   const count = k => publicFound.has(k) ? agFmtNum(by(k).length) : '—';
   const periodLabel = period === 'Custom' ? `${since} – ${until}` : period;
@@ -297,8 +337,8 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       big: top.length ? alias(top[0][0]) : '—',
       sub: 'your inner circle',
       lines: list(top, 10),
-      creatorsList: top.slice(0, 10).map(([x, y], idx) => ({ rank: idx + 1, name: alias(x), pts: y })),
-      note: 'Ranked by likes, saves, comments & story reactions.',
+      creatorsList: top.slice(0, 10).map(([x, y], idx) => ({ rank: idx + 1, name: alias(x), pts: y, breakdown: creatorParts(x) })),
+      note: 'Ranked by likes, story reactions, saves & comments. Private chats excluded.',
     },
     {
       id: 'saves', title: 'Saves',
@@ -316,12 +356,13 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       id: 'personality', title: 'Personality',
       big: persona,
       sub: 'your Instagram style',
+      qualifier: personaWhy,
       lines: [
-        `${Math.round(100 * nightRate)}% late at night`,
-        w.length ? `${videoDaily.toFixed(1)} videos/day` : `${agFmtNum(actions.length)} total interactions`,
-        `${count(3)} saves`
+        `${nightPct}% active between ${agHourLabel(nightStart)} and ${agHourLabel(nightEnd)}`,
+        w.length ? `${videoDaily.toFixed(1)} videos/day watched` : `${agFmtNum(actions.length)} total interactions`,
+        `${count(3)} saves · ${count(6)} story reactions`
       ],
-      note: 'Based on your daily activity & viewing habits.',
+      note: 'Based on your activity timestamps and interaction split.',
       chart: 'burst'
     },
     {
@@ -343,13 +384,17 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       qualifier: heroNote,
       lines: [
         reelSummary.combined ? `${agFmtNum(reelSummary.combined)} total watched entries` : 'No watch history in export',
-        reelSummary.confirmed > 0 ? `${agFmtNum(reelSummary.confirmed)} explicit Reels · ${agFmtNum(reelSummary.unclassified)} generic videos` : '',
+        reelSummary.confirmed > 0 && reelSummary.unclassified > 0 ? `${agFmtNum(reelSummary.confirmed)} explicit Reels · ${agFmtNum(reelSummary.unclassified)} generic videos` : '',
         reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${coverageDays} days)` : '',
         w.length ? `Peak day · ${watchDays[0][0]} (${agFmtNum(watchDays[0][1])})` : '',
         watched.length ? `Most watched · ${alias(watched[0][0])}` : ''
       ].filter(Boolean),
       note: heroNote,
-      chart: { wm, reelMonthly: reelSummary.monthly }
+      chart: {
+        wm: coverageDays > 0 && coverageDays <= 45 ? watchDays.slice().sort((a, b) => a[0].localeCompare(b[0])) : wm,
+        isDailyWatch: coverageDays > 0 && coverageDays <= 45,
+        reelMonthly: reelSummary.monthly
+      }
     },
     {
       id: 'sessions', title: 'Sessions',
@@ -400,12 +445,15 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
       sub: heroSub,
       qualifier: heroNote,
       lines: [
-        `${daily.length} active days  /  ${busy}`,
-        `Likes ${count(0)}  ·  Comments ${count(2)}`,
-        `Saves ${count(3)}  ·  Stories ${count(6)}`,
-        `Top creator  ${alias(top[0]?.[0])}`,
-        `${peak}  /  ${persona}`,
-        `Following ${count(4)}  ·  Followers ${count(5)}`
+        `Likes:${count(0)}`,
+        `Comments:${count(2)}`,
+        `Saves:${count(3)}`,
+        `Story reactions:${count(6)}`,
+        `Top creator:${alias(top[0]?.[0])}`,
+        `Busiest month:${busy}`,
+        `Peak hour:${peak}`,
+        `Active days:${agFmtNum(activeDays)}`,
+        `Personality:${persona}`
       ],
       note: `${periodLabel} · ${isDemo ? 'DEMO SAMPLE · ' : ''}@the.suryaputraa`
     }

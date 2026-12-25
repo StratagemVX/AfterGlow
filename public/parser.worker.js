@@ -14,7 +14,7 @@ const AG_PATTERNS = [
   /^saved_(posts|collections_posts|collections|audio)$/,
   /^(following|following_hashtags|close_friends|pending_follow_requests|recent_follow_requests|recently_unfollowed_accounts|recently_unfollowed_profiles)$/,
   /^followers$/,
-  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|emoji_story_reactions|avatar_story_reactions|story_emoji_reactions|story_avatar_reactions|quick_reactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
+  /^(story_likes|likes_on_stories|story_polls|story_questions|story_quizzes|story_sliders|story_emoji_sliders|story_sticker_interactions|story_reaction_sticker_reactions|emoji_story_reactions|avatar_story_reactions|story_emoji_reactions|story_avatar_reactions|quick_reactions|polls|questions|quizzes|emoji_sliders|sliders|story_reactions|story_replies|countdowns|stories_likes|story_interactions)$/,
   /^(recent_searches|.*_searches|search_history|searches)$/,
   /^(videos_watched|video_watch_history|reels_watched|watched_reels|reels_watch_history|watch_history|watched_videos|video_views|reels_viewed|videos_you.ve_watched|videos_you_watched|videos_and_reels_watched)$/,
   /^(posts_viewed|posts_you.ve_seen|posts_seen|ads_viewed|ads_clicked|suggested_profiles_viewed|pages_you.ve_viewed)$/,
@@ -337,7 +337,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     else if (/(^|\/)(content|media)\//i.test(normPath)) kind = 10;
   }
   if (isChatPath) {
-    if (!state.allow || !/\/(inbox|message_requests|e2ee_cutover)\/[^/]+\/message_\d+\.json$/i.test('/' + normPath)) {
+    if (!state.allow || !/\/(inbox|message_requests|e2ee_cutover)\/[^/]+\/message(?:_\d+)?\.json$/i.test('/' + normPath)) {
       // Rejected BEFORE decompression when chats are off or not a chat thread file
       if (state.allow) state.privateStats.skip++;
       else state.publicStats.skip++;
@@ -370,7 +370,7 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       state.seenPrivateFiles.add(fileKey);
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(data);
       const parsed = agScanChatMetadata(raw, maxPrivRows);
-      if (parsed.pair.length !== 2) {
+      if (parsed.pair.length < 1 && !parsed.rows.length) {
         state.privateStats.skip++;
         return;
       }
