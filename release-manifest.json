@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "buildId": "9c4814fba592c116fea33da9c78cce1aaad0cd1ef1a36a13a38e9bf75e00d765",
+  "buildId": "7071dad3a2927744a988aac52c2826bed18e904a03ee002eee5d4ccd45b3e1d3",
   "signed": false,
   "note": "Unsigned build manifest. Same-host checksums cannot prove publisher identity.",
   "artifacts": {
@@ -9,36 +9,36 @@
       "sha256": "2542052691646ec3989fc373ccf899fd916ba394e54d6b6d7a36da0a85af40e6"
     },
     "Afterglow.html": {
-      "bytes": 140099,
-      "sha256": "2b3ae9c643cdfebe2430fdc1bd0acc56c19b984682ac198e4e323a16022a44f8"
+      "bytes": 143518,
+      "sha256": "afbe6cf09de5ca56eb474697845f599f078bfa4075c2173fd61e6d3118e043b2"
     },
     "app.png": {
       "bytes": 24937,
       "sha256": "86637700d8e3d6376d94ab9ae9dfb84ed63e58eabafeb8bd068568ccf3b67b70"
     },
     "export/index.html": {
-      "bytes": 3852,
-      "sha256": "23a089d8b36de8cbbab3b39b505eb57cf87f9323df2ffd266742999b4f8ff3bb"
+      "bytes": 10537,
+      "sha256": "fdbb2f4c8419c2ff07824dd59721539b587f7d1d3468da311f5373e787bcda08"
     },
     "faq/index.html": {
       "bytes": 3304,
       "sha256": "1454e92c51f5edf3f4e3e4f1b666ac6a7e6b55328a1df5407d004ccab9ee9a14"
     },
     "index.html": {
-      "bytes": 140428,
-      "sha256": "e6c799260fe01b3db0726301a99f7e9b141de706176c36a18576931d9241d90e"
+      "bytes": 144357,
+      "sha256": "0fd0032e4c4d93fc0941de613ac090ed233713b4a4b136d12ab5d68c325b4cfb"
     },
     "iphone/Afterglow.html": {
-      "bytes": 140099,
-      "sha256": "2b3ae9c643cdfebe2430fdc1bd0acc56c19b984682ac198e4e323a16022a44f8"
+      "bytes": 143518,
+      "sha256": "afbe6cf09de5ca56eb474697845f599f078bfa4075c2173fd61e6d3118e043b2"
     },
     "iphone/app.png": {
       "bytes": 24937,
       "sha256": "86637700d8e3d6376d94ab9ae9dfb84ed63e58eabafeb8bd068568ccf3b67b70"
     },
     "iphone/index.html": {
-      "bytes": 140428,
-      "sha256": "e6c799260fe01b3db0726301a99f7e9b141de706176c36a18576931d9241d90e"
+      "bytes": 144357,
+      "sha256": "0fd0032e4c4d93fc0941de613ac090ed233713b4a4b136d12ab5d68c325b4cfb"
     },
     "iphone/manifest.webmanifest": {
       "bytes": 238,
@@ -49,8 +49,8 @@
       "sha256": "bdaf534d720d5c7d6102910693f9b8ae16a19262d64f9ab2a4cbfaeb8bc7eef5"
     },
     "iphone/sw.js": {
-      "bytes": 368523,
-      "sha256": "997f0d9b2745d2882f1b6c6c5b7bce0c761cff6a175e1345e4751482618b8914"
+      "bytes": 383730,
+      "sha256": "046969893777e0e3c901cdb787895f112c705e5f4c6ddf083a8aea9f1fe2ef3a"
     },
     "llms.txt": {
       "bytes": 963,
@@ -63,6 +63,10 @@
     "methods/index.html": {
       "bytes": 3630,
       "sha256": "06fe166f4a831498a6d5b490c2a1dc71691cfa60528d2666ef8f58b5d145ab58"
+    },
+    "og.png": {
+      "bytes": 451490,
+      "sha256": "c0f94613dce83c7ce063c9ff7e82cc00731d24addff4c4efefdc2e774f825860"
     },
     "parser.worker.js": {
       "bytes": 23676,
@@ -85,8 +89,8 @@
       "sha256": "2f16167721ec2c8a5677c6727f4a266a940c8cf5e8708a66e8ce63c1c924c4a5"
     },
     "sw.js": {
-      "bytes": 368523,
-      "sha256": "997f0d9b2745d2882f1b6c6c5b7bce0c761cff6a175e1345e4751482618b8914"
+      "bytes": 383730,
+      "sha256": "046969893777e0e3c901cdb787895f112c705e5f4c6ddf083a8aea9f1fe2ef3a"
     }
   }
 }

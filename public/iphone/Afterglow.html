@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-SCVWrkbfm+evijxtGRj9CKkHGrih17nrOiNRqneA9so='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-4eYvYjrXx/MqXEq1vZp+AwXyGt7CmUaHHYqpz+BAhxA='; script-src-attr 'none'; worker-src 'none'; frame-src 'none'; img-src data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -9,13 +9,27 @@
 <meta property=og:title content="AfterGlow — Total Reels Watched">
 <meta property=og:description content="Count recorded Reel views from your Instagram JSON export locally in your browser. Zero uploads, zero telemetry, chats off by default.">
 
-<meta name=twitter:card content=summary>
+
+
+
+<meta name=twitter:card content=summary_large_image>
+
 
 
 <title>AfterGlow — Total Reels Watched</title>
 
 <style>
 :root{--bg:#faf6eb;--surface:#fffdf7;--ink:#251d1b;--muted:#58504d;--accent:#be3416;--accent-hover:#93230b;--line:#37271e24;--lime:#d4fa77;--lavender:#c1a5fd;--radius:22px;--ease:cubic-bezier(.22,1,.36,1)}
+:root[data-theme="dark"]{--bg:#0e0c14;--surface:#181421;--ink:#f7efe2;--muted:#b9aec8;--accent:#ff6c42;--accent-hover:#e55229;--line:#ffffff22;--lime:#c9f66a;--lavender:#a88bf5}
+:root[data-theme="dark"] body{background:radial-gradient(ellipse 80% 45% at 78% 14%,#ff784928,transparent 65%),radial-gradient(ellipse 65% 40% at 15% 4%,#8b6dff2a,transparent 60%),var(--bg)}
+:root[data-theme="dark"] .stat{color:#1d1826}
+:root[data-theme="dark"] .author,:root[data-theme="dark"] button,:root[data-theme="dark"] a.btn,:root[data-theme="dark"] .pill{background:#ffffff10;border-color:#ffffff24;color:var(--ink)}
+:root[data-theme="dark"] button:hover,:root[data-theme="dark"] a.btn:hover{background:#ffffff20}
+:root[data-theme="dark"] .go{background:#d4fa77;color:#1b1724}
+:root[data-theme="dark"] .go:hover{background:#e4ff9e;color:#1b1724}
+:root[data-theme="dark"] input:not([type=checkbox]),:root[data-theme="dark"] select{background:#231e30;color:var(--ink);border-color:#ffffff2b}
+:root[data-theme="dark"] .steps div,:root[data-theme="dark"] #illustration{background:#231e30;color:var(--ink)}
+:root[data-theme="dark"] .deckRing{border-color:#ffffff22}
 *{box-sizing:border-box}
 body{margin:auto;background:radial-gradient(ellipse 80% 45% at 78% 14%,#ffd4b068,transparent 65%),radial-gradient(ellipse 65% 40% at 15% 4%,#d9cbff58,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif;max-width:1180px;padding:0 max(clamp(22px,6vw,76px),env(safe-area-inset-left)) max(6vh,env(safe-area-inset-bottom)) max(clamp(22px,6vw,76px),env(safe-area-inset-right));overflow-x:hidden;overflow-wrap:anywhere;-webkit-tap-highlight-color:transparent}
 header,.row,nav{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap}
@@ -175,7 +189,10 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <header>
   <div class=logo>afterglow</div>
   <div id=actions></div>
-  <span class=author>@the.suryaputraa</span>
+  <div style="display:flex;align-items:center;gap:8px;justify-self:end">
+    <button id=themeBtn aria-label="Toggle dark mode" style="min-height:36px;padding:6px 12px;font-size:13px">☾ Dark</button>
+    <span class=author>@the.suryaputraa</span>
+  </div>
 </header>
 <div id=concealed hidden role=dialog aria-modal=true aria-label="Recap hidden">
   <h2>Recap hidden</h2>
@@ -355,6 +372,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <nav><button id=backStep>Previous</button><button id=nextStep>Walk through steps</button><button id=allSteps>Show all</button></nav>
     <p>Requesting an export requires internet. Download every ZIP part and keep them on local storage. <a href="./export/">Full export guide</a></p>
     <button data-action="remind()">Calendar reminder (.ics)</button>
+    
   </details>
   <div class=honestGrid aria-label="How metrics are labeled">
     <div class=honestCard><span class="tagBadge counted">Counted</span><p style="margin:0;font-size:14px">Exact counts from your export: likes, comments, saves, story reactions, and confirmed Reel views.</p></div>
@@ -432,6 +450,10 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
     <button data-action="closeStory()">Close</button>
   </nav>
   <canvas width=1080 height=1920 id=screenCard></canvas>
+  <div id=viewerQuick hidden style="display:flex;gap:8px;align-items:center;justify-content:center;flex-wrap:wrap">
+    <span id=viewerCount aria-hidden=true style="font:900 18px/1 monospace;color:#d4fa77;font-variant-numeric:tabular-nums"></span>
+    <button id=viewerInspectBtn hidden style="min-height:34px;padding:5px 12px;font-size:12px"></button>
+  </div>
   <nav>
     <button data-action="detail()">Details</button>
     <button data-action="saveOne(index)">Save PNG</button>
@@ -452,7 +474,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = true;
-const BUILD_ID = '9c4814fba592c116fea33da9c78cce1aaad0cd1ef1a36a13a38e9bf75e00d765';
+const BUILD_ID = '7071dad3a2927744a988aac52c2826bed18e904a03ee002eee5d4ccd45b3e1d3';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -1564,6 +1586,15 @@ const seq = n => Array.from({ length: n }, (_, i) => i);
 
 $('chapters').innerHTML = AG_TITLES.map(t => '<li>' + t + '</li>').join('');
 
+// Session-only theme toggle (zero localStorage / zero cookies)
+function setTheme(dark) {
+  document.documentElement.dataset.theme = dark ? 'dark' : 'light';
+  const btn = $('themeBtn');
+  if (btn) btn.textContent = dark ? '☀ Light' : '☾ Dark';
+}
+setTheme(matchMedia('(prefers-color-scheme: dark)').matches);
+$('themeBtn').onclick = () => setTheme(document.documentElement.dataset.theme !== 'dark');
+
 // Sample deck carousel (all 12 cards)
 let sample = 0, dragStart = null;
 function rotateDeck(delta) {
@@ -2620,6 +2651,36 @@ function showCard(i) {
   const p = PALETTES[i] || PALETTES[0];
   $('viewer').style.background = `radial-gradient(ellipse at 50% 28%, ${p.bg1}66 0%, #0e0d14 72%)`;
   drawCard(cv, i);
+  const mapTabs = { 2: ['Months', 'Inspect months ↗'], 3: ['Creators', 'Inspect creators ↗'], 6: ['Hours', 'Inspect 24h clock ↗'], 7: ['Watch history', 'Inspect watch split ↗'] };
+  const quick = $('viewerQuick'), ibtn = $('viewerInspectBtn'), vcnt = $('viewerCount');
+  if (mapTabs[i]) {
+    ibtn.textContent = mapTabs[i][1];
+    ibtn.onclick = () => detail(mapTabs[i][0]);
+    ibtn.hidden = false;
+  } else {
+    ibtn.hidden = true;
+  }
+  const hasCounter = (i === 0 || i === 7 || i === 11) && typeof publicModel.reelSummary.numericTarget === 'number';
+  if (hasCounter) {
+    const tgt = publicModel.reelSummary.numericTarget;
+    if ($('reduce').checked || tgt === 0) {
+      vcnt.textContent = `${N(tgt)} Reels`;
+    } else {
+      vcnt.textContent = '0 Reels';
+      const t0 = performance.now();
+      const tickV = () => {
+        if ($('viewer').hidden || index !== i) return;
+        const k = Math.min(1, (performance.now() - t0) / 900);
+        const eased = 1 - Math.pow(1 - k, 3);
+        vcnt.textContent = `${N(k >= 1 ? tgt : Math.floor(tgt * eased))} Reels`;
+        if (k < 1) requestAnimationFrame(tickV);
+      };
+      requestAnimationFrame(tickV);
+    }
+  } else {
+    vcnt.textContent = '';
+  }
+  quick.hidden = !hasCounter && ibtn.hidden;
   if (!$('reduce').checked && cv.animate) {
     cv.animate(
       [

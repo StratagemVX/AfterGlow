@@ -56,20 +56,35 @@ def make_info_page(title: str, desc: str, body_html: str) -> str:
 
 
 def build_extra_pages() -> dict[str, str]:
+    def phone_svg(num: str, head: str, active: str, item1: str, item2: str) -> str:
+        return (
+            f'<div class="step" style="text-align:center"><svg viewBox="0 0 180 260" style="width:148px;margin:0 auto 10px;display:block" aria-hidden="true">'
+            '<rect x="8" y="6" width="164" height="248" rx="22" fill="#1e1928" stroke="#37271e" stroke-width="3"/>'
+            '<rect x="18" y="22" width="144" height="216" rx="14" fill="#fffdf7"/>'
+            f'<text x="90" y="48" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#58504d">STEP {num} · {head}</text>'
+            '<rect x="28" y="64" width="124" height="32" rx="8" fill="#f1ece3"/>'
+            f'<text x="90" y="84" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#4a4340">{item1}</text>'
+            '<rect x="28" y="108" width="124" height="40" rx="10" fill="#d4fa77" stroke="#be3416" stroke-width="2.5"/>'
+            f'<text x="90" y="132" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#1f1c24">{active}</text>'
+            '<rect x="28" y="160" width="124" height="32" rx="8" fill="#f1ece3"/>'
+            f'<text x="90" y="180" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#4a4340">{item2}</text>'
+            '<circle cx="148" cy="128" r="10" fill="#be3416"/><text x="148" y="132" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">✓</text>'
+            '</svg>'
+            f'<strong>{num} · {active}</strong></div>'
+        )
+
     export_html = (
-        '<p>Request your Instagram export in <strong>JSON format</strong> so AfterGlow can read it locally on your device. Requesting the export requires internet; analysing it does not.</p>'
-        '<section><h2>Six steps (Android, iPhone &amp; Web)</h2>'
+        '<p>Request your Instagram export in <strong>JSON format</strong> so AfterGlow can read it locally on your device. Requesting the export requires internet; analysing it does not. Below are original schematic phone mockups (no third-party screenshots).</p>'
+        '<section><h2>Six visual steps (Android, iPhone &amp; Web)</h2>'
         '<div class="device">'
-        '<div class="step"><strong>Android</strong><br>Profile → ☰ → <b>Meta Account</b></div>'
-        '<div class="step"><strong>iPhone</strong><br>Profile → ☰ → <b>Accounts Center</b></div>'
-        '<div class="step"><strong>Web</strong><br>More → Settings → <b>Accounts Center</b></div>'
-        '</div>'
-        '<div class="step">01 · Open <b>Your information and permissions</b> → <b>Export your information</b></div>'
-        '<div class="step">02 · Tap <b>Create export</b> → choose your Instagram profile → <b>Export to device</b></div>'
-        '<div class="step">03 · Select <b>All available information</b> (or Likes, Comments, Saves, Connections, Content, Story activity, Searches, and Ads information for watch history)</div>'
-        '<div class="step">04 · Set Date range to <b>All time</b>, Format to <b>JSON</b>, Media quality to <b>Low</b>, and start export</div>'
-        '<div class="step">05 · Download <b>every ZIP part</b> when Meta notifies you (links expire after a few days)</div>'
-        '<div class="step">06 · Keep the files locally (Files / Downloads, not cloud-only placeholders) and open them in AfterGlow</div>'
+        + phone_svg('01', 'INSTAGRAM', 'Meta Account', 'Profile → ☰', 'Saved & Activity')
+        + phone_svg('02', 'ACCOUNTS CENTER', 'Export your info', 'Personal details', 'Password & security')
+        + phone_svg('03', 'EXPORT', 'Export to device', 'Create export', 'Choose profile')
+        + phone_svg('04', 'DATE RANGE', 'All time', 'Categories', 'All available info')
+        + phone_svg('05', 'FORMAT', 'JSON · Low media', 'Not HTML!', 'Start export')
+        + phone_svg('06', 'DOWNLOADS', 'Save every ZIP', 'Available downloads', 'Local Files folder')
+        + '</div>'
+        '<div class="step"><strong>Tip:</strong> On iPhone choose <b>Save to Files</b> (On My iPhone). On Android keep all ZIP parts in local <b>Downloads</b> (not cloud-only placeholders).</div>'
         '</section>'
     )
     privacy_html = (
@@ -116,6 +131,7 @@ def main():
     motion_src = read_lf(root / 'src' / 'motion.js')
     sw_template = read_lf(root / 'worker.js')
     icon = (root / 'public' / 'iphone' / 'app.png').read_bytes()
+    og_image = (root / 'public' / 'og.png').read_bytes()
 
     # Inline pure JS modules into app template deterministically
     inlined_js = '\n'.join([parser_src, model_src, motion_src])
@@ -143,7 +159,7 @@ def main():
     shell = sign_csp(source.replace("'BUILD_ID'", f"'{version}'"))
 
     # Build portable standalone HTML (no service worker, no manifest, no external URLs)
-    local = source.replace('<link rel=manifest href="./manifest.webmanifest">', '').replace('<link rel=icon href="./app.png">', '').replace('<link rel=apple-touch-icon href="./app.png">', '').replace('<link rel=ard href="./.well-known/ard.json">', '').replace('<link rel=canonical href="https://afterglow-recap.vercel.app/">', '').replace('<meta property=og:url content="https://afterglow-recap.vercel.app/">', '')
+    local = source.replace('<link rel=manifest href="./manifest.webmanifest">', '').replace('<link rel=icon href="./app.png">', '').replace('<link rel=apple-touch-icon href="./app.png">', '').replace('<link rel=ard href="./.well-known/ard.json">', '').replace('<link rel=canonical href="https://afterglow-recap.vercel.app/">', '').replace('<meta property=og:url content="https://afterglow-recap.vercel.app/">', '').replace('<meta property=og:image content="https://afterglow-recap.vercel.app/og.png">', '').replace('<meta property=og:image:width content="1200">', '').replace('<meta property=og:image:height content="630">', '').replace('<meta name=twitter:image content="https://afterglow-recap.vercel.app/og.png">', '').replace('<a class=btn id=gcalBtn href="https://calendar.google.com/calendar/render?action=TEMPLATE&amp;text=Download+Instagram+export&amp;details=Request+your+Instagram+data+in+JSON+format+for+AfterGlow" target=_blank rel="noopener noreferrer">Google Calendar ↗ (online)</a>', '')
     local = local.replace("worker-src 'self'; manifest-src 'self'", "worker-src 'none'")
     local = local.replace("img-src 'self'", "img-src")
     local = local.replace('const IS_PORTABLE = false;', 'const IS_PORTABLE = true;')
@@ -218,6 +234,7 @@ def main():
     outputs['llms.txt'] = llms_txt.encode('utf-8')
     outputs['.well-known/ard.json'] = ard_json.encode('utf-8')
     outputs['sitemap.xml'] = sitemap.encode('utf-8')
+    outputs['og.png'] = og_image
     for rel, content in extra_pages.items():
         outputs[rel] = content.encode('utf-8')
 
