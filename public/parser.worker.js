@@ -99,6 +99,7 @@ function agCreateState(allowChats) {
     accountConflict: false,
     hasVerifiedWatchCoverage: false,
     watchSourceSeen: false,
+    htmlExportDetected: false,
     publicStats: { files: 0, skip: 0, media: 0, bad: 0, dup: 0, bytes: 0, entries: 0, inflateError: false, budgetExceeded: false, skippedReasons: { excluded: 0, chatsOff: 0, unrecognized: 0 } },
     privateStats: { files: 0, skip: 0, bad: 0, dup: 0, bytes: 0, budgetExceeded: false },
     reelEventsById: new Map(),
@@ -286,6 +287,11 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
     return;
   }
   const name = normPath.toLowerCase().split('/').pop();
+  if (name.endsWith('.html') || name.endsWith('.htm')) {
+    state.htmlExportDetected = true;
+    state.publicStats.skip++;
+    return;
+  }
   if (!name.endsWith('.json')) {
     if (AG_MEDIA_EXT.test(name)) state.publicStats.media++;
     return;
@@ -375,7 +381,8 @@ async function agIngestEntry(state, path, len, readFn, opts = {}) {
       state.seenPrivateFiles.add(fileKey);
       const raw = new TextDecoder('utf-8', { fatal: true }).decode(data);
       const parsed = agScanChatMetadata(raw, maxPrivRows);
-      if (parsed.pair.length < 1 && !parsed.rows.length) {
+      // R05 / D18: Retain one-to-one threads only; exclude group threads (>2) or invalid metadata
+      if (parsed.pair.length !== 2) {
         state.privateStats.skip++;
         return;
       }

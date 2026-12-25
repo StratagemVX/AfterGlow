@@ -20,7 +20,14 @@ function agInclusiveDays(firstDate, lastDate) {
 function agMonthLabel(ym) { return AG_MONTHS[+ym.slice(5, 7) - 1] + ' ' + ym.slice(0, 4); }
 function agSpan(arr) { return arr.length ? arr[0].d + ' → ' + arr[arr.length - 1].d : 'Unavailable'; }
 function agWeekday(d) { return new Date(d + 'T00:00:00Z').getUTCDay(); }
-function agMins(sec) { return Math.round(sec / 60) + ' min'; }
+function agSecFmt(sec) {
+  const s = Math.round(sec);
+  if (s < 60) return s + ' s';
+  const m = Math.floor(s / 60), rem = s % 60;
+  if (m < 60) return rem ? `${m} min ${rem} s` : `${m} min`;
+  const h = Math.floor(m / 60), rm = m % 60;
+  return `${h} h ${rm} min`;
+}
 
 function agRank(arr, fn, weight = () => 1) {
   const m = new Map();
@@ -132,11 +139,21 @@ function agComputeReelSummary(watchEvents, opts = {}) {
     displayValue = 'Unknown';
     numericTarget = null;
     qualifier = 'Only unclassified video views found · Total unknown';
-  } else {
-    status = 'unknown';
-    displayValue = 'Unknown';
+  } else if (opts.watchInOtherPeriod) {
+    status = 'out-of-range';
+    displayValue = 'Unavailable';
     numericTarget = null;
-    qualifier = 'Watch history not available in this export';
+    qualifier = `No watch records in ${opts.periodLabel || 'this period'}`;
+  } else if (opts.watchSourceSeen) {
+    status = 'empty-file';
+    displayValue = 'Unavailable';
+    numericTarget = null;
+    qualifier = 'Watch history file has no records in this period';
+  } else {
+    status = 'absent';
+    displayValue = 'Unavailable';
+    numericTarget = null;
+    qualifier = 'Watch history is missing from this file';
   }
 
   return Object.freeze({
@@ -159,12 +176,14 @@ function agComputeReelSummary(watchEvents, opts = {}) {
 }
 
 // Explicit field allowlist public-only model (B8 / Privacy by construction)
-function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates, period, since, until, zone, ownerHandle, mask, gapMin, nightStart, nightEnd, isDemo, hasVerifiedWatchCoverage }) {
+function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates, period, since, until, zone, ownerHandle, mask, gapMin, nightStart, nightEnd, isDemo, hasVerifiedWatchCoverage, watchSourceSeen }) {
   const localized = agLocalizeEvents(publicEvents, zone);
   const selected = localized.filter(e =>
     period === 'All time' ||
     (period === 'Custom' ? (e.d >= since && e.d <= until) : e.d.startsWith(period))
   );
+  const archiveWatch = localized.filter(e => e.k === 8);
+  const periodLabel = period === 'Custom' ? `${since} – ${until}` : period;
   const by = k => selected.filter(e => e.k === k);
   const actions = selected.filter(e => e.k === 0 || e.k === 1 || e.k === 2 || e.k === 3 || e.k === 6);
   const w = by(8);
@@ -183,6 +202,9 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     partial: publicStats.bad > 0,
     budgetExceeded: publicStats.budgetExceeded,
     hasVerifiedWatchCoverage,
+    watchInOtherPeriod: w.length === 0 && archiveWatch.length > 0,
+    watchSourceSeen: Boolean(watchSourceSeen || publicFound.has(8)),
+    periodLabel,
     watchDuplicates: duplicates[8] || 0,
     watchSkipped: 0
   });
@@ -191,7 +213,7 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     const mins = Math.round(sec / 60);
     if (mins < 60) return mins + ' min';
     const h = Math.floor(mins / 60), m = mins % 60;
-    return h + 'h ' + m + 'm';
+    return h + ' h ' + m + ' min';
   }
 
   const topMap = new Map();
@@ -235,6 +257,14 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     best = Math.max(best, run);
     prev = n;
   }
+  const allDaysSorted = [...new Set(selected.map(e => e.d))].sort();
+  let recordedStreak = 0; let rPrev = -2; let rRun = 0;
+  for (const d of allDaysSorted) {
+    const n = agDayNum(d);
+    rRun = n === rPrev + 1 ? rRun + 1 : 1;
+    recordedStreak = Math.max(recordedStreak, rRun);
+    rPrev = n;
+  }
 
   const maxHrCount = hrs.length ? hrs[0][1] : 0;
   const tiedHours = maxHrCount ? hrs.filter(([, n]) => n === maxHrCount).map(([h]) => h).sort((a, b) => a - b) : [];
@@ -242,6 +272,24 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
   const late = e => nightStart <= nightEnd ? (e.h >= nightStart && e.h < nightEnd) : (e.h >= nightStart || e.h < nightEnd);
   const nightRate = actions.filter(late).length / (actions.length || 1);
   const weekends = actions.filter(e => { const day = agWeekday(e.d); return day === 0 || day === 6; }).length;
+  // A09 / P20 / P245: Divide by actual eligible weekend days & weekdays in the selected calendar span
+  let eligibleWeekendDays = 0;
+  let eligibleWeekdayDays = 0;
+  const spanStartD = period === 'Custom' ? since : (selected.length ? selected[0].d : '');
+  const spanEndD = period === 'Custom' ? until : (selected.length ? selected[selected.length - 1].d : '');
+  if (spanStartD && spanEndD && spanStartD <= spanEndD) {
+    const d0 = agDayNum(spanStartD), d1 = agDayNum(spanEndD);
+    const totalCalDays = Math.min(3660, d1 - d0 + 1);
+    for (let offset = 0; offset < totalCalDays; offset++) {
+      const dow = new Date((d0 + offset) * 86400000).getUTCDay();
+      if (dow === 0 || dow === 6) eligibleWeekendDays++;
+      else eligibleWeekdayDays++;
+    }
+  }
+  const hasWeekendRatio = eligibleWeekendDays > 0 && eligibleWeekdayDays > 0 && (actions.length - weekends) > 0;
+  const weekendRatio = hasWeekendRatio
+    ? (weekends / eligibleWeekendDays) / ((actions.length - weekends) / eligibleWeekdayDays)
+    : null;
   const scroll = agSessions(w, gapMin, 20);
   const longest = scroll.reduce((x, y) => (!x || y.span > x.span) ? y : x, null);
   const binge = scroll.filter(s => s.n >= 10 || (s.n >= 5 && s.span >= 1200));
@@ -252,6 +300,19 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
   const duringWatch = w.length ? selected.filter(e => e.d >= w[0].d && e.d <= w[w.length - 1].d) : [];
   const watchDays = agRank(w, e => e.d);
   const coverageDays = reelSummary.coverageDays;
+
+  const monthlySubtotals = new Map();
+  for (const e of actions) {
+    const ym = e.d.slice(0, 7);
+    if (!monthlySubtotals.has(ym)) monthlySubtotals.set(ym, { total: 0, postLikes: 0, saves: 0, comments: 0, reactions: 0, commentLikes: 0 });
+    const b = monthlySubtotals.get(ym);
+    b.total++;
+    if (e.k === 0) b.postLikes++;
+    else if (e.k === 3) b.saves++;
+    else if (e.k === 2) b.comments++;
+    else if (e.k === 6) b.reactions++;
+    else if (e.k === 1) b.commentLikes++;
+  }
 
   // Daily stacked breakdown for short watch windows (<= 45 days), monthly otherwise
   const watchDailyMap = new Map();
@@ -298,19 +359,19 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
               : `${agFmtNum(actions.length)} interactions across ${top.length} creators.`;
 
   const count = k => publicFound.has(k) ? agFmtNum(by(k).length) : 'Unavailable';
-  const periodLabel = period === 'Custom' ? `${since} – ${until}` : period;
+  const missingActions = [0, 1, 2, 3, 6].some(k => !publicFound.has(k));
   const interactionDays = daily.length;
-  const recordedActivityDays = new Set(selected.map(e => e.d)).size;
+  const recordedActivityDays = allDaysSorted.length;
   const selectedSpan = selected.length ? `${selected[0].d} → ${selected[selected.length - 1].d}` : periodLabel;
   const wt = scroll.reduce((s, x) => s + x.sec, 0);
   const totalSec = app.reduce((s, x) => s + x.sec, 0);
-  const peak = !tiedHours.length ? 'Unknown'
+  const peak = !tiedHours.length ? 'Unavailable'
     : tiedHours.length === 1 ? agHourLabel(tiedHours[0])
       : `${tiedHours.length} hours tied`;
   const peakSub = tiedHours.length > 1
     ? tiedHours.slice(0, 3).map(agHourLabel).join(' · ') + (tiedHours.length > 3 ? '…' : '')
-    : (tiedHours.length === 1 ? `your peak hour (${agFmtNum(maxHrCount)} actions)` : 'your peak hour');
-  const busy = monthly.length ? agMonthLabel(monthly[0][0]) : 'Unknown';
+    : (tiedHours.length === 1 ? `1 hour peak (${agFmtNum(maxHrCount)} interactions from ${agHourLabel(tiedHours[0])})` : 'your peak hour');
+  const busy = monthly.length ? agMonthLabel(monthly[0][0]) : 'Unavailable';
   const oldestSaveInPeriod = saves.length ? saves[0] : null; // B5: selected period only!
   const firstFollow = by(4)[0] || null;
   const firstConfirmedReel = w.find(e => e.watchClass === 'reel' || e.r) || null;
@@ -320,78 +381,86 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
 
   // Build chronologically sorted timeline items; omit minute-level clock time in public/masked view (P51)
   const memItems = [];
-  if (selected.length) memItems.push({ t: selected[0].t, text: `First recorded activity · ${selected[0].d}${!mask && who(selected[0]) ? ' · ' + alias(who(selected[0])) : ''}` });
-  if (firstFollow) memItems.push({ t: firstFollow.t, text: `First follow · ${firstFollow.d}${who(firstFollow) ? ' · ' + alias(who(firstFollow)) : ''}` });
-  if (oldestSaveInPeriod) memItems.push({ t: oldestSaveInPeriod.t, text: `First save in period · ${oldestSaveInPeriod.d}${who(oldestSaveInPeriod) ? ' · ' + alias(who(oldestSaveInPeriod)) : ''}` });
-  if (firstConfirmedReel) memItems.push({ t: firstConfirmedReel.t, text: `First confirmed Reel · ${firstConfirmedReel.d}${who(firstConfirmedReel) ? ' · ' + alias(who(firstConfirmedReel)) : ''}` });
-  if (selected.length > 1) memItems.push({ t: selected[selected.length - 1].t, text: `Latest recorded activity · ${selected[selected.length - 1].d}${!mask && who(selected[selected.length - 1]) ? ' · ' + alias(who(selected[selected.length - 1])) : ''}` });
+  if (selected.length) memItems.push({ t: selected[0].t, date: selected[0].d, label: 'First activity' });
+  if (firstFollow) memItems.push({ t: firstFollow.t, date: firstFollow.d, label: 'First follow' });
+  if (oldestSaveInPeriod) memItems.push({ t: oldestSaveInPeriod.t, date: oldestSaveInPeriod.d, label: 'First save' });
+  if (firstConfirmedReel) memItems.push({ t: firstConfirmedReel.t, date: firstConfirmedReel.d, label: 'First confirmed Reel' });
+  if (selected.length > 1) memItems.push({ t: selected[selected.length - 1].t, date: selected[selected.length - 1].d, label: 'Last recorded activity' });
   memItems.sort((a, b) => a.t - b.t);
-  const memLines = memItems.map(x => x.text);
-  if (biggestInteractionDay) memLines.push(`Biggest interaction day · ${biggestInteractionDay[0]} · ${agFmtNum(biggestInteractionDay[1])} interactions`);
+  const memLines = memItems.map(x => `${x.date} · ${x.label}`);
+  if (biggestInteractionDay) memLines.push(`${biggestInteractionDay[0]} · Busiest day (${agFmtNum(biggestInteractionDay[1])})`);
 
   const yearMatch = /^\d{4}$/.test(period) ? Number(period) : null;
 
-  // Reconcile all 5 interaction types for Keepsake & Interactions
+  // Reconcile all 5 interaction types for Keepsake & Interactions (P16 / P26)
   const actionRows = [
-    ['Liked posts', 0],
+    ['Post likes', 0],
+    ['Saves', 3],
+    ['Comments', 2],
     ['Story reactions', 6],
-    ['Saved posts', 3],
-    ['Liked comments', 1],
-    ['Comments', 2]
+    ['Comment likes', 1]
   ];
+  const interactionBreakdown = actionRows.map(([lbl, k]) => ({
+    label: lbl,
+    k,
+    count: publicFound.has(k) ? by(k).length : null,
+    display: count(k)
+  }));
   const keepsakeLines = [
     ...actionRows.filter(([, k]) => publicFound.has(k)).map(([lbl, k]) => `${lbl}:${count(k)}`),
-    reelSummary.confirmed > 0
-      ? `Confirmed Reels:${agFmtNum(reelSummary.confirmed)}`
-      : (reelSummary.combined > 0 ? `Videos & Reels watched:${agFmtNum(reelSummary.combined)}` : ''),
-    top.length ? `Top creator:${alias(top[0][0])}` : '',
-    `Days with interactions:${agFmtNum(interactionDays)}`,
-    `Days with recorded activity:${agFmtNum(recordedActivityDays)}`,
-    `Peak hour:${peak}`,
-    selected.length ? `Estimated activity time:${agDurHm(totalSec)}` : '',
+    `Interaction days:${agFmtNum(interactionDays)}`,
+    `Recorded days:${agFmtNum(recordedActivityDays)}`,
+    monthly.length ? `Busiest month / hour:${busy.split(' ')[0]} / ${peak}` : `Peak hour:${peak}`,
+    top.length ? `Top alias:${alias(top[0][0])}` : '',
+    reelSummary.firstDate ? `Watch span:${reelSummary.firstDate} to ${reelSummary.lastDate}` : '',
+    selected.length ? `Estimated time:${agDurHm(totalSec)}` : '',
+    persona !== 'Unknown' ? `Persona:${persona}` : '',
     `Period & zone:${selectedSpan} · ${zone}`
   ].filter(Boolean);
 
   const cards = [
     {
-      id: 'cover', title: 'Cover',
-      big: reelSummary.displayValue,
-      sub: 'Total Reels Watched',
-      qualifier: reelSummary.qualifier,
+      id: 'cover', title: 'Cover', badge: 'COUNTED', eligible: selected.length > 0,
+      big: yearMatch ? String(yearMatch) : periodLabel,
+      sub: actions.length ? `${agFmtNum(actions.length)} recorded interactions` : (reelSummary.confirmed > 0 ? `${agFmtNum(reelSummary.confirmed)} confirmed Reels` : `${agFmtNum(selected.length)} recorded items`),
+      qualifier: actions.length ? (missingActions ? 'Recorded from available categories' : 'A year on Instagram') : reelSummary.qualifier,
       lines: [
         isDemo ? 'DEMO · SAMPLE DATA' : '',
-        `${selectedSpan} · ${zone}`,
-        actions.length ? `${agFmtNum(actions.length)} interactions (${agFmtNum(interactionDays)} days)` : 'No interactions in period',
-        reelSummary.combined ? `${agFmtNum(reelSummary.combined)} combined video views` : 'Watch history unavailable'
+        reelSummary.confirmed > 0 ? `${agFmtNum(reelSummary.confirmed)} confirmed Reels watched` : 'Watch history unavailable',
+        `${selectedSpan} · ${zone}`
       ].filter(Boolean),
-      note: isDemo ? 'Sample dataset · processed offline.' : 'Processed locally on this device · zero uploads.',
-      chart: 'burst'
+      note: publicStats.bad > 0
+        ? 'Partial public import. Some records were unreadable or skipped.'
+        : (isDemo ? 'Sample dataset · processed offline.' : 'Processed locally on this device · zero uploads.'),
+      chart: 'sun'
     },
     {
-      id: 'interactions', title: 'Interactions',
-      big: actions.length ? agFmtNum(actions.length) + ' interactions' : 'Unavailable',
-      sub: 'all dated actions',
-      lines: actionRows.map(([lbl, k]) => `${lbl}    ${count(k)}`),
-      note: 'Likes, story reactions, saves, liked comments and comments in period.'
+      id: 'interactions', title: 'Interactions', badge: 'COUNTED', eligible: publicFound.has(0) || publicFound.has(1) || publicFound.has(2) || publicFound.has(3) || publicFound.has(6),
+      big: actions.length ? agFmtNum(actions.length) : 'Unavailable',
+      sub: missingActions ? 'recorded interactions from available categories' : 'recorded interactions',
+      lines: actionRows.map(([lbl, k]) => `${lbl}:${count(k)}`),
+      breakdown: interactionBreakdown,
+      note: 'Likes, saves, comments, story reactions and comment likes in period.'
     },
     {
-      id: 'calendar', title: 'Calendar',
-      big: busy,
-      sub: 'busiest month',
+      id: 'calendar', title: 'Calendar', badge: 'COUNTED', eligible: actions.length > 0,
+      big: monthly.length ? AG_MONTHS[+monthly[0][0].slice(5, 7) - 1] : 'Unavailable',
+      sub: monthly.length ? `${agFmtNum(monthly[0][1])} interactions` : 'busiest month',
+      qualifier: `${agFmtNum(interactionDays)} days with interactions`,
       lines: [
-        `${agFmtNum(monthly[0]?.[1] || 0)} interactions that month`,
         `${agFmtNum(interactionDays)} days with interactions`,
-        `${best} day interaction streak`,
+        `${agFmtNum(recordedActivityDays)} days with recorded activity`,
+        `${best} day interaction streak · ${recordedStreak} day recorded streak`,
         `${top.length} creators reached`
       ],
-      note: `Dated interactions across ${selectedSpan}.`,
-      chart: { daily, monthly, year: yearMatch, uniqueCreators: top.length }
+      note: `Based on recorded actions across ${selectedSpan}.`,
+      chart: { daily, monthly, year: yearMatch, uniqueCreators: top.length, monthlySubtotals: [...monthlySubtotals.entries()] }
     },
     {
-      id: 'creators', title: 'Creators',
+      id: 'creators', title: 'Creators', badge: 'DERIVED', eligible: top.length > 0,
       big: top.length ? alias(top[0][0]) : 'Unavailable',
-      sub: 'your inner circle',
-      lines: list(top, 10),
+      sub: 'led the list.',
+      lines: top.slice(0, 5).map(([x, y]) => `${alias(x)}:${agFmtNum(y)} pts`),
       creatorsList: top.slice(0, 10).map(([x, y], idx) => ({
         rank: idx + 1,
         name: alias(x),
@@ -399,114 +468,105 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
         breakdown: creatorParts(x),
         groups: [topMap.get(x).postLikes, topMap.get(x).commentLikes + topMap.get(x).comments, topMap.get(x).reactions, topMap.get(x).saves].filter(Boolean).length
       })),
-      note: 'Score: post/comment like & reaction +1, save +2, comment +3. Tie-break: events, then handle. Chats excluded.'
+      note: mask ? 'Public activity only. Names hidden.' : 'Public activity only. Real handles shown.',
     },
     {
-      id: 'saves', title: 'Saves',
+      id: 'saves', title: 'Saves', badge: 'COUNTED', eligible: publicFound.has(3),
       big: count(3),
       sub: 'posts saved',
+      qualifier: actions.length && publicFound.has(3) ? `${((saves.length * 100) / actions.length).toFixed(1)}% of your interactions` : 'No saved posts recorded',
       lines: [
-        ...list(saved, 3),
-        'Top month · ' + (saves.length ? agMonthLabel(agRank(saves, e => e.d.slice(0, 7))[0][0]) : 'Unavailable'),
-        'Oldest in period · ' + (oldestSaveInPeriod?.d || 'Unavailable'),
-        saves.length ? `${(saves.length / saveSpanDays).toFixed(1)}/day across ${saveSpanDays} days in span` : ''
+        `First save in period · ${oldestSaveInPeriod?.d || 'Unavailable'}`,
+        saves.length ? `Busiest month · ${agMonthLabel(agRank(saves, e => e.d.slice(0, 7))[0][0])}` : '',
+        ...list(saved, 3)
       ].filter(Boolean),
-      note: 'Saved records present at export time within selected dates.'
+      note: 'Saved records present at export time within selected dates.',
+      chart: 'bookmarks'
     },
     {
-      id: 'personality', title: 'Personality',
+      id: 'personality', title: 'Personality', badge: 'PLAYFUL', eligible: persona !== 'Unknown',
       big: persona,
-      sub: 'Just for fun',
-      qualifier: personaWhy,
+      sub: personaWhy,
+      qualifier: 'Just for fun',
       lines: [
-        `${nightPct}% between ${agHourLabel(nightStart)} and ${agHourLabel(nightEnd)}`,
-        w.length ? `${videoDaily.toFixed(1)} videos/day (${confirmedDaily.toFixed(1)} confirmed Reels/day)` : `${agFmtNum(actions.length)} interactions`,
-        `${count(3)} saves · ${count(6)} story reactions`
+        w.length ? `${agFmtNum(reelSummary.confirmed)} Reel views across ${coverageDays} days.` : `${agFmtNum(actions.length)} recorded interactions.`,
+        reelSummary.firstDate ? `${reelSummary.firstDate} to ${reelSummary.lastDate}` : selectedSpan
       ],
       note: 'Threshold uses exact unrounded values. Just for fun.',
-      chart: 'burst'
+      chart: 'corners'
     },
     {
-      id: 'peak', title: 'Peak hour',
+      id: 'peak', title: 'Peak hour', badge: 'COUNTED', eligible: actions.length > 0,
       big: peak,
       sub: peakSub,
       lines: [
         wd.length ? `${AG_WEEK[wd[0][0]]} was busiest` : 'No weekday data',
         `${nightPct}% between ${agHourLabel(nightStart)} and ${agHourLabel(nightEnd)}`,
-        weekends < actions.length ? `${(weekends * 5 / (2 * (actions.length - weekends))).toFixed(1)}× weekend vs weekday rate` : 'No weekday baseline',
+        weekendRatio !== null ? `${weekendRatio.toFixed(1)}× weekend vs weekday rate` : 'No comparison',
         tiedHours.length > 1 ? `Tied hours: ${tiedHours.map(agHourLabel).join(', ')}` : ''
       ].filter(Boolean),
-      note: `Local time in ${zone}. Click Explore for full 24h counts.`,
+      note: `Local time in ${zone}.`,
       chart: { hrs, tiedHours }
     },
     {
-      id: 'reels', title: 'Total Reels Watched',
+      id: 'reels', title: 'Watch history', badge: reelSummary.status === 'recorded' ? 'COUNTED' : 'PARTIAL YEAR', eligible: w.length > 0 || publicFound.has(8),
       big: reelSummary.displayValue,
-      sub: 'Total Reels Watched',
-      qualifier: reelSummary.qualifier,
+      sub: reelSummary.numericTarget !== null ? 'confirmed Reel views' : reelSummary.qualifier,
+      qualifier: reelSummary.firstDate ? `${reelSummary.firstDate} to ${reelSummary.lastDate} · ${coverageDays} days` : reelSummary.qualifier,
       lines: [
-        `${agFmtNum(reelSummary.confirmed)} confirmed Reels + ${agFmtNum(reelSummary.nonReelVideos)} non-Reel + ${agFmtNum(reelSummary.unclassified)} unclassified = ${agFmtNum(reelSummary.combined)} combined`,
-        reelSummary.firstDate ? `${reelSummary.firstDate} → ${reelSummary.lastDate} (${coverageDays} days)` : 'No watch dates',
-        w.length ? `Peak day · ${watchDays[0][0]} (${agFmtNum(watchDays[0][1])})` : '',
-        watched.length ? `Most watched · ${alias(watched[0][0])}` : ''
-      ].filter(Boolean),
-      note: reelSummary.qualifier + '. Bars stack Confirmed Reels and Unclassified/non-Reel views.',
-      chart: { stackedBars, isDailyWatch: useDailyWatch }
+        `Confirmed Reels:${agFmtNum(reelSummary.confirmed)}`,
+        `Other videos:${agFmtNum(reelSummary.nonReelVideos)}`,
+        `Unresolved:${agFmtNum(reelSummary.unclassified)}`,
+        `Recorded views:${agFmtNum(reelSummary.combined)}`
+      ],
+      note: reelSummary.qualifier,
+      chart: { stackedBars, isDailyWatch: useDailyWatch, totals: reelSummary }
     },
     {
-      id: 'sessions', title: 'Sessions',
-      big: w.length ? agFmtNum(binge.length) : 'Unavailable',
-      sub: 'long scroll sessions',
+      id: 'sessions', title: 'Viewing sessions', badge: 'ESTIMATED', eligible: w.length > 0,
+      big: w.length ? agFmtNum(scroll.length) : 'Unavailable',
+      sub: w.length ? 'groups of watched videos' : 'Watch history unavailable',
+      qualifier: w.length ? (binge.length === scroll.length ? `${scroll.length ? Math.round(w.length / scroll.length) : 0} views/group · All ${agFmtNum(binge.length)} qualify as long` : `${agFmtNum(binge.length)} long of ${agFmtNum(scroll.length)} groups`) : '',
       lines: w.length ? [
-        binge.length === scroll.length
-          ? `All ${agFmtNum(scroll.length)} observed sessions met ≥10 views or ≥20 min`
-          : `${agFmtNum(binge.length)} long of ${agFmtNum(scroll.length)} observed watch sessions`,
-        `${scroll.filter(x => late(x.start)).length} started late at night`,
-        `Longest · ${agDurHm(longest.span)} (${longest.n} views)`,
-        `Most in one go · ${scroll.reduce((n, s) => Math.max(n, s.n), 0)} views`,
-        `Modeled total · ${agDurHm(wt)} across ${coverageDays} days`
-      ] : ['Watch history unavailable'],
-      note: `Observed events grouped by >${gapMin}-min gap; duration is modeled.`
+        `${agFmtNum(w.length)} views across ${coverageDays} days · ${agSecFmt(wt)} modeled`,
+        `A gap over ${gapMin} minutes starts a new group.`,
+        `Longest · ${agSecFmt(longest.span)} (${longest.n} views) · ${scroll.filter(x => late(x.start)).length} late`,
+        reelSummary.firstDate ? `${reelSummary.firstDate} to ${reelSummary.lastDate}` : ''
+      ].filter(Boolean) : ['Watch history unavailable'],
+      note: `Estimated from gaps > ${gapMin} min.`,
+      chart: 'dots'
     },
     {
-      id: 'time', title: 'Estimated activity time',
+      id: 'time', title: 'Estimated activity time', badge: 'ESTIMATED', eligible: selected.length > 0,
       big: selected.length ? agDurHm(totalSec) : 'Unavailable',
-      sub: 'estimated activity time',
+      sub: selected.length ? `About ${agFmtNum(Math.round(totalSec / 60 / Math.max(1, recordedActivityDays)))} min per active day` : 'Activity unavailable',
+      qualifier: selected.length ? `${agFmtNum(Math.round(totalSec / 60))} minutes across ${agFmtNum(recordedActivityDays)} days.` : '',
       lines: selected.length ? [
-        `${agFmtNum(recordedActivityDays)} days with recorded activity (${agFmtNum(interactionDays)} with interactions)`,
-        `${agFmtNum(app.length)} activity sessions · ${agDurHm(totalSec / recordedActivityDays)} per activity day`,
-        `${agDurHm(app.reduce((n, s) => Math.max(n, s.sec), 0))} longest estimated session`,
+        'Estimate from recorded activity.',
+        `${agFmtNum(app.length)} activity sessions (10-min break + 60 s).`,
         (beforeWatch.length && beforeWatchSpan > 0 && w.length && coverageDays > 0)
-          ? `${agMins(agSessions(duringWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / coverageDays)}/day during watch window vs ${agMins(agSessions(beforeWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / beforeWatchSpan)}/day earlier`
-          : `10-min break + 60 s/session across ${selectedSpan}`
+          ? `${agSecFmt(agSessions(duringWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / coverageDays)}/day during watch window vs ${agSecFmt(agSessions(beforeWatch, 10, 60).reduce((s, x) => s + x.sec, 0) / beforeWatchSpan)}/day earlier`
+          : `${agFmtNum(interactionDays)} interaction days · ${agFmtNum(recordedActivityDays)} recorded days`
       ] : ['Activity unavailable'],
-      note: `Model estimate from ${selectedSpan} timestamps. Not OS screen time.`,
-      chart: { wm: appMonthly }
+      note: `Model estimate in ${zone}. Not OS screen time.`,
+      chart: 'stripes'
     },
     {
-      id: 'memories', title: 'Memories',
-      big: 'Memories',
+      id: 'memories', title: 'Memories', badge: 'COUNTED', eligible: memLines.length > 0,
+      big: 'Firsts and lasts',
       sub: 'chronological milestones',
       lines: memLines.length ? memLines : ['No dated milestones in period'],
-      note: `Chronological public milestones in ${zone}.`
+      note: `Sorted chronologically in ${zone}.`
     },
     {
-      id: 'keepsake', title: 'Keepsake',
-      big: actions.length ? agFmtNum(actions.length) : 'Unavailable',
-      sub: 'total interactions',
-      qualifier: `${selectedSpan} · ${zone}`,
+      id: 'keepsake', title: 'Keepsake', badge: 'SUMMARY', eligible: selected.length > 0,
+      big: actions.length ? agFmtNum(actions.length) : agFmtNum(selected.length),
+      sub: actions.length ? 'recorded interactions' : 'recorded items',
+      qualifier: periodLabel,
       lines: keepsakeLines,
       note: `Public-safe yearbook summary${isDemo ? ' · Demo sample' : ''}. Chats excluded.`
     }
   ];
-
-  if (!actions.length) {
-    cards[2] = { ...cards[2], big: 'Unavailable', lines: ['No dated interactions here.'], note: 'Likes, comments, story reactions or saves are needed.' };
-    cards[6] = { ...cards[6], big: 'Unavailable', lines: ['No dated interactions here.'], note: 'Likes, comments, story reactions or saves are needed.' };
-  }
-  if (publicStats.bad > 0) {
-    cards[0].note = 'Partial public import. Some records were unreadable or skipped.';
-  }
 
   return Object.freeze({
     isDemo: Boolean(isDemo),
@@ -515,6 +575,9 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     zone,
     mask: Boolean(mask),
     partial: publicStats.bad > 0 || publicStats.budgetExceeded,
+    missingActions,
+    watchInOtherPeriod: w.length === 0 && archiveWatch.length > 0,
+    archiveWatchSpan: archiveWatch.length ? `${archiveWatch[0].d} → ${archiveWatch[archiveWatch.length - 1].d}` : null,
     totalPublicRecords: selected.length,
     totalInteractions: actions.length,
     interactionDays,
@@ -524,13 +587,16 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
     personaWhy,
     peak,
     tiedHours,
+    weekendRatio,
     busy,
     bestStreak: best,
+    recordedStreak,
     activeDays: interactionDays,
     cards: Object.freeze(cards.map(c => Object.freeze({ ...c, lines: Object.freeze([...c.lines]) }))),
     explore: {
       topCreators: top.slice(0, 10).map(([name, pts]) => ({ label: alias(name), pts, breakdown: creatorParts(name) })),
       monthly: monthly.sort((a, b) => a[0].localeCompare(b[0])),
+      monthlySubtotals: [...monthlySubtotals.entries()].sort((a, b) => a[0].localeCompare(b[0])),
       hrs: Array.from({ length: 24 }, (_, h) => [h, new Map(hrs).get(h) || 0]),
       watchSpan: agSpan(w),
       coverageDays
@@ -540,6 +606,6 @@ function agBuildPublicModel({ publicEvents, publicFound, publicStats, duplicates
 
 if (typeof module !== 'undefined' && module.exports) {
   module.exports = {
-    AG_TITLES, agInclusiveDays, agComputeReelSummary, agBuildPublicModel, agLocalizeEvents, agSessions
+    AG_TITLES, agInclusiveDays, agComputeReelSummary, agBuildPublicModel, agLocalizeEvents, agSessions, agSecFmt
   };
 }

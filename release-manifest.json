@@ -1,6 +1,6 @@
 {
   "version": "3.1.0",
-  "buildId": "c5f5f672c09170919671ef8a32895be53685f97361cbb39fdd284391c4da2007",
+  "buildId": "b94bae432e1b693b5b02644179913cc1b4d3f66ead3ccc7ce6f08b701530f5ae",
   "signed": false,
   "note": "Unsigned build manifest. Same-host checksums cannot prove publisher identity.",
   "artifacts": {
@@ -9,88 +9,88 @@
       "sha256": "2542052691646ec3989fc373ccf899fd916ba394e54d6b6d7a36da0a85af40e6"
     },
     "Afterglow.html": {
-      "bytes": 192907,
-      "sha256": "6ca79bc4fc3ac13bdc80d40eeed68c0ac651967d94aaeba2f4cd895a3e786a43"
+      "bytes": 197660,
+      "sha256": "953aa8ee65cf3f485344b9c03df4e2ff9a91b5c20475b1109c0849d99cdc320a"
     },
     "app.png": {
-      "bytes": 24937,
-      "sha256": "86637700d8e3d6376d94ab9ae9dfb84ed63e58eabafeb8bd068568ccf3b67b70"
+      "bytes": 11029,
+      "sha256": "8670e566e8e7b8cc41ec2d316f0461fb93daedcf1d6a03d3fe459c273694b36b"
     },
     "export/index.html": {
-      "bytes": 10926,
-      "sha256": "e5cc7d43ba9ad61c455aee01ccab064c50abf6eb71e3a2a8feb8622e3327a75c"
+      "bytes": 8329,
+      "sha256": "56d5e6907c86101c8ce0f2ada1a16f7d5da40a04051dd722ec2cc0974d66637c"
     },
     "faq/index.html": {
-      "bytes": 3813,
-      "sha256": "36ffca2cb2e6e6cd786aeedecd05d5dc72433e6f213db34a884a7f8c0b18827d"
+      "bytes": 5409,
+      "sha256": "c11460a45fc4c314eef34bdebd3a1a1877524adbea0a409662b2da27513db2a5"
     },
     "index.html": {
-      "bytes": 193737,
-      "sha256": "3591140b20a3e0e972cae574d888f7dd46e0d39f4b6c82a711ab365ff7dff93d"
+      "bytes": 198498,
+      "sha256": "d41c938c22a6b8bcf6c9440d7844193c30ff89cc65366edb786e2f3b26ff3f89"
     },
     "iphone/Afterglow.html": {
-      "bytes": 192907,
-      "sha256": "6ca79bc4fc3ac13bdc80d40eeed68c0ac651967d94aaeba2f4cd895a3e786a43"
+      "bytes": 197660,
+      "sha256": "953aa8ee65cf3f485344b9c03df4e2ff9a91b5c20475b1109c0849d99cdc320a"
     },
     "iphone/app.png": {
-      "bytes": 24937,
-      "sha256": "86637700d8e3d6376d94ab9ae9dfb84ed63e58eabafeb8bd068568ccf3b67b70"
+      "bytes": 11029,
+      "sha256": "8670e566e8e7b8cc41ec2d316f0461fb93daedcf1d6a03d3fe459c273694b36b"
     },
     "iphone/index.html": {
-      "bytes": 193737,
-      "sha256": "3591140b20a3e0e972cae574d888f7dd46e0d39f4b6c82a711ab365ff7dff93d"
+      "bytes": 198498,
+      "sha256": "d41c938c22a6b8bcf6c9440d7844193c30ff89cc65366edb786e2f3b26ff3f89"
     },
     "iphone/manifest.webmanifest": {
       "bytes": 238,
-      "sha256": "909f40dcd8c04cb53a3c53aec53c3981272e9e080c8d44cff51bba6e3eafbe13"
+      "sha256": "33f3a4ac891a6e855f03c2dd194a400298b46d6d98d9196d491601dcec81c610"
     },
     "iphone/parser.worker.js": {
-      "bytes": 29515,
-      "sha256": "15927ae470977d1b70d3b8bb64cd2c4f25f7374dde3f77b7c04674f404002678"
+      "bytes": 29764,
+      "sha256": "7481da04ca3db35ff6938859cdcc74b4c7e7e14bcc171d1ef8bb7ff6e9d4d149"
     },
     "iphone/sw.js": {
-      "bytes": 493034,
-      "sha256": "7255e69e7bc1902c6301adb25f01e7927ea2cecc46336737d85b7505eea92681"
+      "bytes": 486504,
+      "sha256": "443e4334b18dd0e74a641aca84d5e483a152a8748a0c29b4001d30ff2c67171d"
     },
     "llms.txt": {
-      "bytes": 963,
-      "sha256": "6044300d2961c03860712856d4d67ae194b55e3840a73c64d7f3449fbbcbea72"
+      "bytes": 964,
+      "sha256": "c11821fb012e86bef019d6935cebf4250fa35aedfbff1dd9ac5205ff0368c341"
     },
     "manifest.webmanifest": {
       "bytes": 238,
-      "sha256": "909f40dcd8c04cb53a3c53aec53c3981272e9e080c8d44cff51bba6e3eafbe13"
+      "sha256": "33f3a4ac891a6e855f03c2dd194a400298b46d6d98d9196d491601dcec81c610"
     },
     "methods/index.html": {
-      "bytes": 4139,
-      "sha256": "ce2c4fe1e9370745947ea022df25a416cc428eeefa7de82f2710e4f55f68a3de"
+      "bytes": 6204,
+      "sha256": "6059c9fb2f0ad24992516861dc8627e35da58b969d024d624e424cd007c3a334"
     },
     "og.png": {
-      "bytes": 451490,
-      "sha256": "c0f94613dce83c7ce063c9ff7e82cc00731d24addff4c4efefdc2e774f825860"
+      "bytes": 27399,
+      "sha256": "6051b709e48b22fa3de12a90044b4414e75b424d5fbba377e2c43415549903e4"
     },
     "parser.worker.js": {
-      "bytes": 29515,
-      "sha256": "15927ae470977d1b70d3b8bb64cd2c4f25f7374dde3f77b7c04674f404002678"
+      "bytes": 29764,
+      "sha256": "7481da04ca3db35ff6938859cdcc74b4c7e7e14bcc171d1ef8bb7ff6e9d4d149"
     },
     "privacy/index.html": {
-      "bytes": 3947,
-      "sha256": "75f291ab87072cd4123a4583afb12f7a93663cbb620092225e2b0eee616a25e5"
+      "bytes": 5414,
+      "sha256": "90036bf51bdfbca564383362a10587ef0d5d13f31b179318ba7ea5374bb8eb0d"
     },
     "robots.txt": {
       "bytes": 79,
       "sha256": "9a3d84426dedd70d67e00c3565a7ce92ff15a9dbcd6b845471111b8229f8df79"
     },
     "security/index.html": {
-      "bytes": 3580,
-      "sha256": "d0e9c6c4605c0d21ba3968ceffb863566e369ac5fdd84b4c10c9d53efb71ee16"
+      "bytes": 4990,
+      "sha256": "ad0d85b3537ae564853fec1674ed1eb7a60ea94b09f16ccde1335151dd388d2c"
     },
     "sitemap.xml": {
       "bytes": 506,
       "sha256": "2f16167721ec2c8a5677c6727f4a266a940c8cf5e8708a66e8ce63c1c924c4a5"
     },
     "sw.js": {
-      "bytes": 493034,
-      "sha256": "7255e69e7bc1902c6301adb25f01e7927ea2cecc46336737d85b7505eea92681"
+      "bytes": 486504,
+      "sha256": "443e4334b18dd0e74a641aca84d5e483a152a8748a0c29b4001d30ff2c67171d"
     }
   }
 }

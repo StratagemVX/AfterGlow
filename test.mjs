@@ -6,7 +6,7 @@ import { createRequire } from 'node:module';
 
 const require = createRequire(import.meta.url);
 const { agCreateState, agIngestEntry, agReadZip, agIsReelUrl } = require('./src/parser.js');
-const { agInclusiveDays, agComputeReelSummary, agBuildPublicModel, agLocalizeEvents } = require('./src/model.js');
+const { agInclusiveDays, agComputeReelSummary, agBuildPublicModel, agLocalizeEvents, agSecFmt } = require('./src/model.js');
 const { AgPlaybackClock } = require('./src/motion.js');
 
 const read = name => readFileSync('public/' + name, 'utf8');
@@ -48,8 +48,10 @@ assert.equal(unclassRes.status, 'unknown');
 assert.equal(unclassRes.displayValue, 'Unknown');
 assert.equal(unclassRes.numericTarget, null);
 
-// 7. R2: Missing watch history vs explicitly verified zero
-assert.equal(agComputeReelSummary([]).status, 'unknown');
+// 7. R2 / A09: Missing vs out-of-range vs empty watch history vs explicitly verified zero
+assert.equal(agComputeReelSummary([]).status, 'absent');
+assert.equal(agComputeReelSummary([], { watchInOtherPeriod: true, periodLabel: '2026' }).status, 'out-of-range');
+assert.equal(agComputeReelSummary([], { watchSourceSeen: true }).status, 'empty-file');
 const zeroRes = agComputeReelSummary([], { hasVerifiedWatchCoverage: true });
 assert.equal(zeroRes.status, 'verified-zero');
 assert.equal(zeroRes.displayValue, '0');
@@ -260,7 +262,7 @@ for (const [rel, meta] of Object.entries(manifest.artifacts)) {
   assert.equal(m.cards[2].chart.year, 2024);
   assert.equal(m.cards[3].creatorsList[0].groups, 4, 'All 4 contribution groups counted for alpha');
   assert.ok(m.cards[10].lines.some(l => l.includes('First confirmed Reel')));
-  assert.ok(m.cards[11].lines.some(l => l.startsWith('Liked comments:')));
+  assert.ok(m.cards[11].lines.some(l => l.startsWith('Comment likes:')));
   // Missing category reports Unavailable instead of dash
   const mMiss = agBuildPublicModel({
     publicEvents: [{ t: Date.UTC(2026, 0, 1, 12, 0), k: 0, a: 'only_like', r: false }],
@@ -272,4 +274,67 @@ for (const [rel, meta] of Object.entries(manifest.artifacts)) {
   assert.ok(mMiss.cards[1].lines.some(l => l.includes('Unavailable')));
 }
 
-console.log('ALL UNIT & CONTRACT CHECKS PASSED (16 suites, 0 failed)');
+// 17. V.06 accuracy & parser invariants: recordedStreak, agSecFmt, eligible weekendRatio, HTML detection, 1:1-only chats, clock A05
+{
+  assert.equal(agSecFmt(365), '6 min 5 s');
+  assert.equal(agSecFmt(60), '1 min');
+  // Sat Jan 3, Sun Jan 4, Mon Jan 5, 2026: 1 event each => 2 weekend events / 2 weekend days = 1.0 rate; 1 weekday event / 1 weekday = 1.0 rate => 1.0x
+  const wkndEvs = [
+    { t: Date.UTC(2026, 0, 3, 12, 0), k: 0, a: 'u1', r: false },
+    { t: Date.UTC(2026, 0, 4, 12, 0), k: 0, a: 'u1', r: false },
+    { t: Date.UTC(2026, 0, 5, 12, 0), k: 0, a: 'u1', r: false }
+  ];
+  const mWknd = agBuildPublicModel({
+    publicEvents: wkndEvs, publicFound: new Set([0]),
+    publicStats: { bad: 0, budgetExceeded: false }, duplicates: Array(14).fill(0),
+    period: '2026', since: '2026-01-01', until: '2026-12-31', zone: 'UTC',
+    ownerHandle: '', mask: true, gapMin: 5, nightStart: 0, nightEnd: 5,
+    isDemo: false, hasVerifiedWatchCoverage: false, watchSourceSeen: false
+  });
+  assert.equal(mWknd.weekendRatio, 1, 'Weekend vs weekday rate must divide by eligible calendar days in span');
+  // Feb 29 (like) + Mar 1 (watch) -> recordedStreak = 2, bestStreak = 1
+  const streakEvs = [
+    { t: Date.UTC(2024, 1, 29, 10, 0), k: 0, a: 'alpha', r: false },
+    { t: Date.UTC(2024, 2, 1, 9, 0), k: 8, a: 'beta', r: true, watchClass: 'reel' }
+  ];
+  const mStreak = agBuildPublicModel({
+    publicEvents: streakEvs, publicFound: new Set([0, 8]),
+    publicStats: { bad: 0, budgetExceeded: false }, duplicates: Array(14).fill(0),
+    period: '2024', since: '2024-01-01', until: '2024-12-31', zone: 'UTC',
+    ownerHandle: '', mask: true, gapMin: 5, nightStart: 0, nightEnd: 5,
+    isDemo: false, hasVerifiedWatchCoverage: false, watchSourceSeen: true
+  });
+  assert.equal(mStreak.bestStreak, 1);
+  assert.equal(mStreak.recordedStreak, 2);
+  // Out-of-period watch detection
+  const mOutPeriod = agBuildPublicModel({
+    publicEvents: [{ t: Date.UTC(2025, 4, 10, 9, 0), k: 8, a: 'beta', r: true, watchClass: 'reel' }, { t: Date.UTC(2026, 4, 10, 9, 0), k: 0, a: 'alpha', r: false }],
+    publicFound: new Set([0, 8]),
+    publicStats: { bad: 0, budgetExceeded: false }, duplicates: Array(14).fill(0),
+    period: '2026', since: '2026-01-01', until: '2026-12-31', zone: 'UTC',
+    ownerHandle: '', mask: true, gapMin: 5, nightStart: 0, nightEnd: 5,
+    isDemo: false, hasVerifiedWatchCoverage: false, watchSourceSeen: true
+  });
+  assert.equal(mOutPeriod.watchInOtherPeriod, true);
+  // Parser: HTML detection & 1:1-only chat filter
+  const enc = s => new TextEncoder().encode(s);
+  const stHtml = agCreateState(true);
+  await agIngestEntry(stHtml, 'your_instagram_activity/likes/liked_posts.html', 15, async () => enc('<html>hi</html>'));
+  assert.equal(stHtml.htmlExportDetected, true);
+  const stChats = agCreateState(true);
+  const oneOnOne = enc(JSON.stringify({ participants: [{ name: 'me' }, { name: 'pal' }], messages: [{ sender_name: 'pal', timestamp_ms: 1767226200000 }] }));
+  const groupChat = enc(JSON.stringify({ participants: [{ name: 'me' }, { name: 'a' }, { name: 'b' }], messages: [{ sender_name: 'a', timestamp_ms: 1767226200000 }] }));
+  await agIngestEntry(stChats, 'messages/inbox/one_1/message_1.json', oneOnOne.length, async () => oneOnOne);
+  await agIngestEntry(stChats, 'messages/inbox/grp_1/message_1.json', groupChat.length, async () => groupChat);
+  assert.equal(stChats.privateEvents.length, 1, 'Only 1:1 messages retained');
+  assert.equal(stChats.privateStats.skip, 1, 'Group chats skipped');
+  // Clock share pause/resume preserves manual pause (A05)
+  const ck = new AgPlaybackClock({ cardDurationMs: 8500, counterDurationMs: 1200, now: () => 1000 });
+  ck.pause('manual');
+  ck.pause('sharing');
+  ck.resume('sharing');
+  assert.equal(ck.pauseReasons.has('manual'), true);
+  assert.equal(ck.pauseReasons.has('sharing'), false);
+}
+
+console.log('ALL UNIT & CONTRACT CHECKS PASSED (17 suites, 0 failed)');
