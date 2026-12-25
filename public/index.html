@@ -1,5 +1,5 @@
 <!doctype html><html lang=en><meta charset=utf-8><meta name=viewport content="width=device-width,initial-scale=1,viewport-fit=cover">
-<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-BzMyFSVNTs817RheUntFtwGFkgOpBz5uig6QiydyWvg='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
+<meta http-equiv=Content-Security-Policy content="default-src 'none'; connect-src 'none'; style-src 'unsafe-inline'; script-src 'sha256-kX0POrk7Yq7b80x06QRT69MIDecKaPydVro33tXDfwc='; script-src-attr 'none'; worker-src 'self'; manifest-src 'self'; frame-src 'none'; img-src 'self' data: blob:; base-uri 'none'; form-action 'none'; object-src 'none'">
 <meta name=referrer content=no-referrer>
 <meta name=description content="Total Reels Watched — an independent, offline-first Instagram recap that counts confirmed Reel views and activity locally on your device. No login, no uploads, no tracking.">
 <meta name=robots content="index, follow">
@@ -19,25 +19,50 @@
 <title>AfterGlow — Total Reels Watched</title>
 <link rel=manifest href="./manifest.webmanifest"><link rel=icon href="./app.png"><link rel=apple-touch-icon href="./app.png">
 <style>
-:root{--bg:#061114;--surface:#0e2026cc;--ink:#f6f2e8;--muted:#a4c0c6;--accent:#69f0ae;--accent-hover:#8ef5c4;--line:#ffffff20;--lime:#69f0ae;--lavender:#9ecbff;--radius:22px;--ease:cubic-bezier(.22,1,.36,1)}
-:root[data-theme="light"]{--bg:#f4f8f7;--surface:#ffffffdd;--ink:#132328;--muted:#486168;--accent:#0e7a5d;--accent-hover:#095c46;--line:#13232820;--lime:#aef5cf;--lavender:#c7e0ff}
+:root{--bg:#061114;--surface:#0c1c22e0;--surface-2:#122931;--ink:#f6f2e8;--muted:#9fb9c0;--accent:#69f0ae;--accent-ink:#071914;--accent-hover:#8ef5c4;--line:#ffffff22;--lime:#69f0ae;--lavender:#9ecbff;--danger:#ff7a66;--radius:22px;--ease:cubic-bezier(.22,1,.36,1)}
+:root[data-theme="light"]{--bg:#f4f8f7;--surface:#ffffffe8;--surface-2:#eef5f3;--ink:#132328;--muted:#486168;--accent:#0e7a5d;--accent-ink:#ffffff;--accent-hover:#095c46;--line:#13232820;--lime:#aef5cf;--lavender:#c7e0ff;--danger:#c23618}
 :root[data-theme="dark"] body{background:#061114}
 :root[data-theme="light"] body{background:radial-gradient(ellipse 80% 45% at 78% 14%,#aef5cf55,transparent 65%),radial-gradient(ellipse 65% 40% at 15% 4%,#c7e0ff55,transparent 60%),var(--bg)}
 .stat{background:linear-gradient(135deg,#8ff5c6 0%,#52e3a4 100%)!important;color:#0b1e1a!important;border:1px solid #ffffff30!important}
-.setupTop,.packTop{display:grid;grid-template-columns:1fr 1.1fr;gap:18px;align-items:stretch;margin:16px 0}
+.setupTop,.packTop{display:grid;grid-template-columns:1fr 1.15fr;gap:20px;align-items:stretch;margin:16px 0}
 .setupTop > *,.packTop > *{margin:0!important}
+.setupForm{display:grid;gap:14px}
+.setupRow{display:grid;grid-template-columns:1fr 1fr;gap:12px}
+.setupField{display:flex;flex-direction:column;align-items:stretch;text-align:left;gap:6px;margin:0;font-size:13px;font-weight:700;color:var(--muted)}
+.setupField input,.setupField select{width:100%;font-weight:500;color:var(--ink)}
+.setupToggle{display:flex;align-items:flex-start;gap:10px;padding:12px 14px;margin:0;border-radius:14px;background:var(--surface-2);border:1px solid var(--line);font-size:14px;line-height:1.4;cursor:pointer;transition:border-color .2s var(--ease),background .2s ease}
+.setupToggle:hover{border-color:var(--accent)}
+.setupToggle input[type=checkbox]{flex:0 0 auto;margin-top:2px}
+.setupPrivBox{display:grid;gap:10px;padding:14px;border-radius:16px;background:var(--surface-2);border:1px solid var(--line)}
+.fineTune{padding:12px 16px!important;margin:0!important;border-radius:14px!important;background:var(--surface-2)!important;border:1px solid var(--line)!important;box-shadow:none!important}
+.fineTune summary{font-size:14px;color:var(--ink)}
+.fineTuneGrid{display:grid;gap:10px;margin-top:10px}
+.setupActions{display:flex;align-items:center;justify-content:space-between;gap:12px;flex-wrap:wrap;padding-top:6px;border-top:1px solid var(--line)}
+#setup.anim section,#setup.anim .stat{animation:setupRise .45s var(--ease) both}
+@keyframes setupRise{from{opacity:0;transform:translateY(14px)}to{opacity:1;transform:none}}
+@media(max-width:540px){.setupRow{grid-template-columns:1fr}}
 .filmGrid{display:grid;grid-template-columns:210px 1fr;gap:22px;align-items:center}
-.filmPhone{width:190px;margin:auto;background:#0a181d;border:2px solid #69f0ae44;border-radius:24px;padding:12px;box-shadow:0 16px 36px #00000055}
+.filmPhone{width:190px;margin:auto;background:#0a181d;border:2px solid #69f0ae44;border-radius:24px;padding:10px;box-shadow:0 16px 36px #00000055}
 .filmPhone svg{width:100%;height:auto;display:block}
-@media(max-width:860px){.setupTop,.packTop,.filmGrid{grid-template-columns:1fr}.filmPhone{width:165px}}
-:root[data-theme="dark"] .author,:root[data-theme="dark"] button,:root[data-theme="dark"] a.btn,:root[data-theme="dark"] .pill{background:#ffffff12;border-color:#ffffff24;color:var(--ink)}
-:root[data-theme="dark"] button:hover,:root[data-theme="dark"] a.btn:hover{background:#ffffff24}
-:root[data-theme="dark"] .go{background:#f7efe2;color:#141013}
-:root[data-theme="dark"] .go:hover{background:#d4fa77;color:#141013}
-:root[data-theme="dark"] input:not([type=checkbox]),:root[data-theme="dark"] select{background:#241c20;color:var(--ink);border-color:#ffffff2b}
-:root[data-theme="dark"] .steps div,:root[data-theme="dark"] #illustration,:root[data-theme="dark"] .trustMini div{background:#ffffff0d;color:var(--ink);border-color:#ffffff1c}
+.filmPhone.anim svg{animation:filmEnter .36s var(--ease) both}
+@keyframes filmEnter{from{opacity:0;transform:translateY(10px) scale(.97)}to{opacity:1;transform:none}}
+.tapPulse{animation:tapGlow 1.6s ease-in-out infinite}
+@keyframes tapGlow{0%,100%{stroke-opacity:.9;filter:drop-shadow(0 0 0 #69f0ae)}50%{stroke-opacity:1;filter:drop-shadow(0 0 6px #69f0ae88)}}
+@media(max-width:860px){.setupTop,.packTop,.filmGrid{grid-template-columns:1fr}.filmPhone{width:168px}}
+:root[data-theme="dark"] .author,:root[data-theme="dark"] button,:root[data-theme="dark"] a.btn,:root[data-theme="dark"] .pill{background:#122931cc;border-color:#ffffff24;color:var(--ink)}
+:root[data-theme="dark"] button:hover,:root[data-theme="dark"] a.btn:hover{background:#1a3944;border-color:#69f0ae66}
+:root[data-theme="dark"] .pill.ok{background:#0b2a23;color:#69f0ae;border-color:#69f0ae55}
+:root[data-theme="dark"] .pill.ok:before{background:#69f0ae}
+:root[data-theme="dark"] .pill.warn{background:#2d1f0c;color:#ffd080;border-color:#ffd08055}
+:root[data-theme="dark"] .go{background:var(--accent);color:var(--accent-ink);box-shadow:0 10px 26px #69f0ae30}
+:root[data-theme="dark"] .go:hover{background:var(--accent-hover);color:var(--accent-ink);box-shadow:0 14px 32px #69f0ae4a}
+#forget,#concealWipe,#deleteDuringExport{border-color:#ff7a6655!important}
+#forget:hover,#concealWipe:hover,#deleteDuringExport:hover{background:#3a1919!important;border-color:#ff7a66aa!important;color:#ffd7d0!important}
+:root[data-theme="dark"] input:not([type=checkbox]),:root[data-theme="dark"] select{background:var(--surface-2);color:var(--ink);border-color:#ffffff2b;transition:border-color .18s ease,box-shadow .18s ease}
+:root[data-theme="dark"] input:not([type=checkbox]):focus,:root[data-theme="dark"] select:focus{border-color:var(--accent);box-shadow:0 0 0 3px #69f0ae28;outline:none}
+:root[data-theme="dark"] .steps div,:root[data-theme="dark"] #illustration{background:var(--surface-2);color:var(--ink);border-color:var(--line)}
 :root[data-theme="dark"] .deckRing{border-color:#ffffff22}
-:root[data-theme="dark"] .steps b{color:#1d1826}
+:root[data-theme="dark"] .steps b{background:var(--accent);color:var(--accent-ink)}
 section,details,.honestCard,.howCard{backdrop-filter:blur(18px);-webkit-backdrop-filter:blur(18px)}
 *{box-sizing:border-box}
 body{margin:auto;background:radial-gradient(ellipse 80% 45% at 78% 14%,#ffd4b068,transparent 65%),radial-gradient(ellipse 65% 40% at 15% 4%,#d9cbff58,transparent 60%),var(--bg);color:var(--ink);font:16px/1.5 Arial,sans-serif;max-width:1180px;padding:0 max(clamp(22px,6vw,76px),env(safe-area-inset-left)) max(6vh,env(safe-area-inset-bottom)) max(clamp(22px,6vw,76px),env(safe-area-inset-right));overflow-x:hidden;overflow-wrap:break-word;-webkit-tap-highlight-color:transparent}
@@ -54,12 +79,12 @@ h2{font-size:clamp(28px,4vw,48px);line-height:1.04;letter-spacing:-.04em}
 h3{font-size:20px;letter-spacing:-.02em}
 p{color:var(--muted);max-width:56ch}
 button,select,input,a{font:inherit;accent-color:var(--accent)}
-button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;cursor:pointer;color:inherit;text-decoration:none;border:1px solid #211e2930;background:#fffdf7aa;font-size:14px;font-weight:700;padding:10px 18px;border-radius:40px;transition:transform .18s var(--ease),background .18s ease,box-shadow .18s ease}
+button,a.btn{display:inline-flex;align-items:center;justify-content:center;gap:6px;min-height:44px;cursor:pointer;color:inherit;text-decoration:none;border:1px solid #211e2930;background:#fffdf7aa;font-size:14px;font-weight:700;padding:10px 18px;border-radius:40px;transition:transform .18s var(--ease),background .18s ease,border-color .18s ease,box-shadow .18s ease}
 button:hover,a.btn:hover{background:#efe8dc;transform:translateY(-1px);box-shadow:0 6px 16px #251d1b12}
 button:active,a.btn:active{transform:translateY(0) scale(.98)}
-.go{background:#211e29;color:#fff;border:none;padding:14px 24px;box-shadow:0 10px 24px #211e292b}.go:hover{background:var(--accent);color:#fff;box-shadow:0 12px 26px #be341638}
+.go{background:var(--accent);color:var(--accent-ink);border:none;padding:14px 24px;box-shadow:0 10px 24px #0e7a5d2e}.go:hover{background:var(--accent-hover);color:var(--accent-ink);box-shadow:0 12px 26px #0e7a5d44}
 button:disabled{opacity:.45;cursor:default;transform:none;box-shadow:none}
-button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid #6b4ce6;outline-offset:3px}
+button:focus-visible,select:focus-visible,input:focus-visible,a:focus-visible{outline:3px solid var(--accent);outline-offset:3px}
 nav{justify-content:flex-start;margin:14px 0}
 section,details{padding:22px;background:var(--surface);border:1px solid var(--line);border-radius:var(--radius);margin:16px 0;box-shadow:0 4px 18px #251d1b0a}
 summary{cursor:pointer;font-weight:700}details[open] summary{margin-bottom:14px}
@@ -133,8 +158,8 @@ body:after{content:'';position:fixed;inset:0;z-index:-1;pointer-events:none;back
 .tagBadge.counted{background:#e3f6e9;color:#1e5638}
 .tagBadge.estimated{background:#fff0df;color:#7a3e00}
 .tagBadge.playful{background:#ece5ff;color:#4a2fa6}
-.miniBarRow{display:grid;grid-template-columns:minmax(72px,96px) 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid #ece5dc;font-size:14px;min-width:0}
-.miniBarTrack{height:10px;border-radius:6px;background:#ece5dc;overflow:hidden;min-width:0}
+.miniBarRow{display:grid;grid-template-columns:minmax(72px,96px) 1fr auto;align-items:center;gap:10px;padding:7px 0;border-bottom:1px solid var(--line);font-size:14px;min-width:0}
+.miniBarTrack{height:10px;border-radius:6px;background:var(--line);overflow:hidden;min-width:0}
 .miniBarFill{height:100%;border-radius:6px;background:var(--accent)}
 .deckRing{position:absolute;left:50%;top:44%;transform:translate(-50%,-50%);border-radius:50%;border:1px dashed #251d1b18;pointer-events:none;z-index:0}
 .deckRing.r1{width:300px;height:300px;animation:slowSpin 38s linear infinite}
@@ -182,7 +207,7 @@ input[type=checkbox]{width:18px;height:18px}
 .poster:hover{transform:none;box-shadow:0 18px 36px #251d1b30}
 .poster canvas,canvas{display:block;width:100%;padding:0;border:none;border-radius:18px}
 .muted{color:var(--muted);font-size:14px}
-.line{display:grid;gap:3px;border-bottom:1px solid #e4ddd5;padding:10px 0}
+.line{display:grid;gap:3px;border-bottom:1px solid var(--line);padding:10px 0}
 #notice{color:#9d240b;font-weight:700;margin-top:10px}
 #viewer{position:fixed;inset:0;z-index:20;background:#09070c;color:#fff;display:grid;justify-items:center;align-content:center;gap:10px;padding:12px;overflow:auto}
 #viewer[hidden],[hidden]{display:none!important}
@@ -307,20 +332,14 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       <h3>Drop your ZIP</h3>
       <div class=drop id=drop>
         <div class=zipCircle>.ZIP</div>
-        <p style="margin:6px auto 12px">Choose JSON format in Instagram. Got multiple parts? Drop them all at once.</p>
-        <button class=go data-action="pick.click()">Choose file →</button>
+        <p style="margin:6px auto 12px">Download your <strong>complete Instagram export in JSON format</strong> (not HTML). Multiple ZIP parts? Select them all at once.</p>
+        <button class=go data-action="pick.click()">Choose export →</button>
         <button data-action="demo()">Use demo data</button>
       </div>
-      <label><input id=chats type=checkbox autocomplete=off> Count one-to-one chats (optional)</label>
-      <p class=muted style="font-size:13px;margin:4px 0 0">Off by default. Message entries are skipped before decompression unless you opt in.</p>
+      <label class=setupToggle><input id=chats type=checkbox autocomplete=off><span><strong>Count one-to-one chats (optional)</strong><br><span class=muted style="font-size:13px">Off by default. Message entries are skipped before decompression unless you opt in.</span></span></label>
       <input id=pick hidden type=file multiple accept=".json,.zip">
       <button hidden id=cancel data-action="cancelImport()">Cancel import</button>
       <div id=notice role=status aria-live=polite></div>
-      <div class=trustMini>
-        <div><strong>In browser</strong><br>Media skipped</div>
-        <div><strong>All JSON</strong><br>Every folder read</div>
-        <div><strong>Clear anytime</strong><br>Zero storage</div>
-      </div>
     </section>
     <details id=guide open>
       <summary>How to get your export</summary>
@@ -345,8 +364,8 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
       <span class=pill id=statusOffline role=status>Checking offline files…</span>
       <span class=pill id=statusTest role=status>Self-test not run</span>
     </div>
-    <p>Save the standalone offline HTML for use without a server or keep this app cached locally.</p>
-    <a class=btn id=portable href="./Afterglow.html" download>Save offline HTML</a>
+    <p>Keep AfterGlow available offline. (For Instagram data itself, always request a <strong>JSON complete ZIP</strong>, not HTML.)</p>
+    <a class=btn id=portable href="./Afterglow.html" download="Afterglow.html">Save portable offline app</a>
     <button id=checkDevice>Run device check</button>
     <button id=removeOffline>Remove offline app cache</button>
     <div id=checks role=status aria-live=polite></div>
@@ -358,28 +377,50 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
   <div class=setupTop>
     <div id=auditHero></div>
     <section>
-      <h3>Configure your recap</h3>
-      <div id=ownershipNote class=muted style="margin-bottom:10px"></div>
-      <label>Period <select id=period></select></label>
-      <label>Compare with <select id=comparePeriod><option value="">None</option></select></label>
-      <div id=dates hidden><label>From <input type=date id=since></label><label>To <input type=date id=until></label></div>
-      <label>Time zone <select id=zone></select></label>
-      <label>Your @username (excluded from creator rankings) <input id=me placeholder="Type @handle if needed" autocomplete=off autocorrect=off autocapitalize=none spellcheck=false></label>
-      <label><input type=checkbox id=showHandles> Show real creator @usernames in cards (masked aliases by default)</label>
-      <label>Auto-clear if idle <select id=idleLimit><option value="0">Off</option><option value="300000">5 min</option><option value="900000">15 min</option><option value="1800000">30 min</option></select></label>
-      <br>
-      <label><input id=dm type=checkbox> Include private chat counts in Explore</label>
-      <div id=identity hidden><label>Your chat display name <select id=sender></select></label></div>
-      <button hidden id=forget>Erase chat data now</button>
-      <div id=dmHelp class=muted></div>
-      <details><summary>Fine-tune estimates</summary>
-        <label>Scroll break <input type=range min=1 max=30 value=5 id=gap><output id=minutes>5</output> min</label>
-        <label>Late night from <select id=night></select></label>
-        <label>until <select id=dawn></select></label>
-      </details>
-      <label><input type=checkbox id=still> Manual story playback</label>
-      <div id=ready aria-live=polite style="margin:6px 0"></div>
-      <button class=go id=unwrap data-action="build()">Play my recap →</button>
+      <div class=row style="margin-bottom:4px">
+        <h3 style="margin:0">Configure your recap</h3>
+        <span class=pill id=setupModeTag>Local · Private</span>
+      </div>
+      <div id=ownershipNote class=muted style="margin-bottom:14px;font-size:13px"></div>
+      <div class=setupForm>
+        <div class=setupRow>
+          <label class=setupField>Period <select id=period></select></label>
+          <label class=setupField>Compare with <select id=comparePeriod><option value="">None</option></select></label>
+        </div>
+        <div id=dates class=setupRow hidden>
+          <label class=setupField>From <input type=date id=since></label>
+          <label class=setupField>To <input type=date id=until></label>
+        </div>
+        <div class=setupRow>
+          <label class=setupField>Time zone <select id=zone></select></label>
+          <label class=setupField>Auto-clear if idle <select id=idleLimit><option value="0">Off</option><option value="300000">5 min</option><option value="900000">15 min</option><option value="1800000">30 min</option></select></label>
+        </div>
+        <label class=setupField>Your @username (excluded from creator rankings) <input id=me placeholder="Type @handle if needed" autocomplete=off autocorrect=off autocapitalize=none spellcheck=false></label>
+        <label class=setupToggle><input type=checkbox id=showHandles><span>Show real creator @usernames in cards (masked aliases by default)</span></label>
+        <div class=setupPrivBox>
+          <label class=setupToggle style="background:transparent;border:none;padding:0"><input id=dm type=checkbox><span><strong>Include private chat counts in Explore</strong><br><span id=dmHelp class=muted style="font-size:13px"></span></span></label>
+          <div id=identity class=setupRow hidden style="align-items:end">
+            <label class=setupField>Your chat display name <select id=sender></select></label>
+            <button hidden id=forget>Erase chat data now</button>
+          </div>
+        </div>
+        <details class=fineTune><summary>Fine-tune estimates</summary>
+          <div class=fineTuneGrid>
+            <label class=setupField>Scroll break: <strong style="color:var(--ink)"><output id=minutes>5</output> min</strong><input type=range min=1 max=30 value=5 id=gap></label>
+            <div class=setupRow>
+              <label class=setupField>Late night from <select id=night></select></label>
+              <label class=setupField>until <select id=dawn></select></label>
+            </div>
+          </div>
+        </details>
+        <div class=setupActions>
+          <label style="margin:0"><input type=checkbox id=still> Manual story playback</label>
+          <div style="display:flex;align-items:center;gap:12px;flex-wrap:wrap">
+            <div id=ready aria-live=polite class=muted style="font-size:13px"></div>
+            <button class=go id=unwrap data-action="build()">Play my recap →</button>
+          </div>
+        </div>
+      </div>
     </section>
   </div>
   <div id=audit></div>
@@ -467,7 +508,7 @@ footer nav a{text-decoration:underline;text-underline-offset:3px;color:inherit}
 <script>
 'use strict';
 const IS_PORTABLE = false;
-const BUILD_ID = '502c80b6ac937116bad63d176a788b42e2b8f8ef8e4edc22737bd9d80020ff4f';
+const BUILD_ID = 'c5f5f672c09170919671ef8a32895be53685f97361cbb39fdd284391c4da2007';
 // AfterGlow local ZIP/JSON parser (no network, no storage, no DOM access)
 'use strict';
 
@@ -2021,34 +2062,34 @@ $('deck').addEventListener('pointerleave', () => {
 // Self-contained animated Instagram-UI walkthrough (zero external video/network)
 const FILM_SCENES = [
   {
-    title: '1. Open Instagram → Menu (☰) → Accounts Center',
-    cap: 'Open the Instagram app, go to your Profile tab, tap the top-right ☰ Settings menu, and open Meta Accounts Center.',
+    title: '1. Instagram → Profile (☰) → Accounts Center',
+    cap: 'Open Instagram on your phone or instagram.com, tap ☰ Settings and activity, then tap Meta Accounts Center at the top.',
     num: '',
-    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#0d1b20" stroke="#69f0ae55" stroke-width="2"/><rect x="64" y="8" width="48" height="6" rx="3" fill="#243c44"/><text x="16" y="32" fill="#f6f2e8" font-size="10" font-weight="700">← Settings and activity</text><rect x="12" y="42" width="152" height="58" rx="10" fill="#173038" stroke="#69f0ae88"/><text x="22" y="59" fill="#69f0ae" font-size="8" font-weight="700" font-family="monospace">META</text><text x="22" y="75" fill="#f6f2e8" font-size="11" font-weight="700">Accounts Center</text><text x="22" y="90" fill="#a4c0c6" font-size="8">Password, security, personal info</text><rect x="12" y="110" width="152" height="28" rx="8" fill="#13252b"/><text x="22" y="128" fill="#a4c0c6" font-size="9">Saved</text><rect x="12" y="144" width="152" height="28" rx="8" fill="#13252b"/><text x="22" y="162" fill="#a4c0c6" font-size="9">Archive</text><rect x="12" y="178" width="152" height="28" rx="8" fill="#13252b"/><text x="22" y="196" fill="#a4c0c6" font-size="9">Your activity</text><rect x="12" y="216" width="152" height="28" rx="8" fill="#69f0ae"/><text x="88" y="234" text-anchor="middle" fill="#0b1e1a" font-size="10" font-weight="900">Tap Accounts Center</text></svg>'
+    phone: '<svg viewBox="0 0 180 272"><rect width="180" height="272" rx="22" fill="#0b0f14" stroke="#69f0ae55" stroke-width="2"/><text x="16" y="18" fill="#9fb9c0" font-size="7" font-family="monospace">9:41</text><text x="148" y="18" fill="#9fb9c0" font-size="7" font-family="monospace">5G</text><text x="14" y="36" fill="#fff" font-size="10.5" font-weight="700">← Settings and activity</text><rect x="12" y="46" width="156" height="62" rx="12" fill="#152b33" stroke="#69f0ae" stroke-width="1.8" class="tapPulse"/><text x="22" y="63" fill="#69f0ae" font-size="7.5" font-weight="700" font-family="monospace">∞ META</text><text x="22" y="79" fill="#fff" font-size="11" font-weight="700">Accounts Center</text><text x="22" y="94" fill="#9fb9c0" font-size="7.5">Password, security, personal details</text><circle cx="152" cy="77" r="9" fill="#69f0ae"/><text x="152" y="80" text-anchor="middle" fill="#071914" font-size="10" font-weight="900">→</text><text x="16" y="124" fill="#7c969d" font-size="7.5" font-weight="700">HOW YOU USE INSTAGRAM</text><rect x="12" y="132" width="156" height="26" rx="8" fill="#121a22"/><text x="22" y="149" fill="#cbd8dc" font-size="8.5">Saved</text><rect x="12" y="164" width="156" height="26" rx="8" fill="#121a22"/><text x="22" y="181" fill="#cbd8dc" font-size="8.5">Archive</text><rect x="12" y="196" width="156" height="26" rx="8" fill="#121a22"/><text x="22" y="213" fill="#cbd8dc" font-size="8.5">Your activity</text><rect x="12" y="232" width="156" height="28" rx="14" fill="#69f0ae"/><text x="90" y="250" text-anchor="middle" fill="#071914" font-size="9.5" font-weight="900">Tap Accounts Center</text></svg>'
   },
   {
-    title: '2. Tap Your information and permissions → Export',
-    cap: 'Inside Accounts Center, tap "Your information and permissions", then choose "Export your information" and "Create export".',
+    title: '2. Export your information → Export to device',
+    cap: 'Go to Your information and permissions → Export your information → Create export → choose your Instagram profile → Export to device.',
     num: '',
-    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#0d1b20" stroke="#69f0ae55" stroke-width="2"/><rect x="64" y="8" width="48" height="6" rx="3" fill="#243c44"/><text x="16" y="32" fill="#f6f2e8" font-size="10" font-weight="700">← Accounts Center</text><rect x="12" y="44" width="152" height="32" rx="8" fill="#13252b"/><text x="22" y="64" fill="#a4c0c6" font-size="9">Personal details</text><rect x="12" y="84" width="152" height="44" rx="10" fill="#173038" stroke="#69f0ae"/><text x="22" y="102" fill="#69f0ae" font-size="9" font-weight="700">Your information &amp; permissions</text><text x="22" y="117" fill="#f6f2e8" font-size="9">→ Export your information</text><rect x="12" y="138" width="152" height="48" rx="10" fill="#69f0ae"/><text x="22" y="159" fill="#0b1e1a" font-size="11" font-weight="900">+ Create export</text><text x="22" y="174" fill="#0b1e1a" font-size="8.5">Select your Instagram profile → Export to device</text><rect x="12" y="196" width="152" height="44" rx="8" fill="#13252b"/><text x="22" y="216" fill="#a4c0c6" font-size="8.5">Profile: @the.suryaputraa</text><text x="22" y="230" fill="#69f0ae" font-size="8">Selected ✓</text></svg>'
+    phone: '<svg viewBox="0 0 180 272"><rect width="180" height="272" rx="22" fill="#0b0f14" stroke="#69f0ae55" stroke-width="2"/><text x="14" y="28" fill="#fff" font-size="10" font-weight="700">← Export your information</text><rect x="12" y="40" width="156" height="44" rx="10" fill="#152b33" stroke="#ffffff22"/><text x="22" y="57" fill="#9fb9c0" font-size="7.5" font-family="monospace">1. ACCOUNT</text><text x="22" y="72" fill="#fff" font-size="10" font-weight="700">Instagram profile · Selected ✓</text><rect x="12" y="92" width="156" height="58" rx="10" fill="#152b33" stroke="#69f0ae" stroke-width="1.8" class="tapPulse"/><text x="22" y="110" fill="#69f0ae" font-size="8" font-weight="700" font-family="monospace">2. DESTINATION</text><text x="22" y="127" fill="#fff" font-size="11" font-weight="900">Export to device ●</text><text x="22" y="141" fill="#9fb9c0" font-size="7.5">Downloads full ZIP directly to Files / Downloads</text><rect x="12" y="158" width="156" height="40" rx="10" fill="#121a22"/><text x="22" y="175" fill="#7c969d" font-size="8.5">Transfer to external service ○</text><text x="22" y="189" fill="#677c82" font-size="7.5">Skip cloud transfer</text><rect x="12" y="216" width="156" height="36" rx="18" fill="#0095f6"/><text x="90" y="238" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="900">Next → Customize export</text></svg>'
   },
   {
-    title: '3. Select Format: JSON & Media quality: Low',
-    cap: 'Before tapping Start export, open Format and switch HTML to JSON! Set Media quality to Low so your download finishes fast.',
+    title: '3. Complete ZIP: All info · All time · JSON (NOT HTML)',
+    cap: 'CRITICAL: Set Customize information → Select All, Date range → All time, Format → JSON (never HTML), and Media quality → Low.',
     num: '',
-    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#0d1b20" stroke="#69f0ae55" stroke-width="2"/><rect x="64" y="8" width="48" height="6" rx="3" fill="#243c44"/><text x="16" y="32" fill="#f6f2e8" font-size="10" font-weight="700">← Confirm your export</text><rect x="12" y="46" width="152" height="32" rx="8" fill="#13252b"/><text x="22" y="65" fill="#f6f2e8" font-size="9">Date range: Last year / All time</text><rect x="12" y="86" width="152" height="52" rx="10" fill="#69f0ae"/><text x="22" y="106" fill="#0b1e1a" font-size="9" font-weight="700">FORMAT (IMPORTANT)</text><text x="22" y="125" fill="#0b1e1a" font-size="13" font-weight="900">JSON ✓  (Not HTML)</text><rect x="12" y="146" width="152" height="36" rx="8" fill="#173038"/><text x="22" y="168" fill="#f6f2e8" font-size="9">Media quality: Low</text><rect x="12" y="196" width="152" height="40" rx="20" fill="#1e90ff"/><text x="88" y="220" text-anchor="middle" fill="#fff" font-size="11" font-weight="900">Start export</text></svg>'
+    phone: '<svg viewBox="0 0 180 272"><rect width="180" height="272" rx="22" fill="#0b0f14" stroke="#69f0ae55" stroke-width="2"/><text x="14" y="26" fill="#fff" font-size="10" font-weight="700">← Confirm export</text><rect x="12" y="36" width="156" height="34" rx="9" fill="#152b33"/><text x="20" y="50" fill="#69f0ae" font-size="7" font-family="monospace">CUSTOMIZE INFO</text><text x="20" y="63" fill="#fff" font-size="8.6" font-weight="700">All info · Complete ZIP ✓</text><rect x="12" y="76" width="156" height="34" rx="9" fill="#152b33"/><text x="20" y="90" fill="#69f0ae" font-size="7" font-family="monospace">DATE RANGE</text><text x="20" y="103" fill="#fff" font-size="8.6" font-weight="700">All time · full archive ✓</text><rect x="12" y="116" width="156" height="68" rx="10" fill="#112b22" stroke="#69f0ae" stroke-width="2" class="tapPulse"/><text x="20" y="132" fill="#69f0ae" font-size="8" font-weight="900" font-family="monospace">FORMAT · SELECT JSON</text><rect x="18" y="138" width="144" height="20" rx="6" fill="#69f0ae"/><text x="26" y="151" fill="#071914" font-size="9.5" font-weight="900">● JSON  (Required ✓)</text><text x="26" y="174" fill="#ff8f7d" font-size="8.5" font-weight="700">✕ HTML  (Do not use HTML)</text><rect x="12" y="190" width="156" height="28" rx="8" fill="#152b33"/><text x="20" y="208" fill="#cbd8dc" font-size="8.3">Media quality: Low (faster download)</text><rect x="12" y="226" width="156" height="34" rx="17" fill="#0095f6"/><text x="90" y="247" text-anchor="middle" fill="#fff" font-size="10.5" font-weight="900">Start export</text></svg>'
   },
   {
-    title: '4. Upload your ZIP — detects @username & all folders',
-    cap: 'Drop the downloaded .zip here. Reads your @username, Reels/videos watched, likes, comments, saves, story reactions, and 1:1 chats locally.',
-    num: '11 / 13',
-    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#69f0ae" stroke="#ffffff55" stroke-width="2"/><text x="16" y="30" fill="#0b1e1a" font-size="8" font-weight="700" font-family="monospace">@THE.SURYAPUTRAA DETECTED</text><text x="16" y="66" fill="#0b1e1a" font-size="32" font-weight="900">2,841</text><text x="16" y="82" fill="#0b1e1a" font-size="9" font-weight="700">Total Reels Watched</text><rect x="14" y="96" width="70" height="42" rx="8" fill="#0b1e1a" fill-opacity=".14"/><text x="20" y="112" fill="#0b1e1a" font-size="8">LIKES</text><text x="20" y="129" fill="#0b1e1a" font-size="13" font-weight="900">3,100</text><rect x="92" y="96" width="70" height="42" rx="8" fill="#0b1e1a" fill-opacity=".14"/><text x="98" y="112" fill="#0b1e1a" font-size="8">SAVES</text><text x="98" y="129" fill="#0b1e1a" font-size="13" font-weight="900">632</text><rect x="14" y="146" width="148" height="46" rx="8" fill="#0b1e1a" fill-opacity=".14"/><text x="20" y="164" fill="#0b1e1a" font-size="8">TOP CREATOR</text><text x="20" y="182" fill="#0b1e1a" font-size="11" font-weight="900">@mira.jpg · @daily_dosa</text><rect x="14" y="202" width="148" height="38" rx="19" fill="#0b1e1a"/><text x="88" y="225" text-anchor="middle" fill="#69f0ae" font-size="10" font-weight="700">Play 12 Animated Cards →</text></svg>'
+    title: '4. Upload complete .zip — all categories read offline',
+    cap: 'When Meta notifies you, download every .zip part locally and drop all parts here. AfterGlow reads all JSON folders on-device.',
+    num: '12 / 12',
+    phone: '<svg viewBox="0 0 180 272"><rect width="180" height="272" rx="22" fill="#69f0ae" stroke="#ffffff55" stroke-width="2"/><text x="16" y="28" fill="#071914" font-size="8" font-weight="900" font-family="monospace">COMPLETE JSON ZIP · LOCAL</text><text x="16" y="64" fill="#071914" font-size="32" font-weight="900">2,841</text><text x="16" y="80" fill="#071914" font-size="9.5" font-weight="700">Total Reels Watched</text><rect x="14" y="94" width="72" height="44" rx="9" fill="#071914" fill-opacity=".14"/><text x="22" y="110" fill="#071914" font-size="7.5" font-weight="700">LIKES</text><text x="22" y="128" fill="#071914" font-size="14" font-weight="900">3,100</text><rect x="94" y="94" width="72" height="44" rx="9" fill="#071914" fill-opacity=".14"/><text x="102" y="110" fill="#071914" font-size="7.5" font-weight="700">SAVES</text><text x="102" y="128" fill="#071914" font-size="14" font-weight="900">632</text><rect x="14" y="146" width="152" height="48" rx="9" fill="#071914" fill-opacity=".14"/><text x="22" y="164" fill="#071914" font-size="7.5" font-weight="700">PUBLIC CATEGORIES</text><text x="22" y="182" fill="#071914" font-size="11" font-weight="900">13 / 13 JSON folders ✓</text><rect x="14" y="210" width="152" height="40" rx="20" fill="#071914" class="tapPulse"/><text x="90" y="234" text-anchor="middle" fill="#69f0ae" font-size="10.5" font-weight="900">Play 12 Animated Cards →</text></svg>'
   },
   {
-    title: '5. Animated 12-card story deck & PNG/ZIP export',
-    cap: 'Swipe all 12 animated cards with real creator @usernames, 364-day calendar, 24h peak clock, keepsake receipt, and 1-click ZIP download.',
+    title: '5. Animated 12-card story & lossless PNG/ZIP save',
+    cap: 'Swipe all 12 yearbook chapters with real @usernames or safe aliases, heatmaps, peak clock, receipt, and explicit PNG/ZIP download.',
     num: '',
-    phone: '<svg viewBox="0 0 176 260"><rect width="176" height="260" rx="22" fill="#0d1b20" stroke="#69f0ae55" stroke-width="2"/><rect x="16" y="34" width="90" height="148" rx="14" transform="rotate(-7 61 108)" fill="#ff6036"/><rect x="70" y="34" width="90" height="148" rx="14" transform="rotate(7 115 108)" fill="#1d32ff"/><rect x="40" y="24" width="96" height="164" rx="14" fill="#2b2059" stroke="#ffffff55"/><text x="52" y="48" fill="#dcd1f5" font-size="8" font-family="monospace">01 / 12 · LIVE</text><text x="52" y="80" fill="#fff" font-size="22" font-weight="900">2,841</text><text x="52" y="96" fill="#ffd670" font-size="8">Total Reels Watched</text><circle cx="88" cy="138" r="20" fill="#ff7849"/><path d="M83 129l15 9-15 9z" fill="#fff"/><rect x="20" y="202" width="136" height="36" rx="18" fill="#69f0ae"/><text x="88" y="224" text-anchor="middle" fill="#0b1e1a" font-size="10" font-weight="900">Download 12 PNGs · ZIP</text></svg>'
+    phone: '<svg viewBox="0 0 180 272"><rect width="180" height="272" rx="22" fill="#0b0f14" stroke="#69f0ae55" stroke-width="2"/><rect x="14" y="34" width="90" height="150" rx="14" transform="rotate(-7 59 109)" fill="#ff6036"/><rect x="76" y="34" width="90" height="150" rx="14" transform="rotate(7 121 109)" fill="#1d32ff"/><rect x="42" y="24" width="96" height="168" rx="14" fill="#2b2059" stroke="#ffffff55"/><text x="54" y="48" fill="#dcd1f5" font-size="8" font-family="monospace">01 / 12 · LIVE</text><text x="54" y="80" fill="#fff" font-size="22" font-weight="900">2,841</text><text x="54" y="96" fill="#ffd670" font-size="8">Total Reels Watched</text><circle cx="90" cy="140" r="20" fill="#ff7849"/><path d="M85 131l15 9-15 9z" fill="#fff"/><rect x="16" y="212" width="148" height="38" rx="19" fill="#69f0ae"/><text x="90" y="235" text-anchor="middle" fill="#071914" font-size="10" font-weight="900">Download 12 PNGs · ZIP</text></svg>'
   }
 ];
 let filmIdx = 0, filmPlaying = false, filmTimer = null;
@@ -2058,7 +2099,10 @@ function renderFilm(i) {
   $('filmLabel').textContent = `Scene ${filmIdx + 1} / ${FILM_SCENES.length}`;
   $('filmTitle').textContent = sc.title;
   $('filmCap').textContent = sc.cap;
+  $('filmPhone').classList.remove('anim');
   $('filmPhone').innerHTML = sc.phone;
+  void $('filmPhone').offsetWidth;
+  $('filmPhone').classList.add('anim');
   $('filmNum').hidden = !sc.num;
   if (sc.num) $('filmNum').textContent = sc.num + ' (demo)';
   Array.from($('filmSteps').children).forEach((btn, k) => {
@@ -2211,12 +2255,12 @@ function stepTo(i) {
   $('walk').hidden = i < 0;
   if (i >= 0) {
     const pages = [
-      [['Profile ☰', 'Profile ☰', 'More → Settings'][deviceChoice], deviceChoice === 0 ? 'Meta Account' : 'Accounts Center', 'Saved', 'Activity'],
+      [['Profile → ☰ → Settings', 'Profile → ☰ → Settings', 'More → Settings'][deviceChoice], deviceChoice === 0 ? 'Meta Accounts Center' : 'Accounts Center', 'Saved', 'Your activity'],
       ['Accounts Center', 'Your information and permissions', 'Personal details', 'Password and security'],
-      ['Export your information', 'Create export', 'Choose Instagram profile', 'Export to device'],
-      ['Confirm export', 'Date range → All time', 'All available information', 'Media quality'],
-      ['Confirm export', 'Format → JSON', 'Low media quality', 'Start export'],
-      ['Available downloads', 'Download ZIP', ['Files → Downloads', 'Save to Files', 'Downloads folder'][deviceChoice]]
+      ['Export your information', 'Create export → Export to device', 'Select Instagram profile', 'Skip external cloud transfer'],
+      ['Confirm export scope', 'All available information · All time', 'Include Reels/Videos, Likes, Saves & Chats', 'Complete archive (avoid partial)'],
+      ['Select file format', 'Format: ● JSON (Required ✓)', '✕ Do NOT pick HTML format', 'Media quality: Low → Start export'],
+      ['Download complete ZIP', 'Save every .zip part locally', ['Files → Downloads', 'Save to Files (On My iPhone)', 'Downloads folder'][deviceChoice], 'Drop all parts into AfterGlow']
     ];
     $('illustration').innerHTML = pages[i].map((x, n) => n === 0 ? '<h3>' + x + '</h3>' : n === 1 ? '<b>' + x + '</b>' : '<span>' + x + '</span>').join('');
   }
@@ -2231,12 +2275,12 @@ function guide(i) {
   deviceChoice = i;
   $('devices').innerHTML = ['Android', 'iPhone', 'Web'].map((x, j) => '<button aria-pressed="' + (j === i) + '" data-action="guide(' + j + ')">' + x + '</button>').join('');
   $('steps').innerHTML = [
-    ['Instagram → Profile → ☰ → <b>Meta Account</b>', 'Instagram → Profile → ☰ → <b>Accounts Center</b>', 'Instagram.com → More → Settings → <b>Accounts Center</b>'][i],
+    ['Instagram → Profile → ☰ → <b>Meta Accounts Center</b>', 'Instagram → Profile → ☰ → <b>Accounts Center</b>', 'Instagram.com → More → Settings → <b>Accounts Center</b>'][i],
     'Your information and permissions → <b>Export your information</b>',
     'Create export → Instagram profile → <b>Export to device</b>',
-    'All available information → date range → <b>All time</b>',
-    'Format → <b>JSON</b> → Low media quality → Start export',
-    'Available downloads → Download → ' + ['Files / Downloads', 'Save to Files', 'Downloads folder'][i]
+    'Customize information → <b>All available info</b> · Date range → <b>All time</b>',
+    'Format → <b>JSON (not HTML!)</b> · Media quality → Low → Start export',
+    'Download every complete <b>.zip</b> part → ' + ['Files / Downloads', 'Save to Files', 'Downloads folder'][i]
   ].map(x => '<div>' + x + '</div>').join('');
   stepTo(-1);
 }
@@ -2301,7 +2345,14 @@ document.addEventListener('pointerdown', touchActivity);
 document.addEventListener('keydown', touchActivity);
 
 function showPage(id) {
-  for (const el of document.querySelectorAll('main')) el.hidden = el.id !== id;
+  for (const el of document.querySelectorAll('main')) {
+    el.hidden = el.id !== id;
+    if (el.id === 'setup' && id === 'setup') {
+      el.classList.remove('anim');
+      void el.offsetWidth;
+      el.classList.add('anim');
+    }
+  }
   if (id === 'home') {
     $('actions').innerHTML = '<button data-action="openGuide()">Export guide</button>';
   } else {
@@ -3734,6 +3785,10 @@ $('checkDevice').onclick = async () => {
     $('checks').textContent = lines.join('\n');
   }
 };
+if ($('chats')) $('chats').checked = false;
+window.addEventListener('pageshow', () => {
+  if (!working && !parsed && $('chats')) $('chats').checked = false;
+});
 initHomeDeck();
 showPage('home');
 </script></html>

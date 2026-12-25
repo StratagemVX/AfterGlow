@@ -35,17 +35,19 @@ def make_info_page(title: str, desc: str, body_html: str) -> str:
         f'<title>{title} | AfterGlow</title>'
         '<link rel="icon" href="../app.png">'
         '<style>'
-        '*{box-sizing:border-box}body{margin:auto;max-width:860px;padding:32px 5vw 64px;background:#faf6eb;color:#251d1b;font:16px/1.6 Arial,sans-serif}'
-        'header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #37271e29;margin-bottom:28px;flex-wrap:wrap}'
-        '.logo{font-size:22px;font-weight:900;letter-spacing:-1px;text-decoration:none;color:inherit}.logo:before{content:"✳︎ ";color:#c23618}'
-        '.author{font-size:14px;font-weight:700}h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.04em;margin:0 0 16px}'
-        'h2{font-size:22px;margin:28px 0 10px}p,li{color:#4a4340;max-width:68ch}section{background:#fffdf7;border:1px solid #251d1b22;border-radius:18px;padding:20px;margin:16px 0}'
-        'a.btn{display:inline-block;padding:10px 18px;border-radius:40px;background:#be3416;color:#fff;text-decoration:none;font-weight:700;font-size:14px}'
-        'nav{display:flex;gap:10px;flex-wrap:wrap;margin-top:24px}nav a{color:#251d1b;text-decoration:underline;text-underline-offset:4px;font-size:14px}'
+        '*{box-sizing:border-box}body{margin:auto;max-width:920px;padding:32px 5vw 64px;background:radial-gradient(ellipse 80% 45% at 80% 10%,#0e3b3866,transparent 62%),#061114;color:#f6f2e8;font:16px/1.6 Arial,sans-serif}'
+        'header{display:flex;align-items:center;justify-content:space-between;gap:12px;padding-bottom:18px;border-bottom:1px solid #ffffff22;margin-bottom:28px;flex-wrap:wrap}'
+        '.logo{font-size:22px;font-weight:900;letter-spacing:-1px;text-decoration:none;color:#f6f2e8}.logo:before{content:"✳︎ ";color:#69f0ae}'
+        '.author{font-size:14px;font-weight:700;padding:5px 12px;border-radius:30px;background:#122931cc;border:1px solid #ffffff24}h1{font-size:clamp(32px,5vw,52px);line-height:1.05;letter-spacing:-.04em;margin:0 0 16px}'
+        'h2{font-size:22px;margin:0 0 12px;color:#f6f2e8}p,li{color:#a4c0c6;max-width:68ch}strong{color:#f6f2e8}code{background:#122931;padding:2px 6px;border-radius:6px;color:#69f0ae}'
+        'section{background:#0c1c22e0;border:1px solid #ffffff20;border-radius:20px;padding:22px;margin:16px 0}'
+        'a.btn{display:inline-flex;align-items:center;padding:11px 20px;border-radius:40px;background:#69f0ae;color:#071914;text-decoration:none;font-weight:800;font-size:14px}'
+        'a.btn:hover{background:#8ef5c4}'
+        'nav{display:flex;gap:12px;flex-wrap:wrap;align-items:center;margin-top:26px}nav a:not(.btn){color:#9fb9c0;text-decoration:underline;text-underline-offset:4px;font-size:14px}nav a:not(.btn):hover{color:#69f0ae}'
         '.device{display:grid;grid-template-columns:repeat(auto-fit,minmax(220px,1fr));gap:14px}'
-        '.step{background:#f4f1e9;border-radius:12px;padding:12px 14px;margin:8px 0}.step b{background:#ddfa8c;padding:2px 5px;border-radius:4px}'
-        'footer{margin-top:40px;padding-top:16px;border-top:1px solid #37271e29;font-size:13px;color:#524d60}'
-        '@media print{body{background:#fff}}'
+        '.step{background:#122931;border:1px solid #ffffff1c;border-radius:16px;padding:14px;margin:8px 0}.step b{background:#69f0ae;color:#071914;padding:2px 6px;border-radius:6px}'
+        'footer{margin-top:40px;padding-top:16px;border-top:1px solid #ffffff22;font-size:13px;color:#8faab1}'
+        '@media print{body{background:#fff;color:#000}section,.step{background:#fff;color:#000;border-color:#ccc}p,li,h2,strong{color:#000}}'
         '</style>'
         '<header><a class="logo" href="../">afterglow</a><span class="author">@the.suryaputraa</span></header>'
         f'<main><h1>{title}</h1>{body_html}'
@@ -58,33 +60,33 @@ def make_info_page(title: str, desc: str, body_html: str) -> str:
 def build_extra_pages() -> dict[str, str]:
     def phone_svg(num: str, head: str, active: str, item1: str, item2: str) -> str:
         return (
-            f'<div class="step" style="text-align:center"><svg viewBox="0 0 180 260" style="width:148px;margin:0 auto 10px;display:block" aria-hidden="true">'
-            '<rect x="8" y="6" width="164" height="248" rx="22" fill="#1e1928" stroke="#37271e" stroke-width="3"/>'
-            '<rect x="18" y="22" width="144" height="216" rx="14" fill="#fffdf7"/>'
-            f'<text x="90" y="48" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#58504d">STEP {num} · {head}</text>'
-            '<rect x="28" y="64" width="124" height="32" rx="8" fill="#f1ece3"/>'
-            f'<text x="90" y="84" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#4a4340">{item1}</text>'
-            '<rect x="28" y="108" width="124" height="40" rx="10" fill="#d4fa77" stroke="#be3416" stroke-width="2.5"/>'
-            f'<text x="90" y="132" text-anchor="middle" font-family="Arial" font-size="11" font-weight="700" fill="#1f1c24">{active}</text>'
-            '<rect x="28" y="160" width="124" height="32" rx="8" fill="#f1ece3"/>'
-            f'<text x="90" y="180" text-anchor="middle" font-family="Arial" font-size="10.5" fill="#4a4340">{item2}</text>'
-            '<circle cx="148" cy="128" r="10" fill="#be3416"/><text x="148" y="132" text-anchor="middle" font-size="11" fill="#fff" font-weight="700">✓</text>'
+            f'<div class="step" style="text-align:center"><svg viewBox="0 0 180 264" style="width:154px;margin:0 auto 10px;display:block" aria-hidden="true">'
+            '<rect x="6" y="4" width="168" height="256" rx="22" fill="#0b0f14" stroke="#69f0ae55" stroke-width="2.5"/>'
+            f'<text x="90" y="34" text-anchor="middle" font-family="monospace" font-size="9.5" font-weight="700" fill="#69f0ae">STEP {num} · {head}</text>'
+            '<rect x="16" y="50" width="148" height="36" rx="9" fill="#152b33"/>'
+            f'<text x="90" y="72" text-anchor="middle" font-family="Arial" font-size="10" fill="#cbd8dc">{item1}</text>'
+            '<rect x="16" y="96" width="148" height="46" rx="11" fill="#69f0ae"/>'
+            f'<text x="90" y="123" text-anchor="middle" font-family="Arial" font-size="10.5" font-weight="800" fill="#071914">{active}</text>'
+            '<rect x="16" y="152" width="148" height="36" rx="9" fill="#152b33"/>'
+            f'<text x="90" y="174" text-anchor="middle" font-family="Arial" font-size="10" fill="#ff9f8e">{item2}</text>'
+            '<rect x="44" y="208" width="92" height="28" rx="14" fill="#0095f6"/>'
+            '<text x="90" y="226" text-anchor="middle" font-family="Arial" font-size="10" font-weight="700" fill="#fff">Continue</text>'
             '</svg>'
             f'<strong>{num} · {active}</strong></div>'
         )
 
     export_html = (
-        '<p>Request your Instagram export in <strong>JSON format</strong> so AfterGlow can read it locally on your device. Requesting the export requires internet; analysing it does not. Below are original schematic phone mockups (no third-party screenshots).</p>'
+        '<p>Request your complete Instagram export as a <strong>JSON ZIP archive (not HTML)</strong> so AfterGlow can read every folder locally on your device. Requesting the export requires internet; analysing it does not.</p>'
         '<section><h2>Six visual steps (Android, iPhone &amp; Web)</h2>'
         '<div class="device">'
-        + phone_svg('01', 'INSTAGRAM', 'Meta Account', 'Profile → ☰', 'Saved & Activity')
-        + phone_svg('02', 'ACCOUNTS CENTER', 'Export your info', 'Personal details', 'Password & security')
-        + phone_svg('03', 'EXPORT', 'Export to device', 'Create export', 'Choose profile')
-        + phone_svg('04', 'DATE RANGE', 'All time', 'Categories', 'All available info')
-        + phone_svg('05', 'FORMAT', 'JSON · Low media', 'Not HTML!', 'Start export')
-        + phone_svg('06', 'DOWNLOADS', 'Save every ZIP', 'Available downloads', 'Local Files folder')
+        + phone_svg('01', 'INSTAGRAM', 'Accounts Center', 'Profile → ☰ Settings', 'Saved & Activity')
+        + phone_svg('02', 'ACCOUNTS CENTER', 'Export your info', 'Your info & permissions', 'Personal details')
+        + phone_svg('03', 'EXPORT', 'Export to device ●', 'Create export', 'Skip cloud transfer')
+        + phone_svg('04', 'COMPLETE ZIP', 'All info · All time', 'Customize information', 'Avoid partial selection')
+        + phone_svg('05', 'FORMAT', '● JSON (Required ✓)', 'Media quality: Low', '✕ Not HTML format')
+        + phone_svg('06', 'DOWNLOADS', 'Save every .zip part', 'Available downloads', 'Local Files / Downloads')
         + '</div>'
-        '<div class="step"><strong>Tip:</strong> On iPhone choose <b>Save to Files</b> (On My iPhone). On Android keep all ZIP parts in local <b>Downloads</b> (not cloud-only placeholders).</div>'
+        '<div class="step"><strong>Tip:</strong> On iPhone choose <b>Save to Files</b> (On My iPhone). On Android keep every `.zip` part locally in <b>Downloads</b> (not cloud-only placeholders). Always verify the downloaded file ends in <code>.zip</code> containing <code>.json</code> files — HTML exports are rejected.</div>'
         '</section>'
     )
     privacy_html = (
