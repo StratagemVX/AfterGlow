@@ -1,0 +1,9 @@
+<manifest xmlns:android="http://schemas.android.com/apk/res/android" package="app.afterglow.privacy" android:versionCode="24" android:versionName="2.1.2">
+ <uses-sdk android:minSdkVersion="26" android:targetSdkVersion="35"/>
+ <application android:label="Afterglow Privacy" android:icon="@drawable/icon" android:theme="@style/App" android:allowBackup="false" android:fullBackupContent="false" android:usesCleartextTraffic="false" android:debuggable="false">
+  <activity android:name=".Main" android:exported="true" android:configChanges="orientation|screenSize|smallestScreenSize|keyboardHidden|uiMode" android:excludeFromRecents="true" android:windowSoftInputMode="adjustResize">
+   <intent-filter><action android:name="android.intent.action.MAIN"/><category android:name="android.intent.category.LAUNCHER"/></intent-filter>
+  </activity>
+  <provider android:name=".Card" android:authorities="app.afterglow.privacy.card" android:exported="false" android:grantUriPermissions="true"/>
+ </application>
+</manifest>

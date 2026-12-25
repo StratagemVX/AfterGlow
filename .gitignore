@@ -9,3 +9,10 @@ local.properties
 node_modules/
 private-data/
 exports/
+
+*.p12
+*.pem
+*.key
+out/
+.vercel/
+!public/Afterglow-2.1.2-recovery.apk

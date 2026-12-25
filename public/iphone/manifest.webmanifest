@@ -1,0 +1,1 @@
+{"name": "Afterglow", "short_name": "Afterglow", "start_url": "/iphone/", "scope": "/iphone/", "display": "standalone", "theme_color": "#f7f5ec", "background_color": "#f7f5ec", "icons": [{"src": "./app.png", "sizes": "512x512", "type": "image/png"}]}

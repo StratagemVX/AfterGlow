@@ -1,17 +1,17 @@
-# AfterGlow
+# AfterGlow 2.1.2
 
-Privacy-first Instagram recap by @the.suryaputraa.
+An offline Instagram recap by @the.suryaputraa. Import an Instagram JSON export or ZIP locally, review confirmed Reel views and activity, and save or share selected cards. Chats are opt-in. Never attach account exports, signing material or private screenshots to issues.
 
-[Existing web app](https://afterglow-recap.karna-5610.chatgpt.site/)
+## Use the app
 
-## Project status
+- Open [the website](https://afterglow-recap.karna-5610.chatgpt.site/) or download [the standalone HTML](public/Afterglow-2.1.2.html) and open it in a browser. Try the demo first.
+- For iPhone, open the website’s iPhone link in Safari online, wait for offline readiness and add it to the Home Screen.
+- [Android Privacy edition](public/Afterglow-2.1.2-recovery.apk) is a separate install from 2.1.1. The Android 15 emulator encountered a WebView crash. The recovery screen lets you save the offline HTML. Full native verification is incomplete. See the [test report](docs/Afterglow-2.1.2-Report.md).
 
-Source recovery in progress. This repository is not yet a complete or reproducible release. Android and iOS device verification remains pending.
+## Run and verify
 
-## Privacy goals
+Run `python3 verify.py` to check release integrity. Serve only the public folder with `python3 -m http.server 8080 --bind 127.0.0.1 --directory public`. The iPhone service worker requires HTTPS or localhost. Vercel serves public as static files without a backend.
 
-Process Instagram exports locally, avoid telemetry and account credentials, and exclude personal exports and signing keys from version control. Android builds must request no INTERNET permission. Web hosting may receive ordinary page requests; offline availability depends on browser storage.
+## Build Android
 
-## Security
-
-Do not submit private exports, chat contents, credentials or signing material in issues or pull requests.
+Use Linux, Java, Android platform 35, Build Tools 35, ECJ 3.38.0 and zip. Set SDK to the directory with ecj-3.38.0.jar, JAR to android.jar and TOOLS to the build tools folder. Provide KEYSTORE and PASS securely in the environment. Run `cd recovery && bash build.sh`. Your signing certificate must match the installed app for an in-place update. Never commit keys or passwords.
