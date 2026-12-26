@@ -1,0 +1,57 @@
+[
+  {
+    "file": "DMSans_400Regular.woff",
+    "sha": "d624d6ed3af3a220961b291677e2143ecac2b838",
+    "size": 21284
+  },
+  {
+    "file": "DMSans_700Bold.woff",
+    "sha": "be33f304599696b199392c042b9eeb89e8f57b0f",
+    "size": 21388
+  },
+  {
+    "file": "PlayfairDisplay_400Regular_Italic.woff",
+    "sha": "5fd7e9403bcb3a1327c34a780b56db3e4f70fe06",
+    "size": 29324
+  },
+  {
+    "file": "step0.jpg",
+    "sha": "968546046e1c966dee39c631ab55087e0885eb75",
+    "size": 40465
+  },
+  {
+    "file": "step1.jpg",
+    "sha": "347a24fe92f354b02bffbee9178927a01d0bd5c4",
+    "size": 41569
+  },
+  {
+    "file": "step2.jpg",
+    "sha": "0a67eae1565ebfb731cb2710c073c2e1bd2ea658",
+    "size": 47906
+  },
+  {
+    "file": "step3.jpg",
+    "sha": "70cc96f7bbfe97569baf6e4afef1a3d215f5c2f3",
+    "size": 42208
+  },
+  {
+    "file": "step4.jpg",
+    "sha": "97072e14a6100a9ea4b0cd0689a7d357aafef500",
+    "size": 26690
+  },
+  {
+    "file": "step5.jpg",
+    "sha": "30d60c7bfae88b3651b97c24d1217610301b9357",
+    "size": 20403
+  },
+  {
+    "file": "step6.jpg",
+    "sha": "81baa320bd9405fac97aed2958c0ac799e76dcf0",
+    "size": 29341
+  },
+  {
+    "file": "step8.jpg",
+    "sha": "37d48d474b344d7832f8fa0ad02577674eae9d6d",
+    "size": 48265
+  }
+]
