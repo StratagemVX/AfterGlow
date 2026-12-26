@@ -1,0 +1,11 @@
+# AfterGlow
+
+> An independent, offline-first Instagram recap web app that counts confirmed Total Reels Watched locally in your browser. Zero uploads, zero logins, zero analytics.
+
+## Key Pages
+- [Home](https://afterglow-recap.vercel.app/): Launch AfterGlow, run the synthetic demo, or import an Instagram JSON export.
+- [Export Guide](https://afterglow-recap.vercel.app/export/): Nine-step instructions to request your Instagram JSON export.
+- [Privacy](https://afterglow-recap.vercel.app/privacy/): Local processing, opt-in private chat metadata handling, and deletion limits.
+- [Security](https://afterglow-recap.vercel.app/security/): Content Security Policy (`connect-src 'none'`), worker isolation, and reporting.
+- [Methods](https://afterglow-recap.vercel.app/methods/): Exact rules for Total Reels Watched, inclusive calendar days, and session estimates.
+- [FAQ](https://afterglow-recap.vercel.app/faq/): Common questions about offline use and Reel counts.

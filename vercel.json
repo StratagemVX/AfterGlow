@@ -2,16 +2,31 @@
   "framework": null,
   "outputDirectory": "public",
   "headers": [
-    {"source": "/(.*)", "headers": [
-      {"key":"Referrer-Policy","value":"no-referrer"},
-      {"key":"X-Content-Type-Options","value":"nosniff"},
-      {"key":"X-Frame-Options","value":"DENY"},
-      {"key":"Permissions-Policy","value":"camera=(), microphone=(), geolocation=()"}
-    ]},
-    {"source":"/iphone/sw.js","headers":[{"key":"Cache-Control","value":"no-cache"}]},
-    {"source":"/Afterglow-2.1.2-recovery.apk","headers":[
-      {"key":"Content-Type","value":"application/vnd.android.package-archive"},
-      {"key":"Content-Disposition","value":"attachment; filename=\"Afterglow-2.1.2-recovery.apk\""}
-    ]}
+    {
+      "source": "/(.*)",
+      "headers": [
+        { "key": "Referrer-Policy", "value": "no-referrer" },
+        { "key": "X-Content-Type-Options", "value": "nosniff" },
+        { "key": "X-Frame-Options", "value": "DENY" },
+        { "key": "Permissions-Policy", "value": "camera=(), microphone=(), geolocation=()" },
+        { "key": "Content-Security-Policy", "value": "frame-ancestors 'none'" },
+        { "key": "Strict-Transport-Security", "value": "max-age=63072000; includeSubDomains" }
+      ]
+    },
+    {
+      "source": "/sw.js",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/iphone/sw.js",
+      "headers": [{ "key": "Cache-Control", "value": "no-cache" }]
+    },
+    {
+      "source": "/parser.worker.js",
+      "headers": [
+        { "key": "Content-Type", "value": "application/javascript; charset=utf-8" },
+        { "key": "Content-Security-Policy", "value": "default-src 'none'; connect-src 'none'; script-src 'self'" }
+      ]
+    }
   ]
 }

@@ -15,4 +15,6 @@ exports/
 *.key
 out/
 .vercel/
-!public/Afterglow-2.1.2-recovery.apk
+.vercel
+
+*.mp4

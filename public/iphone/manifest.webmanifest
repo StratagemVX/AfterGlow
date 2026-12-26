@@ -1,1 +1,1 @@
-{"name": "Afterglow", "short_name": "Afterglow", "start_url": "/iphone/", "scope": "/iphone/", "display": "standalone", "theme_color": "#f7f5ec", "background_color": "#f7f5ec", "icons": [{"src": "./app.png", "sizes": "512x512", "type": "image/png"}]}
+{"name": "AfterGlow", "short_name": "AfterGlow", "start_url": "./", "scope": "./", "display": "standalone", "theme_color": "#FAF8F0", "background_color": "#FAF8F0", "icons": [{"src": "./app.png", "sizes": "512x512", "type": "image/png"}]}

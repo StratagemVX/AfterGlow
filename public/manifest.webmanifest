@@ -1,0 +1,1 @@
+{"name": "AfterGlow", "short_name": "AfterGlow", "start_url": "./", "scope": "./", "display": "standalone", "theme_color": "#FAF8F0", "background_color": "#FAF8F0", "icons": [{"src": "./app.png", "sizes": "512x512", "type": "image/png"}]}

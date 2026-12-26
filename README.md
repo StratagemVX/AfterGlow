@@ -1,17 +1,28 @@
-# AfterGlow 2.1.2
+# AfterGlow
 
-An offline Instagram recap by @the.suryaputraa. Import an Instagram JSON export or ZIP locally, review confirmed Reel views and activity, and save or share selected cards. Chats are opt-in. Never attach account exports, signing material or private screenshots to issues.
+An independent, offline-first Instagram recap by `@the.suryaputraa`. **Total Reels Watched** is the primary headline and first result of every recap — counting only confirmed recorded Reel views locally in your browser. No login, no uploads, no analytics, no backend.
 
-## Use the app
+> **Disclaimer**: AfterGlow is an independent tool for analysing your own Instagram export. It is not affiliated with or endorsed by Instagram or Meta.
 
-- Open [the website](https://afterglow-recap.karna-5610.chatgpt.site/) or download [the standalone HTML](public/Afterglow-2.1.2.html) and open it in a browser. Try the demo first.
-- For iPhone, open the website’s iPhone link in Safari online, wait for offline readiness and add it to the Home Screen.
-- [Android Privacy edition](public/Afterglow-2.1.2-recovery.apk) is a separate install from 2.1.1. The Android 15 emulator encountered a WebView crash. The recovery screen lets you save the offline HTML. Full native verification is incomplete. See the [test report](docs/Afterglow-2.1.2-Report.md).
+## Build & Verify (Clean Checkout)
 
-## Run and verify
+```bash
+python verify.py --build   # Regenerate deterministic LF-normalized outputs & release-manifest.json
+python verify.py           # Verify artifacts, CSP SHA-256 script hashes, and zero APK policy
+node test.mjs              # Run unit, privacy, Section 6A, clock, SW, and manifest tests
+python smoke.py            # Run Playwright Chromium online, cold-offline restart, and file:// tests
+```
 
-Run `python3 verify.py` to check release integrity. Serve only the public folder with `python3 -m http.server 8080 --bind 127.0.0.1 --directory public`. The iPhone service worker requires HTTPS or localhost. Vercel serves public as static files without a backend.
+## Public Routes & Artifacts
 
-## Build Android
+- `public/index.html` — Hosted web app (requires HTTPS or `localhost` for service worker offline prep).
+- `public/Afterglow.html` — Standalone portable HTML file (opens directly via `file://` with no server or network).
+- `public/export/`, `public/privacy/`, `public/security/`, `public/methods/`, `public/faq/` — Static documentation routes.
+- `public/iphone/` — Legacy iPhone PWA scope compatibility.
+- `release-manifest.json` — Deterministic SHA-256 manifest (**unsigned**).
 
-Use Linux, Java, Android platform 35, Build Tools 35, ECJ 3.38.0 and zip. Set SDK to the directory with ecj-3.38.0.jar, JAR to android.jar and TOOLS to the build tools folder. Provide KEYSTORE and PASS securely in the environment. Run `cd recovery && bash build.sh`. Your signing certificate must match the installed app for an in-place update. Never commit keys or passwords.
+## Documentation
+
+- [STATUS.md](STATUS.md) · [RELEASE-CHECKLIST.md](RELEASE-CHECKLIST.md) · [THREAT-MODEL.md](THREAT-MODEL.md)
+- [PRIVACY.md](PRIVACY.md) · [SECURITY.md](SECURITY.md)
+- [ASSET-LICENSES.md](ASSET-LICENSES.md) · [THIRD-PARTY-NOTICES.md](THIRD-PARTY-NOTICES.md) · [ORIGINALITY-REVIEW.md](ORIGINALITY-REVIEW.md)
