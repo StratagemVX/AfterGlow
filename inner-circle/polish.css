@@ -104,3 +104,8 @@ dialog .row>*:not(button),.rank b{min-width:0}
 #scene{touch-action:pan-y;user-select:none;-webkit-user-select:none}
 @media(max-width:400px){.rankTabs button{min-width:0;padding-inline:5px}.rank{gap:6px}.viewer .row button{padding-inline:4px}}
 @media(prefers-reduced-motion:reduce){*,*::before,*::after{animation:none!important;transition:none!important;scroll-behavior:auto!important}}
+
+#nativeShare[hidden]{display:none}
+.row:has(#nativeShare){flex-wrap:wrap;justify-content:center}
+.rankTabs{display:grid;grid-template-columns:repeat(4,minmax(0,1fr))}
+@media(max-width:430px){.rankTabs{grid-template-columns:1fr 1fr}.rankTabs button{min-height:44px}}

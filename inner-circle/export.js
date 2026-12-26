@@ -17,7 +17,7 @@ function bundle(items){
 let bundleUrl
 function clearBundle(){if(bundleUrl){URL.revokeObjectURL(bundleUrl);bundleUrl=null}}
 function exportCards(){
- pane('Save a collection','<p>Choose chapters for a ZIP of 1080 × 1920 PNGs. Inner circle includes all Public and Stories pages. Select Chats for private pages. Names are hidden by default.</p><label><input type=checkbox checked id=mask> Hide names</label><div id=choices>'+cards.map(([title],i)=>'<label><input type=checkbox value="'+i+'" '+(title==='Chats'?'':'checked')+'> '+esc(title)+'</label>').join('')+'</div><div class="row controls"><button onclick="gallery()">Back</button><button id=buildZip class=primary>Save ZIP</button></div>')
+ pane('Save a collection','<p>Choose chapters for a ZIP of 1080 × 1920 PNGs. Inner circle includes Content, Public and Stories pages. Select Chats for private pages. Names are hidden by default.</p><label><input type=checkbox checked id=mask> Hide names</label><div id=choices>'+cards.map(([title],i)=>'<label><input type=checkbox value="'+i+'" '+(title==='Chats'?'':'checked')+'> '+esc(title)+'</label>').join('')+'</div><div class="row controls"><button onclick="gallery()">Back</button><button id=buildZip class=primary>Save ZIP</button></div>')
  let btn=$('buildZip')
  let ready=document.createElement('a');ready.className='primary btn';ready.download='Afterglow.zip';ready.style.display='none';btn.after(ready)
  function invalidate(){clearBundle();ready.style.display='none';btn.style.display='';btn.textContent='Prepare ZIP'}
@@ -28,7 +28,7 @@ function exportCards(){
  let jobs=ids.flatMap(i=>{
  let t=cards[i][0]
  if(!['Inner circle','Chats'].includes(t))return [{i}]
- let sets=t==='Chats'?[1]:real?[0,2]:[0,1,2]
+ let sets=t==='Chats'?[1]:real?[0,2,3]:[0,1,2,3]
  return sets.flatMap(m=>pageNames(m).map((_,page)=>({i,view:{m,page}})))
 })
 if(!jobs.length){btn.textContent='Pick a card';return}

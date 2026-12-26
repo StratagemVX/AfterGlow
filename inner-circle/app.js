@@ -43,7 +43,7 @@ if(title==='Activity'||title==='Streak'){
  g.fillRect(-170,y,288*(amount/entries[0][1])*Math.min(1,p*1.45-j*.11<0?0:p*1.45-j*.11),25)
  text(fmt(amount),140,y+22,24,700,85)
  })
- text(title==='Chats'?'One-to-one chat counts':'Comments by recipient',-220,213,23,400)
+ text(title==='Chats'?'One-to-one chat counts':'Content interaction points',-220,213,23,400)
 }else if(title==='After hours'){
  g.beginPath();g.arc(0,0,180,0,7);g.fill();g.fillStyle=bg;g.beginPath();g.arc(70*p,-60,152,0,7);g.fill()
 }else if(title==='Sessions'||title==='View span'){
@@ -71,9 +71,25 @@ function providePNG(canvas,image,link){
  releaseImage()
  let ticket=renderTicket
  link.removeAttribute('href')
+ const button=link.id==='save'?$('nativeShare'):null
+ if(button){button.hidden=true;button.onclick=null;$('shareStatus').textContent=''}
  canvas.toBlob(blob=>{
   if(ticket!==renderTicket||!image.isConnected)return
   image.src=link.href=blob?(pngUrl=URL.createObjectURL(blob)):canvas.toDataURL()
+  if(button&&blob&&navigator.share&&navigator.canShare){
+   try{
+    const data={files:[new File([blob],link.download,{type:'image/png'})]}
+    if(!navigator.canShare(data))return
+    button.hidden=false
+    button.onclick=async()=>{
+     if(ticket!==renderTicket||!image.isConnected)return
+     button.disabled=true
+     try{await navigator.share(data)}
+     catch(err){if(ticket===renderTicket&&err.name!=='AbortError')$('shareStatus').textContent='Sharing unavailable. Use Save PNG instead.'}
+     finally{button.disabled=false}
+    }
+   }catch{}
+  }
  },'image/png')
 }
 function stop(){clearTimeout(holdTimeout);cancelAnimationFrame(frameID);clearTimeout(timer);playing=false}
@@ -98,8 +114,8 @@ function setPlay(on){
  if(on){startedAt=performance.now();timer=setTimeout(()=>step(1),Math.max(0,duration-elapsed))}
 }
 let storyViews=[],initialPeriod=true,currentView=null
-const groupNames=['Public','Private','Stories']
-function groupList(m){return [pub,priv,storyViews][m].slice(0,15)}
+const groupNames=['Content','Private','Stories','Public']
+function groupList(m){return [pub,priv,storyViews,creator][m].slice(0,15)}
 function pageNames(m){
  let n=groupList(m).length
  return Array.from({length:Math.ceil(n/5)},(_,i)=>i*5+1+'–'+Math.min(n,i*5+5))
@@ -169,22 +185,22 @@ document.onkeydown=e=>{
 }
 function saveCard(){
  let item=cards[idx],view=currentView
- pane('Save this card','<p>'+esc(item[0])+' · 1080 × 1920 PNG</p>'+((['Inner circle','Chats','Top creator','Saved','Receipt','Digital memories'].includes(item[0]))&&!shared?'<label><input id=hide type=checkbox checked> Hide account name</label>':'')+'<div id=preview style="width:min(190px,38vh);margin:16px auto"></div><div class=row><button onclick="story(idx,false,currentView)">Back</button><a class="btn primary" id=save>Save PNG</a></div><p>On mobile, you can also hold the image to save it.</p>')
+ pane('Save this card','<p>'+esc(item[0])+' · 1080 × 1920 PNG</p>'+((['Inner circle','Chats','Top creator','Saved','Receipt','Digital memories'].includes(item[0]))&&!shared?'<label><input id=hide type=checkbox checked> Hide names</label>':'')+'<div id=preview style="width:min(190px,38vh);margin:16px auto"></div><div class=row><button onclick="story(idx,false,currentView)">Back</button><a class="btn primary" id=save>Save PNG</a><button id=nativeShare hidden>Share…</button></div><div role=status id=shareStatus></div><p>On mobile, you can also hold the image to save it.</p>')
  let update=()=>{
  let image=new Image();let png=draw(item,!real,$('hide')?.checked??true,2,1,null,view);image.style='display:block;width:100%;border-radius:14px';image.alt=item[0]+' export preview'
  $('preview').replaceChildren(image);providePNG(png,image,$('save'));$('save').download='afterglow-'+(idx+1)+(view?'-'+groupNames[view.m]+'-'+(view.page+1):'')+'.png'
  }
  update();if($('hide'))$('hide').onchange=update
 }
-function circle(){pane('Inner circle','<div class="row actions"><button onclick="story(idx,false,currentView)">← Story</button><button onclick="gallery()">Gallery</button></div><div id=ranks></div>');ranks(currentView?.m??(0))}
+function circle(){pane('Inner circle','<div class="row actions"><button onclick="story(idx,false,currentView)">← Story</button><button onclick="gallery()">Gallery</button></div><div id=ranks></div>');ranks(currentView?.m??(cards[idx]?.[0]==='Top creator'?3:0))}
 function ranks(m){
  mode=m
  if(currentView&&currentView.m!==m)currentView={m,page:0}
  const list=groupList(m)
- const caption=['Likes and story reactions score 1 point, saves 2 and comments 3. A public interaction does not confirm account visibility.','One-to-one messages sent and received. Groups and requests are excluded. Matched by participant, with the chat title as fallback.','Recorded story views by creator. Repeated views count. Views earn no interaction points.'][m]
- $('ranks').innerHTML='<div class=rankTabs>'+['Public','Private','Stories'].map((t,j)=>'<button aria-pressed="'+(j===m)+'" class="'+(j===m?'primary':'')+'" onclick="ranks('+j+')">'+t+'</button>').join('')+'</div><p><b>Top 15 · '+['Points','Chats','Story views'][m]+'</b><br>'+caption+(shared?' Names are hidden in this replay.':'')+'</p>'+ (list.length?list.map(([a,b,info],j)=>{
+ const caption=['Likes and story reactions score 1 point, saves 2 and comments 3. Includes all account types. See Public for confirmed public creators.','One-to-one messages sent and received. Groups and requests are excluded. Matched by participant, with the chat title as fallback.','Recorded story views by creator. Repeated views count. Views earn no interaction points.','Only accounts marked public in the export or confirmed by you. Each interaction counts once. Private flags take priority.'][m]
+ $('ranks').innerHTML='<div class=rankTabs>'+groupNames.map((t,j)=>'<button aria-pressed="'+(j===m)+'" class="'+(j===m?'primary':'')+'" onclick="ranks('+j+')">'+t+'</button>').join('')+'</div><p><b>Top 15 · '+['Points','Chats','Story views','Public creators'][m]+'</b><br>'+caption+(shared?' Names are hidden in this replay.':'')+'</p>'+ (list.length?list.map(([a,b,info],j)=>{
  let breakdown=m===2?null:detail.get(a.toLowerCase()),sub=m===1?info||'':breakdown?Object.entries(breakdown).map(([key,num])=>num+' '+(num===1?key.toLowerCase().replace(/s$/,''):key.toLowerCase())).join(' · '):''
- return '<div class=rank style="animation-delay:'+j*22+'ms"><span>'+String(j+1).padStart(2,'0')+'</span><b>'+esc(a)+(sub?'<span class=sub>'+esc(sub)+'</span>':'')+'<i style="width:'+100*b/list[0][1]+'%"></i></b><strong>'+fmt(b)+[' pts',' msgs',' views'][m]+'</strong></div>'}).join(''):'<p class=warn>'+(m===1&&!chatEnabled&&!shared?'Enable private message counts when importing to see this list.':'No matching records with a known recipient.')+'</p>')+(list.length&&list.length<15?'<p>Only '+list.length+' identifiable '+(list.length===1?'result':'results')+' in this selection.</p>':'')
+ return '<div class=rank style="animation-delay:'+j*22+'ms"><span>'+String(j+1).padStart(2,'0')+'</span><b>'+esc(a)+(sub?'<span class=sub>'+esc(sub)+'</span>':'')+'<i style="width:'+100*b/list[0][1]+'%"></i></b><strong>'+fmt(b)+[' pts',' msgs',' views',' actions'][m]+'</strong></div>'}).join(''):'<p class=warn>'+(m===1&&!chatEnabled&&!shared?'Enable private message counts when importing to see this list.':m===3?'No confirmed public creators.':'No matching records with a known recipient.')+'</p>')+(list.length&&list.length<15?'<p>Only '+list.length+' identifiable '+(list.length===1?'result':'results')+' in this selection.</p>':'')
 }
 function insights(){return '<div class=stat><small>Reels watched · all imported dates</small><b>'+esc(reelInfo)+'</b><p>Repeat views count. The export may cover only part of your history.</p></div><div class=stat><small>Top public creator · '+esc(period)+'</small><b>'+(creator.length?esc(creator[0][0])+' · '+fmt(creator[0][1]):'No confirmed public creator')+'</b><p>Likes, saves, comments and story reactions. Chats and unconfirmed accounts are excluded.</p>'+(real&&!shared&&candidates.length?'<button class=mini onclick="pickCreators()">Review '+candidates.length+' accounts ↗</button>':'')+'</div>'+reportHTML}
 function gallery(){pane(shared?'Shared recap':real?'Your recap':'Demo recap','<div class=row style="margin-top:20px"><button class=primary onclick="story(0,true)">Replay</button>'+(shared?'':real?'<button onclick="review()">Review import</button>':'<button onclick="choose()">Import ZIP</button>')+(shared?'':'<button onclick="finish()">Replay QR</button>')+'</div>'+insights()+'<h3>Inner circle</h3><div id=ranks></div><h3>All chapters</h3><button class=mini style="margin-bottom:15px" onclick="exportCards()">Save selected cards ↓</button><div id=grid style="display:grid;grid-template-columns:repeat(3,1fr);gap:10px"></div>');ranks(mode);cards.forEach((s,i)=>{let b=document.createElement('button');b.style='padding:0;border-radius:10px;overflow:hidden';b.append(draw(s,!real));b.onclick=()=>story(i);$('grid').append(b)})}
@@ -230,7 +246,7 @@ function fail(msg){pane('Check your export','<p>'+esc(msg)+'</p><button onclick=
 let extra={},approved=new Set(),candidates=[],detail=new Map(),zoneId=Intl.DateTimeFormat().resolvedOptions().timeZone,reportHTML=''
 function pickCreators(){
  let selected=new Set(approved)
- pane('Public creators','<p>These accounts received your content interactions. Instagram does not identify their visibility in this export. Select only accounts you know are public.</p><input id=publicSearch type=search placeholder="Find a username" aria-label="Find a username"><div id=confirmList></div><div class="row controls"><button onclick="review()">Cancel</button><button id=apply class=primary>Apply</button></div>')
+ pane('Public creators','<p>These accounts received your content interactions. Accounts marked private are excluded. Accounts marked public in the export qualify automatically. Select only accounts you know are public.</p><input id=publicSearch type=search placeholder="Find a username" aria-label="Find a username"><div id=confirmList></div><div class="row controls"><button onclick="review()">Cancel</button><button id=apply class=primary>Apply</button></div>')
  function refresh(){
  let list=$('confirmList');list.replaceChildren()
  for(let [u,count] of candidates.filter(([u])=>u.toLowerCase().includes($('publicSearch').value.trim().toLowerCase()))){
@@ -283,9 +299,10 @@ owner=$('account').value.trim().replace(/^@/,'');period=$('year').value;let e=re
 summary=types.filter(t=>count(t)).map(t=>[t,count(t)])
 let rank=(rows,w)=>{let m=new Map;for(let [t,d,u,thread] of rows){if(!u||w&&u.toLowerCase()==='@'+owner.toLowerCase())continue;let key=w?u.toLowerCase():thread||u,v=m.get(key)||[u,0];v[1]++;m.set(key,v)}return [...m.values()].sort((a,b)=>b[1]-a[1]||a[0].localeCompare(b[0]))}
 let actions=a.filter(x=>x[0]!=='Comment likes')
-let blocked=new Set(actions.filter(x=>x[4]==='private').map(x=>x[2].toLowerCase()))
+let blocked=new Set(records.events.filter(x=>x[2]&&x[4]==='private').map(x=>x[2].toLowerCase()))
 candidates=rank(actions,true).filter(([u])=>!blocked.has(u.toLowerCase()))
-creator=rank(actions.filter(x=>x[2]&&!blocked.has(x[2].toLowerCase())&&(x[4]==='public'||approved.has(x[2].toLowerCase()))),true)
+const confirmed=new Set([...approved,...actions.filter(x=>x[2]&&x[4]==='public').map(x=>x[2].toLowerCase())])
+creator=candidates.filter(([u])=>confirmed.has(u.toLowerCase()))
 let dates=a.filter(x=>x[1]).map(x=>localStamp(x[1])),metrics=stats(dates,e.filter(x=>['Reels','Video views'].includes(x[0])))
 
 let reels=records.events.filter(x=>x[0]==='Reels'),times=reels.map(x=>x[1]).filter(Boolean).sort((a,b)=>a-b)
@@ -334,17 +351,17 @@ const titles=['Cover','Interactions','Activity','Inner circle','Top creator','Sa
 function replayCode(){
 if(!real)return 'demo'
 const nums=list=>list.slice(0,15).map(x=>x[1])
-let packet=[period==='All dates'?0:Number(period),cards.map(([t,v,l,k])=>[titles.indexOf(t),k===3?0:v,t==='Connections'&&l.startsWith('following')?1:0]),nums(pub),nums(priv),creator[0]?.[1]||0,records.events.filter(x=>x[0]==='Reels').length,summary.map(([a,v])=>[['Likes','Comments','Saves','Story reactions','Comment likes'].indexOf(a),v]),nums(storyViews),[extra.sessions,extra.days,extra.longest,extra.byMonth,extra.persona,extra.hour,extra.month,extra.timeDays],2,nums(extra.saved.slice(0,3)),extra.saveMonth,pub.slice(0,15).map(([u])=>['Likes','Comments','Saves','Story reactions'].map(k=>detail.get(u.toLowerCase())?.[k]||0))]
+let packet=[period==='All dates'?0:Number(period),cards.map(([t,v,l,k])=>[titles.indexOf(t),k===3?0:v,t==='Connections'&&l.startsWith('following')?1:0]),nums(pub),nums(priv),creator[0]?.[1]||0,records.events.filter(x=>x[0]==='Reels').length,summary.map(([a,v])=>[['Likes','Comments','Saves','Story reactions','Comment likes'].indexOf(a),v]),nums(storyViews),[extra.sessions,extra.days,extra.longest,extra.byMonth,extra.persona,extra.hour,extra.month,extra.timeDays],2,nums(extra.saved.slice(0,3)),extra.saveMonth,pub.slice(0,15).map(([u])=>['Likes','Comments','Saves','Story reactions'].map(k=>detail.get(u.toLowerCase())?.[k]||0)),nums(creator)]
 return btoa(JSON.stringify(packet)).replaceAll('+','-').replaceAll('/','_').replace(/=+$/,'')
 }
 function restore(code){
 if(code==='demo'){demo();gallery();return}
 if(code.length>2000)throw Error()
-let [year,rows,p,q,c,r,lines,content=[],facts=[],version=1,saved=[],saveMonth=null,counts=[]]=JSON.parse(atob(code.replaceAll('-','+').replaceAll('_','/')))
+let [year,rows,p,q,c,r,lines,content=[],facts=[],version=1,saved=[],saveMonth=null,counts=[],publicCounts=[]]=JSON.parse(atob(code.replaceAll('-','+').replaceAll('_','/')))
 let number=x=>{if(!Number.isSafeInteger(x)||x<0||x>1e10)throw Error();return x}
 period=year?String(number(year)):'All dates'
 let anonymous=(a,t)=>a.slice(0,15).map((v,i)=>[t+' '+(i+1),number(v)])
-storyViews=version===2?anonymous(content,'Account'):[];pub=anonymous(p,'Creator');priv=anonymous(q,'Chat');creator=c?[['Hidden',number(c)]]:[]
+storyViews=version===2?anonymous(content,'Account'):[];pub=anonymous(p,'Creator');priv=anonymous(q,'Chat');creator=publicCounts.length?anonymous(publicCounts,'Public creator'):c?[['Hidden',number(c)]]:[]
 reelInfo=r?fmt(number(r))+' recorded views':'Unavailable'
 summary=lines.slice(0,5).map(([id,v])=>[['Likes','Comments','Saves','Story reactions','Comment likes'][number(id)],number(v)])
 let labels=['Your Instagram story','content interactions','active days',(pub[0]?.[1]||0)+' interaction points',c+' interactions','posts saved','40%+ from midnight to 5 AM','peak hour • earliest if tied','recorded Reel views','Reel views in full export','recorded video views','follower records','one-to-one messages','content interactions','consecutive active days','estimated viewing sessions','estimated minutes between views','recorded story views','recorded post views','stories published','reposts in your export','recent search records','story poll records','percent of interactions','estimated minutes','active content days']
@@ -440,25 +457,25 @@ function paint(g,title,p,hide,view){
  txt('Your inner',151,63);txt('circle.',213,62,40,accent,400,400)
  let m=view?.m??(chat?1:0),page=view?.page||0,offset=page*5
  chat=m===1
- rect(40,242,460,72,'#ffffff23',36);rect(44+m*152,246,148,64,accent,32)
+ rect(40,242,460,72,'#ffffff23',36);rect(42+m*115,246,111,64,accent,32)
  g.textAlign='center'
- groupNames.forEach((label,j)=>{let c=j===m?'#241720':ink;txt(label,274,22,118+j*152,c,140);txt(['points','chats','views'][j],296,16,118+j*152,c,140,400)})
+ groupNames.forEach((label,j)=>{let c=j===m?'#241720':ink;txt(label,274,21,97.5+j*115,c,108);txt(['points','chats','views','actions'][j],296,16,97.5+j*115,c,108,400)})
  g.textAlign='left'
- let list=groupList(m),total=[pub,priv,storyViews][m].length
- txt(['Interaction points','Direct conversations','Story views'][m],357,21)
+ let list=groupList(m),total=[pub,priv,storyViews,creator][m].length
+ txt(['Interaction points','Direct conversations','Story views','Confirmed public creators'][m],357,21)
  g.textAlign='right';txt('Top '+list.length,357,20,500,ink,115);g.textAlign='left'
- if(!list.length)txt(chat&&!chatEnabled&&!shared?'Chats are off · enable in Review import':'No matching records',480,24)
+ if(!list.length)txt(chat&&!chatEnabled&&!shared?'Chats are off · enable in Review import':m===3?'No confirmed public creators':'No matching records',480,24)
  list.slice(offset,offset+5).forEach(([u,n,sub],i)=>{
  let rank=offset+i+1,y=411+i*82,c=rank===1?accent:ink
  rule(y-34);txt(rank,y,29,40,c,42);txt(hide?(chat?'Chat ':'Account ')+rank:u,y,28,94,c,405)
- let info=chat?fmt(n)+(n===1?' message':' messages')+(sub?' · '+sub:''):fmt(n)+(m===2?(n===1?' view':' views'):' pts')+Object.entries(m===2?{}:detail.get(u.toLowerCase())||{}).map(([k,v])=>' · '+v+' '+(v===1?k.toLowerCase().replace(/s$/,''):k.toLowerCase())).join('')
+ let info=m===3?fmt(n)+(n===1?' action':' actions'):chat?fmt(n)+(n===1?' message':' messages')+(sub?' · '+sub:''):fmt(n)+(m===2?(n===1?' view':' views'):' pts')+Object.entries(m===2?{}:detail.get(u.toLowerCase())||{}).map(([k,v])=>' · '+v+' '+(v===1?k.toLowerCase().replace(/s$/,''):k.toLowerCase())).join('')
  txt(info,y+27,18,94,ink,404,400);rect(94,y+38,400*n/Math.max(1,list[0][1])*p,3,accent)
  })
  let pages=pageNames(m)
  g.textAlign='center'
  pages.forEach((label,j)=>{let width=460/pages.length,left=40+j*width;rect(left+3,793,width-6,62,j===page?accent:'#ffffff26',31);txt(label,832,23,left+width/2,j===page?'#201527':ink,width-12)})
  g.textAlign='left'
- txt(!real?'SAMPLE DATA  /  DEMO':chat?'One-to-one only · both directions':m===2?'Views are separate from story reactions':'Like or reaction 1 · save 2 · comment 3',891,17)
+ txt(!real?'SAMPLE DATA  /  DEMO':chat?'One-to-one only · both directions':m===2?'Views are separate from story reactions':m===3?'Each interaction counts once':'Like or reaction 1 · save 2 · comment 3',891,17)
  }else if(title==='Saved'){
  txt('You saved',188,34);txt(fmt(Math.round(cards.find(a=>a[0]==='Saved')[1]*p)),383,185);txt('posts for later.',453,55,40,ink,460,400)
  if(x.saveMonth!=null)txt('Most saves in '+months[x.saveMonth],517,24)
