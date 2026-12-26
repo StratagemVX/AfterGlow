@@ -1,0 +1,5 @@
+Sitemap: https://afterglow-recap.vercel.app/sitemap.xml
+User-agent: *
+Allow: /
+Disallow: /iphone/
+Disallow: /Afterglow.html
